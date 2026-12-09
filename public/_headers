@@ -1,0 +1,59 @@
+# Cloudflare Workers static assets read this file from the assets directory.
+# When several rules match a path their headers combine, and a header set
+# twice is joined with a comma, so Cache-Control is set by one rule per path.
+# HSTS is left to the owner's decision at launch (it's hard to undo).
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Content-hashed build output: chunks, CSS, fonts.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Same file names across builds: a day, then revalidate by ETag.
+/og/*
+  Cache-Control: public, max-age=86400
+/work/*.avif
+  Cache-Control: public, max-age=86400
+/work/*.webp
+  Cache-Control: public, max-age=86400
+/icon.svg
+  Cache-Control: public, max-age=86400
+
+# The CV PDF: an hour, and search engines should rank the HTML CV.
+/Hossein_Hosseinpour_CV.pdf
+  Cache-Control: public, max-age=3600
+  Link: <https://hosseinhp.com/cv>; rel="canonical"
+  ! Content-Security-Policy
+
+# Markdown twins: UTF-8, canonical to their HTML page.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+/work/*.md
+  Link: <https://hosseinhp.com/work/:splat>; rel="canonical"
+/cv.md
+  Link: <https://hosseinhp.com/cv>; rel="canonical"
+/now.md
+  Link: <https://hosseinhp.com/now>; rel="canonical"
+
+# React Server Components payloads: fetched by the client router, never pages.
+/*.txt
+  X-Robots-Tag: noindex
+/robots.txt
+  ! X-Robots-Tag
+/llms.txt
+  ! X-Robots-Tag
+  Content-Type: text/plain; charset=utf-8
+
+# The old Flutter site's worker path: always fetched fresh, so it retires fast.
+/flutter_service_worker.js
+  Cache-Control: no-cache
+
+# workers.dev and preview hosts are never the canonical site.
+https://:sub.:account.workers.dev/*
+  X-Robots-Tag: noindex

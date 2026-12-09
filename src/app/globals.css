@@ -1,0 +1,37 @@
+/* Plain HTML until DESIGN.md exists: only what accessibility and small
+   screens need. The world's art direction replaces this in Phase 2. */
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Text for assistive technology only: a label for something visible, never
+   content of its own (CONSTRAINTS.md floor). */
+.a11y-only,
+.skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A visible focus ring on every focusable element (WCAG 2.4.7), thicker than
+   the browser default so it reads at a glance. */
+:focus-visible {
+  outline: 2px solid;
+  outline-offset: 2px;
+}
+
+/* Every link and button is at least 24 px tall (WCAG 2.5.8, target size), so
+   stacked links in lists don't crowd each other. */
+a,
+button {
+  display: inline-block;
+  min-height: 24px;
+}

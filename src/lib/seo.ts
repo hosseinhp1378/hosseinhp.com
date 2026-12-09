@@ -1,0 +1,130 @@
+import { getContent } from "@/content";
+import { seo } from "@/content/en/seo";
+import type { CaseStudy, Link } from "@/content/types";
+import { SITE_URL } from "./site-url";
+
+export { SITE_URL };
+
+/** Absolute URL for a site path. The home page is the bare origin, as in its canonical link. */
+export function absoluteUrl(path: string): string {
+  return path === "/" ? SITE_URL : `${SITE_URL}${path}`;
+}
+
+/** Every indexable page. /cv, /now and /colophon have their own routes. */
+export function sitePaths(): string[] {
+  return ["/", "/cv", "/now", "/colophon", ...getContent().caseStudies.map((c) => `/work/${c.slug}`)];
+}
+
+/**
+ * Open Graph fields every page shares. Metadata merges shallowly, so a page
+ * that sets openGraph replaces the layout's whole object and spreads these in.
+ * Share images come with the world's identity: none ship until DESIGN.md exists.
+ */
+export function openGraphBase() {
+  return { siteName: getContent().site.name, locale: "en_US" };
+}
+
+// Structured data. CONSTRAINTS.md floor: the JSON-LD states only what the page
+// shows, so every value comes from the content layer, and
+// scripts/check-jsonld.mjs checks the built pages against their visible text.
+
+type JsonValue = string | JsonObject | JsonValue[];
+export type JsonObject = { [key: string]: JsonValue };
+
+const PERSON_ID = `${SITE_URL}/#person`;
+
+/** App store hosts and the platform their listings are for. */
+const STORES: Record<string, string> = { "play.google.com": "Android" };
+
+function storeListing(links: Link[]): { href: string; os: string } | undefined {
+  for (const link of links) {
+    const os = STORES[new URL(link.href, SITE_URL).hostname];
+    if (os) return { href: link.href, os };
+  }
+  return undefined;
+}
+
+/** True when `text` names `term` as a whole word or phrase, ignoring case. */
+function names(text: string, term: string): boolean {
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "iu").test(text);
+}
+
+/** Words the home page prints, so the home JSON-LD claims only skills it names. */
+function homeText(): string {
+  const { about, caseStudies, entries, experience, certifications } = getContent();
+  return [
+    ...about.paragraphs,
+    ...caseStudies.flatMap((c) => [c.name, c.kicker]),
+    ...entries.flatMap((e) => [e.kicker, e.summary, ...e.highlights, ...e.stack]),
+    ...experience.flatMap((r) => [r.summary, ...r.highlights]),
+    ...certifications.map((c) => c.name),
+  ].join(" ");
+}
+
+/** The site itself, for Google's site-name feature: named as the home page's h1. */
+export function websiteJsonLd(): JsonObject {
+  return { "@context": "https://schema.org", "@type": "WebSite", name: getContent().site.name, url: SITE_URL };
+}
+
+/** The home page: a ProfilePage about the owner. Person.image waits for the character. */
+export function profilePageJsonLd(): JsonObject {
+  const { site, cv, experience, caseStudies, entries } = getContent();
+  const [locality] = site.location.split(", ");
+  const current = experience.find((r) => r.period.endsWith("present"));
+  // The CV skills the headline names (the owner's own keywords, word for word
+  // from LinkedIn) that the home page also names.
+  const shown = homeText();
+  const knowsAbout = cv.skills
+    .flatMap((g) => g.items)
+    .filter((skill) => names(site.headline, skill) && names(shown, skill));
+  // The Google Play listings the work links to, which the owner approved as sameAs links.
+  const listings = [...caseStudies, ...entries].flatMap((p) => p.links).filter((l) => storeListing([l]));
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: SITE_URL,
+    mainEntity: {
+      "@type": "Person",
+      "@id": PERSON_ID,
+      name: site.name,
+      url: SITE_URL,
+      jobTitle: site.role,
+      description: site.meta.description,
+      email: `mailto:${site.email}`,
+      address: { "@type": "PostalAddress", addressLocality: locality, addressCountry: seo.countryCode },
+      // School names without the country suffix, as in "University of Padua, Italy".
+      alumniOf: cv.education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.school.split(", ")[0] })),
+      ...(current ? { worksFor: { "@type": "Organization", name: current.company } } : {}),
+      knowsAbout,
+      sameAs: [...new Set([site.linkedin.href, site.github.href, ...listings.map((l) => l.href)])],
+    },
+  };
+}
+
+/** A case study: an Article about the project, described as an app where it links to a store. */
+export function caseStudyJsonLd(study: CaseStudy): JsonObject {
+  const { site } = getContent();
+  const url = absoluteUrl(`/work/${study.slug}`);
+  const listing = storeListing(study.links);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: study.name,
+    description: study.meta.description,
+    url,
+    mainEntityOfPage: url,
+    author: { "@type": "Person", "@id": PERSON_ID, name: site.name, url: SITE_URL },
+    about: listing
+      ? {
+          "@type": "MobileApplication",
+          name: study.name,
+          description: study.kicker,
+          operatingSystem: listing.os,
+          url: listing.href,
+        }
+      : { "@type": "Thing", name: study.name, description: study.kicker },
+  };
+}

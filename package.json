@@ -1,0 +1,38 @@
+{
+  "name": "hosseinhp.com",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "postbuild": "node scripts/write-twins.mjs",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint",
+    "guard": "node scripts/floor-guard.mjs",
+    "check": "npm run typecheck && npm run lint && npm run guard && npm run check:copy",
+    "check:task": "npm run check && npm run build && npm run check:js && npm run check:jsonld && npm run test:e2e",
+    "check:copy": "node scripts/check-copy.mjs",
+    "check:js": "node scripts/check-js.mjs",
+    "check:jsonld": "node scripts/check-jsonld.mjs",
+    "test:e2e": "playwright test --project=site --project=inp",
+    "test:cls": "playwright test --project=cls",
+    "serve": "node scripts/serve-out.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.1",
+    "lighthouse": "^13.7.0",
+    "typescript": "^5"
+  },
+  "type": "module"
+}

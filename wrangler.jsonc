@@ -1,0 +1,13 @@
+// Cloudflare Workers static assets: an assets-only Worker serving the static
+// export in out/. The custom domain is added at cutover, with Hossein's OK.
+{
+  "name": "hosseinhp",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./out",
+    // /cv serves cv.html; /cv/ and /cv.html redirect to /cv.
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths get out/404.html with a real 404 status.
+    "not_found_handling": "404-page"
+  }
+}
