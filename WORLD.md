@@ -37,7 +37,7 @@ Status: written in Phase 1 from the interview, waiting for Hossein's approval. P
 |---|---|---|---|
 | Shelf with course badges | He completed the two Claude Academy courses and the freeCodeCamp certificate, and is learning Python | PF:34-36, PF:40, PF:941; owner 2026-12-10 | "What I'm learning": the courses, with their verify links, and the Python line |
 | Laptop | His side projects, from his free time: Crypto Alerts & Alarms and Flutter Cortex | owner 2026-12-10; PF §9, §10 | "My own projects": both, side by side, each with a link to its case study. Neither is featured |
-| Gaming setup | He plays tactical shooters. Drawn generic until he names his real hardware | owner 2026-12-10 | "Games": one line. No game names, logos, maps or characters |
+| Gaming setup: a desktop PC with a monitor, keyboard, mouse and headset | He plays tactical shooters on a desktop PC | owner 2026-12-10 | "Games": one line. No game names, logos, maps or characters |
 | Window, lamp, sofa | Nothing | neutral | Nothing |
 
 **The character:** at the laptop.

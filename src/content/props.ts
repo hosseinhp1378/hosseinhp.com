@@ -28,7 +28,7 @@ export const props: PropClaim[] = [
   },
   {
     id: "gaming",
-    claim: "He plays tactical shooters. Drawn as a generic setup until he names his real hardware",
+    claim: "He plays tactical shooters on a desktop PC: a PC, a monitor, a keyboard, a mouse and a headset",
     source: OWNER,
   },
   { id: "window", claim: "Nothing", source: "neutral" },

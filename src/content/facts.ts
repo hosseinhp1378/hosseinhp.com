@@ -38,7 +38,6 @@ export const facts: Fact[] = [
   // Photo Shark
   { id: "ps.images", forms: ["10,000+"], claim: "10,000+ images in low-connectivity environments", source: "PF:100", status: "cv" },
   { id: "ps.integrity", forms: ["100%"], claim: "100% data integrity upon reconnection", source: "PF:101", status: "cv" },
-  { id: "ps.tags", forms: ["47 git tags"], claim: "47 git tags, mostly cut by Hossein", source: "PF:78", status: "facts" },
   { id: "ps.masks", forms: ["16:9", "1:1"], claim: "Frame masks: 16:9 for vehicles, 1:1 for parts", source: "PF:87", status: "facts" },
   { id: "ps.lenses", forms: ["4 lens-selection strategies"], claim: "4 camera auto-selection strategies", source: "PF:88, PF:980", status: "facts" },
   { id: "ps.oauth", forms: ["OAuth 2.0"], claim: "OAuth 2.0 / OIDC SSO with PKCE", source: "PF:697", status: "cv" },

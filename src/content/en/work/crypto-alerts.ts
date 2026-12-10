@@ -21,31 +21,31 @@ export const cryptoAlerts: CaseStudy = {
   dig: {
     paragraphs: [
       "Crypto Alerts & Alarms watches prices on crypto exchanges and Solana tokens. When a price crosses your level, the app rings a full-screen alarm instead of sending one more notification. Alerts can also arrive as a push notification or on Telegram.",
-      "An alarm has to ring every time, on a locked phone and on a phone short of memory. And setting a precise price level has to be quick on a small screen, 360 dp wide.",
+      "An alarm has to ring every time, on a locked phone and on a phone short of memory. And setting a precise price level has to be quick on a small screen, only 360 dp wide (dp is Android's screen-size unit).",
     ],
   },
   set: {
     paragraphs: [
-      "The app is Flutter with Riverpod 3, Freezed and Drift. Live prices arrive through Riverpod stream providers. The coin catalog is cached in SQLite through Drift, and a test proves that upgrading from the v1 schema, as it shipped, keeps every existing row.",
-      "The alarm itself is native. It used to depend on a Dart background isolate booting, which can fail on a low-memory or OEM-managed phone and leave an alarm app silent. I moved the sound, the volume, the notification, the full-screen intent and the stop button into native Kotlin, built around a foreground service. It starts from the push message, before Flutter wakes up. On iOS, the tone you picked reaches a locked iPhone through APNs.",
-      "For the alert composer I made 57 design frames and prototyped 14 ways to set a price level as interactive demos. The one I built is a ruler: a fixed needle over a scrolling logarithmic price scale. I wrote the build spec, then built the screens and their widget tests with Claude Code, and compared the result with the frames one by one.",
-      "49 PostHog events cover the funnel, from sign-in through purchase to the alarm. RevenueCat runs the subscriptions and the paywall variants.",
-      "Most commits are co-authored with Claude Code, and the gates are mine: a CLAUDE.md and 15 path-scoped rules for context, 16 written specs, adversarial reviews, mutation-checked tests, and release builds for iOS and Android.",
+      "The app is built in Flutter, with Riverpod 3 for state, Freezed for data models and Drift for the database. Live prices stream in through Riverpod. The coin list is cached on the phone in SQLite, and a test proves that upgrading from the v1 schema, as it shipped, keeps every existing row.",
+      "The alarm itself is native code. It used to wait for a Dart background isolate (Dart's way of running work off the main thread) to start, and that can fail on a phone short of memory or one whose maker limits background apps. Then an alarm app stays silent. I moved the sound, the volume, the notification, the full-screen intent (what opens the alarm screen over the lock screen) and the stop button into native Kotlin, built around a foreground service (Android's way to keep a task running). It starts from the push message, before Flutter wakes up. On iOS, the tone you chose reaches a locked iPhone through APNs, Apple's push service.",
+      "For the alert composer, the screen where you create an alert, I made 57 design frames and prototyped 14 ways to set a price level, as interactive demos. The one I built into the app is a ruler: a fixed needle over a scrolling price scale. The scale is logarithmic, so equal steps are equal percentage moves. I wrote the build spec, then built the screens and their widget tests with Claude Code, and compared the result with the frames one by one.",
+      "For analytics, 49 PostHog events follow each step of the funnel, from sign-in through purchase to the alarm. RevenueCat, a service for in-app subscriptions, runs the subscriptions and the paywall's A/B variants.",
+      "Most commits are co-authored with Claude Code, and the checks are mine: a CLAUDE.md and 15 path-scoped rules for context, 16 written specs, adversarial reviews, mutation-checked tests (I break the code on purpose to prove a test catches it), and release builds for iOS and Android.",
     ],
   },
   spike: {
     paragraphs: [
       "I took the iOS build through TestFlight to App Store submission, and it isn't live yet.",
-      "Scrolling went from ~52 fps back to 120 fps on a 120 Hz phone after I removed blur where nothing moved behind it and decoded coin icons at their painted size. Fetching coin artwork on first paint instead of bundling it took 17 MB off the release APK.",
-      "The funnel showed an intro screen losing 23.8% of new installs before they reached a login field, so new installs now go straight to login.",
-      "I also fixed a production push failure that server logs never showed: an unbounded async call, a Keychain read error and leaked FCM subscriptions.",
+      "Scrolling went from ~52 fps back to 120 fps on a 120 Hz phone after I removed blur where nothing moved behind it and decoded the coin icons at the size they're shown. Downloading coin artwork when it's first shown, instead of shipping it inside the app, took 17 MB off the release APK.",
+      "The funnel data showed an intro screen losing 23.8% of new installs before they reached a login field, so new installs now go straight to login.",
+      "I also fixed a push failure in production that the server logs never showed. Among the causes: a call with no time limit, a Keychain read error and leaked FCM subscriptions.",
     ],
   },
   hindsight: {
     proposed: false,
     paragraphs: [
-      "Put the alarm in native code from the start. Its sound first depended on a Dart background isolate, and that isolate can fail to boot on a low-memory phone.",
-      "Put every screen in the funnel from the first release. Funnel data is how I found the intro screen losing 23.8% of new installs.",
+      "Put the alarm in native code from the start. Its sound first depended on a Dart background isolate, and that isolate can fail to start on a phone short of memory.",
+      "Track every screen in the funnel from the first release. Funnel data is how I found the intro screen losing 23.8% of new installs.",
     ],
   },
   stack: [
@@ -96,7 +96,7 @@ export const cryptoAlerts: CaseStudy = {
       { id: "ui", name: "App screens", detail: "A ruler over a logarithmic price scale, and price rails drawn with CustomPainter." },
       { id: "state", name: "State", detail: "Riverpod 3 stream providers for live prices, Freezed models." },
       { id: "db", name: "Local database", detail: "Drift on SQLite. A test upgrades the shipped v1 schema without losing rows." },
-      { id: "native", name: "Native alarm engine", detail: "Kotlin: a foreground service, FCM push handling, a full-screen intent, audio focus and a wake lock." },
+      { id: "native", name: "Native alarm engine", detail: "Kotlin: a foreground service, FCM push handling (FCM is Google's push service), a full-screen intent, audio focus and a wake lock." },
       { id: "push", name: "Push", detail: "FCM on Android. On iOS, APNs carries the tone you picked." },
       { id: "backend", name: "Backend", detail: "Rust, built by a colleague. It sends the alert as a push message." },
       { id: "product", name: "Product data", detail: "49 PostHog events, plus RevenueCat subscriptions and paywall variants." },

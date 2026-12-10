@@ -581,3 +581,39 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 
 **Skills used:** interview-me, antislop (during mode) and antislop-copywriting.
 **Agents used:** 1 fact-trace auditor (general-purpose, read-only).
+
+## 2026-12-10 · Phase 1 gate: the CV header, the gaming setup and simpler case studies
+
+**Hossein's answers:**
+- **The CV:** serve a site copy of the CV without the work-authorization line. The CVs he sends directly stay as they are.
+- **Gaming:** he plays tactical shooters on a desktop PC.
+- **The case studies:** rewrite them in simpler English, keeping the technical names.
+
+**The CV:**
+- I built it from a copy of the CV sources in a scratch folder, so the CV project itself stays untouched.
+- Word for word, the only change is the header, which loses its work-authorization line.
+- It's still one page, with the same title, no em dash and no hidden text.
+
+**The case studies:**
+- All four were rewritten with shorter sentences and plain verbs.
+- Each technical name gets a short explanation the first time it appears, for example "Drift, a database library for Flutter" and "APNs, Apple's push service".
+- "Playbook" left Flutter Cortex, because it's a word from American football.
+
+**A second fresh-eyes audit:** an agent compared all 52 changed strings with the approved text and the fact base, and read the source repositories (read-only) to check the new explanations.
+- **One medium:** my rewrite said the full-screen alarm moved to Kotlin. Only the full-screen intent did; Dart still draws the alarm screen.
+- **Six lows,** including these:
+  - "The causes:" presented three of the push failure's causes as all of them.
+  - "a JSON manifest that lists what's inside" was wrong: the manifest carries the photo's details.
+  - "works with any model" widened "model-agnostic".
+  - "official" was added to RFC 7636's example.
+- All seven are fixed, and its code-checked explanations were added for the terms I had left unexplained.
+
+**A stale number:** the copy said Photo Shark has 47 git tags, but the repository has 48 now. The count is dropped rather than changed without Hossein's OK.
+
+**Checks:**
+- `check-copy`: 745 strings, 70 facts, 24 props.
+- Types, lint and the floor guard pass.
+- The build passes. `check:js`: our code is 6.7 KB. `check:jsonld`: 61 values.
+- `test:e2e`: 30 of 30 pass.
+
+**Agents used:** 1 fact-trace auditor for the rewrite (general-purpose, read-only).

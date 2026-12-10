@@ -3,7 +3,7 @@ import type { CaseStudy } from "../../types";
 export const photoShark: CaseStudy = {
   slug: "photo-shark",
   name: "Photo Shark",
-  kicker: "Offline-first photo capture for automotive dismantlers",
+  kicker: "An offline-first photo app for car dismantlers",
   context: "CodeBeeX · Android · B2B",
   period: "Since Apr 2024",
   role: "Lead developer",
@@ -11,31 +11,32 @@ export const photoShark: CaseStudy = {
   meta: {
     title: "Photo Shark: offline-first photo capture | Hossein Hosseinpour",
     description:
-      "How I led Photo Shark, an offline-first Flutter app that handles 10,000+ images in low-connectivity yards with 100% data integrity on reconnection.",
+      "How I led Photo Shark, an offline-first Flutter app: 10,000+ images in yards with a weak signal, and 100% of the data intact when the connection returns.",
   },
   tldr: {
     problem: "Dismantlers photograph every vehicle and part, often where the signal is weak or gone.",
     role: "Lead developer. I took a prototype my colleagues started and brought it to production.",
-    outcome: "It handles 10,000+ images in low-connectivity environments with 100% data integrity on reconnection.",
+    outcome: "It handles 10,000+ images where the signal is weak, and 100% of the data arrives intact when the connection comes back.",
   },
   dig: {
     paragraphs: [
-      "Photo Shark is a B2B Android app for automotive dismantlers. Following guided shooting recipes in the app, they photograph each vehicle and the parts that come off it, and the photos end up on the company's Odoo server.",
-      "The constraints come from the yards. Connectivity is weak or missing, and every Android phone exposes its cameras differently. A photo that exists only on a phone must not be lost.",
+      "Photo Shark is an Android app for car dismantlers. It guides them through a photo recipe for each vehicle and for the parts that come off it. The photos end up on an Odoo server: Odoo is the business software CodeBeeX builds its PartsCoder suite on.",
+      "The yards make it hard. The signal is weak or missing, and every Android phone handles its cameras differently. A photo that exists only on a phone must never be lost.",
     ],
   },
   set: {
     paragraphs: [
-      "Photos and albums live in SQLite through Drift, and every upload is a task in a persistent queue. A background isolate works through the queue whenever the network allows and reports back to the UI through IsolateNameServer messaging. The queue survives the app being killed, and an atomic check-and-set prevents races.",
-      "Photos go out sorted by shooting step and zipped individually with a JSON manifest, through Dio with auth interceptors. Old photos that already synced are deleted after a configurable threshold, files and database records both.",
-      "The camera got its own pipeline. A custom preview handles portrait and landscape, computes the crop for ffmpeg in real time and masks the frame: 16:9 for vehicles, 1:1 for parts. 4 lens-selection strategies, with cached detection and a user override, pick the right lens on each device.",
-      "I also added OAuth 2.0 / OIDC single sign-on with PKCE next to password login. Its unit tests include the RFC 7636 test vector.",
+      "Photos and albums are saved on the phone in SQLite, through Drift, a database library for Flutter. Every upload is a task in a queue that's saved too. A background isolate (Dart's way of running work off the main thread) works through the queue whenever there's a network. It reports back to the screen through IsolateNameServer (Flutter's registry that lets one isolate message another).",
+      "The queue survives the app being killed. An atomic check-and-set (the check and the update happen in one step) prevents race conditions.",
+      "Photos go out sorted by shooting step, zipped one by one, each with a JSON manifest: a small file of details about that photo. Dio, an HTTP client for Flutter, sends them through auth interceptors (code that adds the sign-in token to every request). Old photos that have already synced are deleted after a configurable threshold: both the files and their database records.",
+      "The camera has its own pipeline. A custom preview works in portrait and landscape, works out the crop for ffmpeg (a tool for processing video and images) as you shoot, and masks the frame: 16:9 for vehicles, 1:1 for parts. To pick the right lens on each phone, the app has 4 lens-selection strategies. It remembers what it detected, and the user can override it.",
+      "I also added single sign-on next to the password login: OAuth 2.0 / OIDC (OpenID Connect, the sign-in layer on top of OAuth 2.0) with PKCE, a one-time secret that stops an intercepted sign-in code from being used. Its unit tests include the test vector from RFC 7636, the PKCE standard.",
     ],
   },
   spike: {
     paragraphs: [
       "Photo Shark is live on Google Play.",
-      "I cut most of its 47 git tags.",
+      "I cut most of its git tags (each one marks a version).",
       "I also built its companion web dashboard in Vue 3 and TypeScript, as sole developer, in about four weeks.",
     ],
   },
@@ -43,7 +44,7 @@ export const photoShark: CaseStudy = {
     proposed: false,
     paragraphs: [
       "Write the sync rules down before building the screens: what uploads, in what order, and when a synced photo may be deleted.",
-      "Settle device support early. The camera pipeline ended up with 4 lens-selection strategies because Android phones expose their cameras so differently.",
+      "Work out device support early. The camera pipeline ended up with 4 lens-selection strategies because Android phones handle their cameras so differently.",
     ],
   },
   stack: [
@@ -61,7 +62,7 @@ export const photoShark: CaseStudy = {
   links: [
     { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.codebeex.photoshark" },
   ],
-  metric: { value: "10,000+", label: "images, 100% intact on reconnection", project: "photo-shark" },
+  metric: { value: "10,000+", label: "images, 100% intact when the connection returns", project: "photo-shark" },
   screens: {
     kind: "phone",
     caption: "Photo Shark's promotional screenshots, in Italian.",
@@ -89,10 +90,10 @@ export const photoShark: CaseStudy = {
   exploded: {
     layers: [
       { id: "ui", name: "Camera and albums", detail: "Custom aspect-ratio preview, 16:9 for vehicles and 1:1 for parts. The lens is picked per device." },
-      { id: "state", name: "App state", detail: "Provider." },
+      { id: "state", name: "App state", detail: "Provider, a state library for Flutter." },
       { id: "db", name: "Local database", detail: "Drift on SQLite: albums, photos and sync tasks." },
-      { id: "queue", name: "Sync queue", detail: "Persistent tasks with an atomic check-and-set. It survives the app being killed." },
-      { id: "worker", name: "Background isolate", detail: "Works through the queue when the network allows, and reports to the UI through IsolateNameServer." },
+      { id: "queue", name: "Sync queue", detail: "Tasks saved on the phone, with an atomic check-and-set. It survives the app being killed." },
+      { id: "worker", name: "Background isolate", detail: "Works through the queue when there's a network, and reports to the screen through IsolateNameServer." },
       { id: "upload", name: "Upload pipeline", detail: "Photos sorted by step and zipped with a JSON manifest, sent through Dio with auth interceptors." },
       { id: "server", name: "Odoo server", detail: "Where the photo archive ends up." },
     ],
