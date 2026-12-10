@@ -514,3 +514,70 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - Types, lint and the floor guard pass. `check:copy` is clean: 595 strings, 67 facts.
 - The build, `check:js` (our code 6.7 KB) and `check:jsonld` (61 values) pass.
 - `test:e2e`: 30 of 30 pass, with INP at 32 ms.
+
+## 2026-12-10 · The world, Phase 1: the plan and the copy
+
+**The interview:** I used the interview-me skill, asking one question at a time and attaching my guess to each.
+- **Places:** home, the desk, the gym, and a door at the end. There's no route from Tehran to Padova, no university place and no pitch.
+- **Order:** one weekday: home in the morning, the desk, the gym in the evening, and the door at night.
+  - The light follows the story.
+  - One line says where he usually is right now, from his real week. He chose the exact version after hearing that the named team and UISP's public calendars make his evenings findable.
+- **Volleyball:** he's the libero for Trip2Islanda, in a UISP league, in a school gym in Padova, twice a week, since 2025. The team is named; the school isn't.
+- **The team logo:** he shared the logo. Its bottom-right corner, brightened, shows a patch where Gemini puts its watermark. So the world draws a banner in the team's colours instead of using the file.
+- **The gym's play:** a libero doesn't attack above the net, so his character never spikes. The visitor serves and he digs. A dig opens a hard problem from his work, and an ace opens a lesson.
+- **The desk:**
+  - He works at the office some days and at home on others.
+  - On it: a MacBook with a monitor, Android test phones, an iPhone and a Zebra scanner.
+  - Each object opens its own app and comes apart into how that app is built.
+- **Home:** no game. A shelf of courses, a laptop with two side projects (neither featured) and a gaming setup.
+- **Words:**
+  - The world is called "Hossein's day".
+  - The intro line follows his direction to show every role he works in and studies for: "I'm a software engineer. Mobile apps and web frontends are my strongest skills, and I'm now learning AI engineering."
+  - The case studies keep the volleyball touches, with plain words next to them ("Dig: the problem").
+  - One CV.
+- **The summary he confirmed** came after two corrections:
+  - I had given home a price-alert game that featured one app, which he doesn't want.
+  - My wording made every desk object sound as if it opened Photo Shark.
+
+**Written:**
+- `WORLD.md`: the world plan.
+- `src/content/en/world.ts`: the places, the cards, his week and the gym's text.
+- `src/content/props.ts`: every prop, with its claim and source.
+  - `check-copy` now fails on a drawn prop without an entry, or an entry without a prop.
+  - A planted guitar and trophy failed on all three counts.
+- How-it's-built layers for Inventory Genius, Yard Manager, Pricer, Multiplier Analysis and the work setup.
+- The home page, as the plain document in journey order.
+- `scripts/copy-deck.mjs`, rewritten: it marks every string that isn't in the copy approved on 8 Dec, read from `build-1`.
+
+**The anti-slop copy pass (during mode):**
+- It caught two sentences that weren't true:
+  - "Everything on this desk is a piece of my work": the lamp and the iPhone aren't.
+  - "Each app's architecture and rules": he wrote two of the CLAUDE.md guides.
+- It caught two that stretched the facts: "an app I built", and "a UISP league in Padova".
+- All four are fixed.
+
+**The fact audit:** a fresh-eyes agent (general-purpose, read-only) checked about 500 claims. About 470 were clean, and it found 1 high, 4 medium and 14 low.
+- **The high:** the served CV PDF's header has the work-authorization line. It stays open for Hossein.
+- **The four mediums, all fixed:**
+  - The work card claimed a daily spec-first practice whose evidence comes from the side project.
+  - "My own apps" described two side projects, and one of them isn't an app.
+  - Multiplier Analysis widened "different auth" to "each with its own sign-in".
+  - The About widened two apps' results to all of his mobile apps.
+- **Three of the lows came from my plain-English rewrite of approved copy.** For example, it said "I fixed all three" where the approved text said "I fixed them". Those are fixed too.
+- **One finding lacked context.** The notes hadn't recorded that Hossein chose Flutter Cortex for the home laptop. They do now, and the finding's wording fix still applied.
+
+**Checks:**
+- Typecheck and lint pass.
+- `check-copy` is clean: 744 strings, 71 facts and 24 props.
+- The build passes, `check:js` puts our code at 6.7 KB, and `check:jsonld` checks 61 values.
+- `test:e2e`: 30 of 30 pass, with INP at 16 ms.
+- **The floor guard** flags one assertion line in `tests/render.spec.ts` as removed. It was rewritten for the renamed field (`postMatch` became `hindsight`, after Hossein's heading choice), and the same assertion still runs. A second flag came from a needless rewrite of a keyboard test line, which is restored.
+
+**Failed along the way:**
+- **Moving the prop claims:** a script that moved them into the registry handled 17 of the 24 props. The other 7 had nested braces and template strings, so I finished them by hand.
+- **The INP test broke twice:**
+  - The gym's list of hard problems added more links named "Photo Shark".
+  - Then Chrome's accessible name put a space before the visually hidden ": Photo Shark".
+
+**Skills used:** interview-me, antislop (during mode) and antislop-copywriting.
+**Agents used:** 1 fact-trace auditor (general-purpose, read-only).

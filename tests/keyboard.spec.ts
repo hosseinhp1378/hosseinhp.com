@@ -1,12 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { getContent } from "../src/content";
 
+const c = getContent();
+const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 // CONSTRAINTS.md "Keyboard": the whole site works by keyboard alone, with a
 // visible focus indicator on every focusable element.
 
 test("the skip link comes first and lands on its target", async ({ page }) => {
   for (const [path, target] of [
-    ["/", "content"],
+    ["/", "facts"],
     ["/work/photo-shark", "case-content"],
     ["/cv", "cv"],
   ]) {
@@ -60,7 +63,8 @@ test("every tab stop on the home page shows a focus indicator", async ({ page })
     if (!stop.ring) missing.push(stop.label);
   }
   // The walk runs from the skip link through the skim bar to the footer.
-  for (const want of [/^a "Skip to content"/, /^button "Copy email address"/, /^a "Colophon"/]) {
+  const wants = [`a "${c.skimBar.skipLink}`, `button "${c.skimBar.copyLabel}`, `a "${c.homeUi.footerColophon}`];
+  for (const want of wants.map((w) => new RegExp(`^${escape(w)}`))) {
     expect(labels.some((l) => want.test(l)), `${want} reached by Tab`).toBe(true);
   }
   expect(missing).toEqual([]);

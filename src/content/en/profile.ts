@@ -1,8 +1,10 @@
 import type { Certification, Journey, Prose, Role } from "../types";
 
+// The intro line (site.ts) says who I am; this says what I've done and how I
+// work. The desk's MacBook card (world.ts) keeps to what's true at CodeBeeX.
 export const about: Prose = {
   paragraphs: [
-    "I'm a software engineer in Padova, Italy, with 3.5 years of production experience. I build mobile and web apps. The mobile ones keep working when the network drops or the phone runs low on memory. I work in Flutter, React Native, TypeScript, React and Next.js.",
+    "I have 3.5 years of experience building mobile and web apps, in Flutter, React Native, TypeScript, React and Next.js. Photo Shark and Inventory Genius keep working when the network drops, and Crypto Alerts & Alarms rings even on a phone short of memory.",
     "I build with Claude Code every day. Specs come first, then context: CLAUDE.md guides, path-scoped rules and pattern libraries that keep agents on the architecture. Then gates: code reviews, adversarial reviews, mutation-checked tests and release builds.",
   ],
 };

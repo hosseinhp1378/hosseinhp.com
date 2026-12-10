@@ -38,7 +38,7 @@ export const flutterCortex: CaseStudy = {
       "102 commits from December 2025 to March 2026, all mine.",
     ],
   },
-  postMatch: {
+  hindsight: {
     proposed: false,
     paragraphs: [
       "Add a license on day one. Without one, a public repo can be read but not reused.",

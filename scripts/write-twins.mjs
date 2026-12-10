@@ -59,6 +59,8 @@ const llms = [
   "",
   [site.role, site.location, site.workMode, skimBar.availability].join(" · "),
   "",
+  site.intro,
+  "",
   profile.about.paragraphs[0],
   "",
   `## ${seo.headings.pages}`,
@@ -83,13 +85,13 @@ const llms = [
 ];
 
 // A case study, in the page's order: header, TL;DR, Dig, Set (with the
-// exploded view's layers), Spike, Post-match notes, stack and links.
+// exploded view's layers), Spike, what I'd do differently, stack and links.
 const caseStudyMd = (c) => {
   const sections = [
     [ui.dig, c.dig],
     [ui.set, c.set],
     [ui.spike, c.spike],
-    [ui.postMatch, c.postMatch],
+    [ui.hindsight, c.hindsight],
     // Unconfirmed reflections stay off the site, as on the page.
   ].filter(([, prose]) => !prose.proposed);
   return [

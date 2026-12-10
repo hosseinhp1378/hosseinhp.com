@@ -44,7 +44,7 @@ export const partsCreator: CaseStudy = {
       "The parts tree, the streaming resolver, PDF generation and the 3D bridge all run in the browser, inside Odoo.",
     ],
   },
-  postMatch: {
+  hindsight: {
     proposed: false,
     paragraphs: [
       "Pin down the form schema with the backend team early. Every part type's fields and validation come from backend definitions, so that schema shapes the whole app.",

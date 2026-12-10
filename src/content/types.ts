@@ -27,7 +27,7 @@ export interface PageMeta {
   description: string;
 }
 
-/** A number and what it counts, for the results list and the world's scoreboard. */
+/** A number and what it counts: a project's metric, or a headline result on the gym's scoreboard. */
 export interface Stat {
   value: string;
   label: string;
@@ -40,6 +40,8 @@ export interface Site {
   headline: string;
   /** Short role line for titles and the skim bar. */
   role: string;
+  /** One plain line under the name: what he does, in simple English. */
+  intro: string;
   location: string;
   workMode: string;
   email: string;
@@ -56,6 +58,7 @@ export interface SkimBar {
   copiedLabel: string;
   copyFailedLabel: string;
   cvLabel: string;
+  mapLabel: string;
   skipLink: string;
 }
 
@@ -126,8 +129,8 @@ export interface CaseStudy {
   dig: Prose;
   set: Prose;
   spike: Prose;
-  /** Proposed reflections stay flagged until the owner confirms them in his words. */
-  postMatch: Prose & { proposed: boolean };
+  /** What I'd do differently. Proposed reflections stay flagged until the owner confirms them in his words. */
+  hindsight: Prose & { proposed: boolean };
   stack: string[];
   links: Link[];
   metric: Stat;
@@ -149,6 +152,8 @@ export interface Entry {
   stack: string[];
   links: Link[];
   metric?: Stat;
+  /** How it's built, for the desk's exploded view. */
+  exploded?: ExplodedView;
 }
 
 export interface Role {
@@ -206,17 +211,16 @@ export interface Cv {
 
 /** Section labels on the home page. */
 export interface HomeUi {
-  caseStudies: string;
   about: string;
-  moreProjects: string;
-  moreProjectsIntro: string;
+  job: string;
+  work: string;
+  workIntro: string;
+  earlier: string;
   experience: string;
-  courses: string;
   coursesNote: string;
-  contact: string;
-  contactIntro: string;
   stack: string;
   verify: string;
+  seeProject: string;
   footerColophon: string;
   footerBuilt: string;
 }
@@ -230,11 +234,108 @@ export interface CaseStudyUi {
   dig: string;
   set: string;
   spike: string;
-  postMatch: string;
+  hindsight: string;
   stack: string;
   links: string;
   drawing: string;
   backHome: string;
   skipLink: string;
   readCaseStudy: string;
+}
+
+// The world: Hossein's day (WORLD.md). Four places in journey order, each with
+// its words, its props and the cards they open.
+
+export type PlaceId = "home" | "desk" | "gym" | "door";
+
+/** What choosing a prop opens: a project's card and exploded view, or one of the place's cards. */
+export type PropOpens = { project: ProjectSlug } | { card: string };
+
+/**
+ * Something drawn in a place. Every prop is a claim (CONSTRAINTS.md floor): its
+ * claim and source live in src/content/props.ts, and check-copy fails on a
+ * prop without an entry there.
+ */
+export interface Prop {
+  id: string;
+  /** Its name, and its accessible name when it's a button. */
+  name: string;
+  opens?: PropOpens;
+}
+
+/** A short card that a prop opens. */
+export interface Card {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+  /** Projects listed on the card, each with its kicker and its link. */
+  projects?: ProjectSlug[];
+  /** Lists the courses from profile.ts. */
+  courses?: boolean;
+  exploded?: ExplodedView;
+}
+
+export interface Place {
+  id: PlaceId;
+  /** Short name on the map and in the menu. */
+  name: string;
+  /** The time of day its light shows. */
+  time: string;
+  heading: string;
+  /** What the place says, in the world and at the top of its section. */
+  paragraphs: string[];
+  /** How to interact. Shown only in the world. */
+  hint?: string;
+  props: Prop[];
+  cards: Card[];
+  /** Text alternative for the drawn scene. */
+  scene: string;
+}
+
+/** A stretch of the week, in Padova's time zone. */
+export interface RhythmSlot {
+  /** Days of the week, 0 = Sunday. */
+  days: number[];
+  /** Minutes after midnight: from is inclusive, to is exclusive. */
+  from: number;
+  to: number;
+  place: PlaceId;
+  line: string;
+}
+
+/** "Where I usually am right now". */
+export interface Rhythm {
+  timeZone: string;
+  /** Opens the line. {day} and {time} are filled in. */
+  now: string;
+  /** Weekday names, Sunday first. */
+  days: string[];
+  slots: RhythmSlot[];
+  /** Every other time. */
+  otherwise: { place: PlaceId; line: string };
+  heading: string;
+  /** The week as plain text, for readers without JavaScript. */
+  week: string[];
+}
+
+/** The gym's game: the visitor serves, the libero digs. */
+export interface GymPlay {
+  hint: string;
+  keyboard: string;
+  /** Live-region captions. {distance} is filled in. */
+  outcomes: { dig: string; ace: string; net: string; short: string; outLong: string; outWide: string };
+  scoreboard: { label: string; aces: string; digs: string };
+  banner: string;
+  hardProblems: { heading: string; intro: string };
+  lessons: { heading: string; intro: string };
+  results: string;
+}
+
+export interface World {
+  name: string;
+  intro: string;
+  map: { label: string; open: string; close: string; youAreHere: string; usuallyHere: string };
+  places: Place[];
+  rhythm: Rhythm;
+  play: GymPlay;
 }

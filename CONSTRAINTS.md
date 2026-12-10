@@ -57,7 +57,7 @@ Unless a row says otherwise, the budgets assume a mid-range Android phone on 4G 
 
 | Metric | Today | Direction |
 |---|---|---|
-| None yet | Baselines get recorded after the Phase 3 spike | — |
+| None yet | Baselines get recorded after the Phase 3 spike | To be set |
 
 ## Exceptions
 

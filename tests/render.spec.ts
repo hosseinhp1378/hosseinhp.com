@@ -29,12 +29,22 @@ test.describe("without JavaScript", () => {
       c.skimBar.availability,
       c.site.email,
       c.skimBar.cvLabel,
+      c.site.intro,
       ...c.about.paragraphs,
-      c.journey.heading,
+      ...c.world.rhythm.week,
+      // Every place's words and cards, in journey order.
+      ...c.world.places.flatMap((p) => [p.heading, ...p.paragraphs, ...p.cards.flatMap((k) => [k.heading, ...k.paragraphs])]),
       ...c.caseStudies.flatMap((s) => [s.name, s.kicker]),
       ...c.entries.flatMap((e) => [e.name, e.summary]),
+      // How each entry is built: its exploded view as text.
+      ...c.entries.flatMap((e) => e.exploded?.layers.map((l) => l.detail) ?? []),
       ...c.experience.map((r) => r.title),
       ...c.certifications.map((x) => x.name),
+      // The gym's outcomes, readable without playing.
+      ...c.hardProblems.flatMap((h) => [h.problem, h.fix]),
+      ...c.lessons.flatMap((l) => [l.problem, l.lesson]),
+      ...c.results.map((r) => r.label),
+      c.journey.heading,
     ];
     for (const s of expected) expect.soft(text, s).toContain(squash(s));
   });
@@ -49,15 +59,15 @@ test.describe("without JavaScript", () => {
         study.tldr.role,
         study.tldr.outcome,
         ...[study.dig, study.set, study.spike].flatMap((p) => p.paragraphs),
-        // Post-match notes show once the owner has confirmed them.
-        ...(study.postMatch.proposed ? [] : study.postMatch.paragraphs),
+        // What I'd do differently shows once the owner has confirmed it.
+        ...(study.hindsight.proposed ? [] : study.hindsight.paragraphs),
         ...study.exploded.layers.flatMap((l) => [l.name, l.detail]),
         ...study.stack,
       ];
       for (const s of expected) expect.soft(text, s).toContain(squash(s));
       // Unconfirmed reflections never reach the page.
-      if (study.postMatch.proposed) {
-        for (const p of study.postMatch.paragraphs) expect.soft(text, `proposed: ${p}`).not.toContain(squash(p));
+      if (study.hindsight.proposed) {
+        for (const p of study.hindsight.paragraphs) expect.soft(text, `proposed: ${p}`).not.toContain(squash(p));
       }
       for (const shot of study.screens?.items ?? []) {
         await expect(page.getByRole("img", { name: shot.alt })).toBeAttached();

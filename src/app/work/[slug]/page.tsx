@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ExplodedList } from "@/components/work/ExplodedList";
 import { Screens } from "@/components/work/Screens";
 import { getContent } from "@/content";
 import { openGraphBase } from "@/lib/seo";
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   };
 }
 
-// Dig, Set, Spike, then the post-match notes. Until the drawing exists, the
+// Dig, Set, Spike, then what I'd do differently. Until the drawing exists, the
 // exploded view is its list of layers, top to bottom.
 export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
@@ -44,9 +45,9 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
     { id: "dig", label: ui.dig, prose: study.dig },
     { id: "set", label: ui.set, prose: study.set },
     { id: "spike", label: ui.spike, prose: study.spike },
-    { id: "post-match", label: ui.postMatch, prose: study.postMatch },
+    { id: "hindsight", label: ui.hindsight, prose: study.hindsight },
     // Reflections the owner hasn't confirmed stay off the page.
-  ].filter((s) => !(s.id === "post-match" && study.postMatch.proposed));
+  ].filter((s) => !(s.id === "hindsight" && study.hindsight.proposed));
 
   return (
     <>
@@ -88,14 +89,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             {s.id === "set" && (
               <>
                 <h3>{ui.drawing}</h3>
-                <ol>
-                  {study.exploded.layers.map((l) => (
-                    <li key={l.id}>
-                      {l.name}: {l.detail}
-                    </li>
-                  ))}
-                </ol>
-                <p>{study.exploded.callout}</p>
+                <ExplodedList view={study.exploded} />
               </>
             )}
             {s.id === "spike" && study.screens && <Screens screens={study.screens} />}

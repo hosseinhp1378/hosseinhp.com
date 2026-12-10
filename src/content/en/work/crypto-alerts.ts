@@ -41,7 +41,7 @@ export const cryptoAlerts: CaseStudy = {
       "I also fixed a production push failure that server logs never showed: an unbounded async call, a Keychain read error and leaked FCM subscriptions.",
     ],
   },
-  postMatch: {
+  hindsight: {
     proposed: false,
     paragraphs: [
       "Put the alarm in native code from the start. Its sound first depended on a Dart background isolate, and that isolate can fail to boot on a low-memory phone.",

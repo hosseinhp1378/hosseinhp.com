@@ -8,7 +8,7 @@ export const HASH_ROUTES: Record<string, string> = {
   "#/experience": "#experience",
   "#/experience/1": "#codebeex",
   "#/experience/2": "#vasetkala-role",
-  "#/projects": "#case-studies",
+  "#/projects": "#desk",
   "#/projects/p1": "/work/photo-shark",
   "#/projects/p2": "#inventory-genius",
   "#/projects/p3": "/work/parts-creator",

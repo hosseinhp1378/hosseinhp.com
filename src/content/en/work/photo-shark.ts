@@ -39,7 +39,7 @@ export const photoShark: CaseStudy = {
       "I also built its companion web dashboard in Vue 3 and TypeScript, as sole developer, in about four weeks.",
     ],
   },
-  postMatch: {
+  hindsight: {
     proposed: false,
     paragraphs: [
       "Write the sync rules down before building the screens: what uploads, in what order, and when a synced photo may be deleted.",

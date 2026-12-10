@@ -31,7 +31,11 @@ test("interactions stay under 100 ms at 4x CPU", async ({ page, context }) => {
   await expect(page.getByRole("button", { name: c.skimBar.copiedLabel })).toBeVisible();
   // A client-side navigation keeps the document, and with it the observer.
   const study = c.caseStudies[0];
-  await page.getByRole("link", { name: study.name, exact: true }).click();
+  // Chrome puts a space before the visually hidden ": <name>" suffix, so the
+  // pattern allows whitespace there.
+  const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const read = new RegExp(`^${escape(c.caseStudyUi.readCaseStudy)}\\s*: ${escape(study.name)}$`);
+  await page.getByRole("link", { name: read }).click();
   await expect(page.locator("h1")).toHaveText(study.name);
   await page.waitForTimeout(500);
 

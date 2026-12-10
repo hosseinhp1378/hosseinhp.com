@@ -6,6 +6,8 @@
 //   4. No name from the private denylist (.private/denylist.txt), when it exists.
 //   5. Every character is in the subset web fonts (scripts/subset-fonts.py),
 //      or on the short list of symbols that deliberately use a system font.
+//   6. Every prop drawn in a world (src/content/<lang>/world.ts) has a claim
+//      and a source in src/content/props.ts, and every entry there is drawn.
 // Values of keys that hold URLs or ids aren't copy, so they're skipped.
 // Exit codes: 0 clean, 1 findings, 2 the check could not run.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -113,8 +115,40 @@ for (const file of files) {
   visit(source);
 }
 
+// Every prop is a claim (CONSTRAINTS.md floor), so each one needs a registry entry.
+let props;
+try {
+  ({ props } = await import(new URL(`../${CONTENT}/props.ts`, import.meta.url)));
+} catch (e) {
+  console.error(`check-copy: could not load props.ts: ${e.message}`);
+  process.exit(2);
+}
+const registered = new Map();
+for (const p of props) {
+  if (registered.has(p.id)) findings.push(`${CONTENT}/props.ts: [prop-duplicate] "${p.id}" is registered twice`);
+  registered.set(p.id, p);
+  if (!p.claim?.trim() || !p.source?.trim()) findings.push(`${CONTENT}/props.ts: [prop-unsourced] "${p.id}" needs a claim and a source`);
+}
+const drawn = new Set();
+for (const e of readdirSync(CONTENT, { withFileTypes: true })) {
+  const file = join(CONTENT, e.name, "world.ts");
+  if (!e.isDirectory() || !existsSync(file)) continue;
+  const { world } = await import(new URL(`../${file}`, import.meta.url));
+  for (const place of world.places) {
+    for (const prop of place.props) {
+      drawn.add(prop.id);
+      if (!registered.has(prop.id)) {
+        findings.push(`${file}: [prop-unregistered] "${prop.id}" in ${place.id} has no claim in ${CONTENT}/props.ts`);
+      }
+    }
+  }
+}
+for (const id of registered.keys()) {
+  if (!drawn.has(id)) findings.push(`${CONTENT}/props.ts: [prop-not-drawn] "${id}" isn't in any place`);
+}
+
 if (findings.length === 0) {
-  console.log(`check-copy: clean (${strings} strings in ${files.length} files, ${facts.length} facts)`);
+  console.log(`check-copy: clean (${strings} strings in ${files.length} files, ${facts.length} facts, ${drawn.size} props)`);
   process.exit(0);
 }
 console.error(`check-copy: ${findings.length} finding(s):`);

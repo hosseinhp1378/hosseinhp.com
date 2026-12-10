@@ -29,7 +29,7 @@ export const facts: Fact[] = [
   { id: "cert.mcp", forms: ["5 Dec 2026", "December 2026"], claim: "Introduction to Model Context Protocol, issued 5 Dec 2026", source: "PF:36", status: "cv" },
   { id: "python.learning", forms: ["December 2026"], claim: "Python Tutorial and Exercism Python track finished early Dec 2026", source: "PF:40", status: "facts" },
   { id: "now.updated", forms: ["8 Dec 2026"], claim: "Date the /now page was written", source: "BUILD_LOG.md, Phase 1 (2026-12-08)", status: "owner" },
-  { id: "cv.pages", forms: ["1 page"], claim: "The served CV PDF is one page", source: "NOTES (Phase 0 CV fixes)", status: "owner" },
+  { id: "cv.pages", forms: ["1 page"], claim: "The served CV PDF is one page", source: "the served PDF, rebuilt 2026-12-09; pdfinfo: 1 page (BUILD_LOG, 2026-12-10)", status: "owner" },
 
   // CodeBeeX
   { id: "codebeex.start", forms: ["Apr 2024", "April 2024"], claim: "Joined CodeBeeX in Apr 2024", source: "PF:49", status: "cv" },
@@ -62,7 +62,7 @@ export const facts: Fact[] = [
   { id: "ym.releases", forms: ["14 releases"], claim: "14 releases", source: "PF:215", status: "cv" },
   { id: "ym.months", forms: ["15 months"], claim: "14 releases over 15 months", source: "PF:241", status: "facts" },
   { id: "ym.languages", forms: ["7 languages", "7 locales"], claim: "7 languages including Arabic with RTL", source: "PF:216", status: "cv" },
-  { id: "ym.claude", forms: ["741-line"], claim: "741-line CLAUDE.md", source: "PF:236, PF:839", status: "cv" },
+  { id: "ym.claude", forms: ["741-line", "741 lines"], claim: "741-line CLAUDE.md", source: "PF:236, PF:839", status: "cv" },
   { id: "ym.barcodes", forms: ["Code128", "Code39"], claim: "Code128, Code39 and QR scanning", source: "PF:223", status: "facts" },
   { id: "ym.since", forms: ["Aug 2025"], claim: "Sole developer from 2025-08-05", source: "PF:214", status: "facts" },
 
@@ -101,6 +101,12 @@ export const facts: Fact[] = [
   { id: "vk.crashes", forms: ["30%"], claim: "Crash rates and bug frequency down 30%", source: "PF:540", status: "cv" },
   { id: "vk.mau", forms: ["15%"], claim: "15% increase in monthly active users", source: "PF:541", status: "cv" },
   { id: "vk.startup", forms: ["20%"], claim: "Start-up time improved by 20%", source: "PF:542", status: "cv" },
+
+  // The owner's week and volleyball (Phase 1 interview, 2026-12-10, .private/NOTES.md)
+  { id: "week.work", forms: ["8:30", "17:30"], claim: "Works Monday to Friday, 8:30 to 17:30: office Mon, Wed, Fri; home Tue, Thu", source: "owner, 2026-12-10", status: "owner" },
+  { id: "week.volleyball", forms: ["21:00", "23:00"], claim: "Plays volleyball Monday and Wednesday, 21:00 to 23:00", source: "owner, 2026-12-10", status: "owner" },
+  { id: "volleyball.team", forms: ["Trip2Islanda"], claim: "Plays libero for Trip2Islanda, in a UISP league in Padova", source: "owner, 2026-12-10", status: "owner" },
+  { id: "volleyball.since", forms: ["since 2025"], claim: "Has played volleyball since 2025", source: "owner, 2026-12-10", status: "owner" },
 
   // Names that contain digits
   { id: "names", forms: ["i18n", "S3", "B2B"], claim: "Names that contain digits: i18n, Amazon S3, B2B", source: "PF:73, PF:513, PF:903", status: "cv" },
