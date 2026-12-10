@@ -2,11 +2,9 @@ import type { CaseStudyUi, HomeUi } from "../types";
 
 export const homeUi: HomeUi = {
   caseStudies: "Case studies",
-  transfer: "Transfer",
   about: "About",
-  teamSheet: "Team sheet",
-  teamSheetIntro: "More of what I've shipped, and where.",
-  projects: "Projects",
+  moreProjects: "More projects",
+  moreProjectsIntro: "More of what I've shipped, and where.",
   experience: "Experience",
   courses: "Courses completed",
   coursesNote: "Course completion badges. The Claude Academy ones link to their verification pages.",

@@ -489,3 +489,28 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 
 **Skills used:** none in this phase.
 **Agents used:** none.
+
+## 2026-12-10 · Owner answers: no football, and simple English
+
+**Hossein's answers:**
+- He doesn't play football anymore, in goal or anywhere else. His current focus is volleyball.
+- The positioning line "I keep apps from conceding." goes.
+- The site's copy should be simple English that anyone can grasp easily, with no football anywhere.
+
+**What changed:**
+- **The plan:** the proposed pitch, a goalkeeping scene, is out of the world.
+- **The copy:**
+  - "Transfer: Tehran to Padova" became "From Tehran to Padova", and "Signed for CodeBeeX" became "Joined CodeBeeX".
+  - The team sheet became two plain sections, "More projects" and "Experience".
+  - The Flutter Cortex caption no longer calls its drawing a tactics board.
+- **The code's names**, since the repository will be public:
+  - shots and concedes became hard problems and lessons;
+  - the replay became the exploded view;
+  - the transfer became the journey.
+- **A search** of every tracked file except this log finds no football words left.
+- **Next, in the Phase 1 interview:** the "Post-match notes" label isn't football, but it isn't plain English either, so Hossein decides it with the plain subtitles for Dig, Set and Spike.
+
+**Checks:**
+- Types, lint and the floor guard pass. `check:copy` is clean: 595 strings, 67 facts.
+- The build, `check:js` (our code 6.7 KB) and `check:jsonld` (61 values) pass.
+- `test:e2e`: 30 of 30 pass, with INP at 32 ms.

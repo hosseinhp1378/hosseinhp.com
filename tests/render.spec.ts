@@ -30,7 +30,7 @@ test.describe("without JavaScript", () => {
       c.site.email,
       c.skimBar.cvLabel,
       ...c.about.paragraphs,
-      c.transfer.heading,
+      c.journey.heading,
       ...c.caseStudies.flatMap((s) => [s.name, s.kicker]),
       ...c.entries.flatMap((e) => [e.name, e.summary]),
       ...c.experience.map((r) => r.title),
@@ -51,7 +51,7 @@ test.describe("without JavaScript", () => {
         ...[study.dig, study.set, study.spike].flatMap((p) => p.paragraphs),
         // Post-match notes show once the owner has confirmed them.
         ...(study.postMatch.proposed ? [] : study.postMatch.paragraphs),
-        ...study.replay.layers.flatMap((l) => [l.name, l.detail]),
+        ...study.exploded.layers.flatMap((l) => [l.name, l.detail]),
         ...study.stack,
       ];
       for (const s of expected) expect.soft(text, s).toContain(squash(s));

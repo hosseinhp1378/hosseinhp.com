@@ -56,7 +56,7 @@ export const flutterCortex: CaseStudy = {
   ],
   links: [],
   metric: { value: "48 patterns", label: "for AI coding agents", project: "flutter-cortex" },
-  replay: {
+  exploded: {
     layers: [
       { id: "plan", name: "Plan", detail: "make-plan and make-prd write a spec. It waits on the board as _pending." },
       { id: "approve", name: "Approve", detail: "The spec moves to _approved, or back as _rejected." },
@@ -68,6 +68,6 @@ export const flutterCortex: CaseStudy = {
     kind: "board",
     callout: "The Judge reviews the code against the constitution.",
     caption:
-      "Tactics board for Flutter Cortex: a spec moves from Plan to Approve, Build, Review and Done. The Review step is circled: the Judge checks the code against the constitution and the breaking-change guards.",
+      "How a spec moves through Flutter Cortex: from Plan to Approve, Build, Review and Done. The Review step is circled: the Judge checks the code against the constitution and the breaking-change guards.",
   },
 };

@@ -13,7 +13,7 @@ export const HASH_ROUTES: Record<string, string> = {
   "#/projects/p2": "#inventory-genius",
   "#/projects/p3": "/work/parts-creator",
   "#/projects/p4": "#vasetkala",
-  "#/education": "#transfer",
+  "#/education": "#tehran-to-padova",
 };
 
 export const hashRedirect = `(function(){var m=${JSON.stringify(HASH_ROUTES)};

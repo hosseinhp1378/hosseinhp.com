@@ -61,11 +61,11 @@ export default function Home() {
           </ol>
         </section>
 
-        <section id="transfer" aria-labelledby="transfer-heading">
-          <h2 id="transfer-heading">{c.transfer.heading}</h2>
-          <p>{c.transfer.intro}</p>
+        <section id="tehran-to-padova" aria-labelledby="journey-heading">
+          <h2 id="journey-heading">{c.journey.heading}</h2>
+          <p>{c.journey.intro}</p>
           <ol>
-            {c.transfer.steps.map((s) => (
+            {c.journey.steps.map((s) => (
               <li key={s.when + s.what}>
                 <p>
                   {s.when} · {s.where}
@@ -84,15 +84,13 @@ export default function Home() {
           ))}
         </section>
 
-        <section id="team-sheet" aria-labelledby="team-heading">
-          <h2 id="team-heading">{ui.teamSheet}</h2>
-          <p>{ui.teamSheetIntro}</p>
-
-          <h3>{ui.projects}</h3>
+        <section id="projects" aria-labelledby="projects-heading">
+          <h2 id="projects-heading">{ui.moreProjects}</h2>
+          <p>{ui.moreProjectsIntro}</p>
           <ol>
             {c.entries.map((e) => (
               <li key={e.slug} id={e.slug}>
-                <h4>{e.name}</h4>
+                <h3>{e.name}</h3>
                 <p>{e.kicker}</p>
                 <p>
                   {e.context} · {e.period} · {e.role}
@@ -126,12 +124,14 @@ export default function Home() {
               </li>
             ))}
           </ol>
+        </section>
 
-          <h3 id="experience">{ui.experience}</h3>
+        <section id="experience" aria-labelledby="experience-heading">
+          <h2 id="experience-heading">{ui.experience}</h2>
           <ol>
             {c.experience.map((r) => (
               <li key={r.company} id={r.company === "CodeBeeX SRL" ? "codebeex" : "vasetkala-role"}>
-                <h4>{r.title}</h4>
+                <h3>{r.title}</h3>
                 <p>{r.company}</p>
                 <p>
                   {r.period} · {r.place}

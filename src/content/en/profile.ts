@@ -1,4 +1,4 @@
-import type { Certification, Prose, Role, Transfer } from "../types";
+import type { Certification, Journey, Prose, Role } from "../types";
 
 export const about: Prose = {
   paragraphs: [
@@ -37,8 +37,8 @@ export const experience: Role[] = [
   },
 ];
 
-export const transfer: Transfer = {
-  heading: "Transfer: Tehran to Padova",
+export const journey: Journey = {
+  heading: "From Tehran to Padova",
   intro: "Computer engineering in Tehran, then a master's degree and a job in Padova.",
   steps: [
     {
@@ -61,11 +61,11 @@ export const transfer: Transfer = {
     {
       when: "Apr 2024 – present",
       where: "Padova",
-      what: "Signed for CodeBeeX",
+      what: "Joined CodeBeeX",
     },
   ],
   caption:
-    "Transfer card: from Tehran, where I studied at Iran University of Science and Technology (2017 to 2022), to Padova, where I earned an M.Sc. at the University of Padua (graduated July 2025) and joined CodeBeeX in April 2024.",
+    "From Tehran, where I studied at Iran University of Science and Technology (2017 to 2022), to Padova, where I earned an M.Sc. at the University of Padua (graduated July 2025) and joined CodeBeeX in April 2024.",
 };
 
 // Course completion badges, not proctored exams: never "certified".

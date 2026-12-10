@@ -1,8 +1,8 @@
 import { cv } from "./cv";
 import { entries } from "./entries";
 import { now } from "./now";
-import { about, certifications, experience, transfer } from "./profile";
-import { concedes, shots } from "./shots";
+import { hardProblems, lessons } from "./hard-problems";
+import { about, certifications, experience, journey } from "./profile";
 import { site, skimBar, stats } from "./site";
 import { caseStudyUi, homeUi } from "./ui";
 import { cryptoAlerts } from "./work/crypto-alerts";
@@ -16,12 +16,12 @@ export const en = {
   site,
   skimBar,
   stats,
-  shots,
-  concedes,
+  hardProblems,
+  lessons,
   caseStudies: [photoShark, partsCreator, cryptoAlerts, flutterCortex],
   entries,
   experience,
-  transfer,
+  journey,
   about,
   certifications,
   now,

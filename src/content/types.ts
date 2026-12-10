@@ -59,34 +59,34 @@ export interface SkimBar {
   skipLink: string;
 }
 
-/** A real failure mode from a project, and what the code does about it. */
-export interface Shot {
+/** A real problem from a project, and what the code does about it. */
+export interface HardProblem {
   id: string;
-  /** What comes in, in a few words. */
-  shot: string;
+  /** The problem, in a few words. */
+  problem: string;
   project: ProjectSlug;
-  /** How it was saved, one sentence. */
-  save: string;
+  /** What the code does about it, one sentence. */
+  fix: string;
 }
 
-/** A failure that got through, told as a lesson. */
-export interface Concede {
+/** A problem that got through, told as a lesson. */
+export interface Lesson {
   id: string;
-  shot: string;
+  problem: string;
   project: ProjectSlug;
   lesson: string;
 }
 
-export interface ReplayLayer {
+export interface ExplodedLayer {
   id: string;
   name: string;
   detail: string;
 }
 
 /** The exploded view: a device coming apart into its real architecture layers. */
-export interface Replay {
+export interface ExplodedView {
   /** Top (what the user touches) to bottom (where the data ends up). */
-  layers: ReplayLayer[];
+  layers: ExplodedLayer[];
   /** The id of the layer the drawing marks. */
   focus: string;
   /** The id of the first layer off the device; the drawing puts a network gap before it. */
@@ -131,7 +131,7 @@ export interface CaseStudy {
   stack: string[];
   links: Link[];
   metric: Stat;
-  replay: Replay;
+  exploded: ExplodedView;
   /** Screenshots for the Spike section: phone shots sit in a row, web shots full width. */
   screens?: { kind: "phone" | "web"; caption: string; items: Screen[] };
 }
@@ -160,17 +160,17 @@ export interface Role {
   highlights: string[];
 }
 
-export interface TransferStep {
+export interface JourneyStep {
   when: string;
   where: string;
   what: string;
   detail?: string;
 }
 
-export interface Transfer {
+export interface Journey {
   heading: string;
   intro: string;
-  steps: TransferStep[];
+  steps: JourneyStep[];
   caption: string;
 }
 
@@ -207,11 +207,9 @@ export interface Cv {
 /** Section labels on the home page. */
 export interface HomeUi {
   caseStudies: string;
-  transfer: string;
   about: string;
-  teamSheet: string;
-  teamSheetIntro: string;
-  projects: string;
+  moreProjects: string;
+  moreProjectsIntro: string;
   experience: string;
   courses: string;
   coursesNote: string;

@@ -108,7 +108,7 @@ const caseStudyMd = (c) => {
       ...paragraphs(prose.paragraphs),
       ...(prose.points ? list(prose.points) : []),
       ...(prose === c.set
-        ? [`### ${ui.drawing}`, "", ...c.replay.layers.map((l, i) => `${i + 1}. ${l.name}: ${l.detail}`), "", c.replay.callout, ""]
+        ? [`### ${ui.drawing}`, "", ...c.exploded.layers.map((l, i) => `${i + 1}. ${l.name}: ${l.detail}`), "", c.exploded.callout, ""]
         : []),
     ]),
     `## ${ui.stack}`,

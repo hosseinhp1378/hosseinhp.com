@@ -91,7 +91,7 @@ export const cryptoAlerts: CaseStudy = {
       },
     ],
   },
-  replay: {
+  exploded: {
     layers: [
       { id: "ui", name: "App screens", detail: "A ruler over a logarithmic price scale, and price rails drawn with CustomPainter." },
       { id: "state", name: "State", detail: "Riverpod 3 stream providers for live prices, Freezed models." },

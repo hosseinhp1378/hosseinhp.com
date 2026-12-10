@@ -83,7 +83,7 @@ export const partsCreator: CaseStudy = {
       },
     ],
   },
-  replay: {
+  exploded: {
     layers: [
       { id: "host", name: "Odoo 16 host page", detail: "Served by colleagues' Odoo controllers, with my CSP rules, cache headers and loading screen." },
       { id: "app", name: "Flutter Web app", detail: "Provider for state, Dio for the APIs." },

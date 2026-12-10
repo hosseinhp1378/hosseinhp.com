@@ -89,13 +89,13 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
               <>
                 <h3>{ui.drawing}</h3>
                 <ol>
-                  {study.replay.layers.map((l) => (
+                  {study.exploded.layers.map((l) => (
                     <li key={l.id}>
                       {l.name}: {l.detail}
                     </li>
                   ))}
                 </ol>
-                <p>{study.replay.callout}</p>
+                <p>{study.exploded.callout}</p>
               </>
             )}
             {s.id === "spike" && study.screens && <Screens screens={study.screens} />}

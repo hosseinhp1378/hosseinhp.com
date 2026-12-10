@@ -86,7 +86,7 @@ export const photoShark: CaseStudy = {
       },
     ],
   },
-  replay: {
+  exploded: {
     layers: [
       { id: "ui", name: "Camera and albums", detail: "Custom aspect-ratio preview, 16:9 for vehicles and 1:1 for parts. The lens is picked per device." },
       { id: "state", name: "App state", detail: "Provider." },
