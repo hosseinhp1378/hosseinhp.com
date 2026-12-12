@@ -4,12 +4,11 @@
 The site ships these files from src/app/fonts/. Rebuild them when the copy
 needs a character outside UNICODES (scripts/check-copy.mjs flags one).
 
-Sources: the latin Saira and Newsreader files Google Fonts serves (OFL 1.1),
-for example the ones next/font/google downloads. Needs fontTools and brotli,
-in a throwaway venv:
+Sources: the latin Tilt Warp and Atkinson Hyperlegible Next files Google Fonts
+serves (OFL 1.1). Needs fontTools and brotli, in a throwaway venv:
 
     python3 -m venv /tmp/fonts && /tmp/fonts/bin/pip install fonttools brotli
-    /tmp/fonts/bin/python scripts/subset-fonts.py saira-latin.woff2 newsreader-latin.woff2
+    /tmp/fonts/bin/python scripts/subset-fonts.py tilt-warp-latin.woff2 atkinson-next-latin.woff2
 """
 import io
 import sys
@@ -26,11 +25,12 @@ UNICODES = list(range(0x20, 0x7F)) + [
 ]
 # Only tabular figures are used beyond the basics (font-variant-numeric).
 FEATURES = ["kern", "liga", "calt", "ccmp", "locl", "mark", "mkmk", "rvrn", "tnum"]
-# Saira keeps its default weight (moving it grows the file) and drops the
-# expanded widths, which the site never sets. Newsreader pins optical size.
+# Tilt Warp keeps its turn (YROT) and pins XROT at 0, which the site never
+# moves (DESIGN.md, section 3). Atkinson keeps the weights the site uses, 400
+# to 800.
 FONTS = {
-    "saira": {"wght": (100, 100, 850), "wdth": (56, 100, 100)},
-    "newsreader": {"opsz": 18, "wght": (400, 400, 700)},
+    "tilt-warp": {"XROT": 0, "YROT": (-45, 0, 45)},
+    "atkinson-next": {"wght": (400, 400, 800)},
 }
 
 
@@ -54,6 +54,6 @@ def build(src, limits, out):
 
 
 if __name__ == "__main__":
-    saira_src, newsreader_src = sys.argv[1:3]
-    build(saira_src, FONTS["saira"], "src/app/fonts/saira.woff2")
-    build(newsreader_src, FONTS["newsreader"], "src/app/fonts/newsreader.woff2")
+    tilt_src, atkinson_src = sys.argv[1:3]
+    build(tilt_src, FONTS["tilt-warp"], "src/app/fonts/tilt-warp.woff2")
+    build(atkinson_src, FONTS["atkinson-next"], "src/app/fonts/atkinson-next.woff2")

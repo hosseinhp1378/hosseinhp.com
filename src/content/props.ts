@@ -55,6 +55,7 @@ export const props: PropClaim[] = [
   { id: "desk-lamp", claim: "Nothing", source: "neutral" },
   { id: "chair", claim: "Nothing", source: "neutral" },
   { id: "office-window", claim: "Nothing", source: "neutral" },
+  { id: "office-desk", claim: "Nothing", source: "neutral" },
 
   // Gym
   {
@@ -77,9 +78,18 @@ export const props: PropClaim[] = [
     claim: "This visit's score, and his three headline results (results in site.ts)",
     source: "facts.ts: ps.images, pc.time, ca.users",
   },
+  { id: "gym-lights", claim: "Nothing", source: "neutral" },
+  {
+    id: "teammates",
+    claim: "Nothing beyond the team: three generic figures in navy, with no faces and no numbers, nobody could recognise",
+    source: "neutral (WORLD.md: teammates, if drawn, are generic figures)",
+  },
+  { id: "ball", claim: "Nothing (the ball the visitor serves)", source: "neutral" },
 
   // Door
   { id: "front-door", claim: "Nothing (his front door, not identifiable)", source: "neutral" },
   { id: "letterbox", claim: "His email address, contact@hosseinhp.com", source: "PF:12" },
   { id: "envelope", claim: "His CV, the Software Engineer variant", source: "NOTES, Phase 0 decisions (2026-12-08)" },
+  { id: "porch-lamp", claim: "Nothing", source: "neutral" },
+  { id: "hall", claim: "Nothing (the hall behind the open door)", source: "neutral" },
 ];

@@ -5,14 +5,15 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 type Props = {
   email: string;
   className?: string;
-  labels: { copy: string; copied: string; failed: string };
+  /** `short` is an optional visible label; `copy` then names the button, and contains it (WCAG 2.5.3). */
+  labels: { copy: string; copied: string; failed: string; short?: string };
 };
 
 const subscribe = () => () => {};
 
 // Copies the email address. Until hydration it stays invisible and disabled,
-// so readers without JS never meet a button that does nothing. The visible
-// text is the accessible name in every state (WCAG 2.5.3), and the live
+// so readers without JS never meet a button that does nothing. The accessible
+// name contains the visible text in every state (WCAG 2.5.3), and the live
 // region announces the result.
 export function CopyEmail({ email, className, labels }: Props) {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
@@ -42,8 +43,9 @@ export function CopyEmail({ email, className, labels }: Props) {
         onClick={copy}
         disabled={!ready}
         style={ready ? undefined : { visibility: "hidden" }}
+        aria-label={!status && labels.short ? labels.copy : undefined}
       >
-        {status || labels.copy}
+        {status || labels.short || labels.copy}
       </button>
       <span className="a11y-only" aria-live="polite">
         {status}

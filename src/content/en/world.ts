@@ -115,6 +115,7 @@ export const world: World = {
         { id: "desk-lamp", name: "Desk lamp" },
         { id: "chair", name: "Chair" },
         { id: "office-window", name: "Window" },
+        { id: "office-desk", name: "Office desk" },
       ],
       cards: [
         {
@@ -170,6 +171,9 @@ export const world: World = {
           id: "scoreboard",
           name: "Scoreboard",
         },
+        { id: "gym-lights", name: "Hanging lights" },
+        { id: "teammates", name: "Teammates" },
+        { id: "ball", name: "Ball" },
       ],
       cards: [],
       scene:
@@ -185,6 +189,8 @@ export const world: World = {
         { id: "front-door", name: "Front door" },
         { id: "letterbox", name: "Letterbox" },
         { id: "envelope", name: "Envelope with my CV" },
+        { id: "porch-lamp", name: "Porch lamp" },
+        { id: "hall", name: "Hall" },
       ],
       cards: [],
       scene: "Hossein's front door at night. His email address is on the letterbox.",
@@ -211,6 +217,7 @@ export const world: World = {
   play: {
     hint: "Serve the ball at me. If I dig it, you'll see a hard problem from my work. If your serve beats me, you'll see a lesson.",
     serve: "Serve the ball at me",
+    touch: "Touch the court and hold to power up, then let go. Or pull the ball back, or flick it.",
     keyboard: "Keyboard: the arrow keys aim. Hold Space to power up, and let go to serve.",
     outcomes: {
       dig: "Dug! I got to it.",

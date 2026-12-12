@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 import { getContent } from "../src/content";
 
 // CONSTRAINTS.md "INP": ≤ 100 ms at 4x CPU slowdown, read from the Event
-// Timing API, measured alone (the "inp" project runs after the rest). Until
-// the world lands, the interactions are the copy button and a page link.
+// Timing API, measured alone (the "inp" project runs after the rest). The
+// interactions: the copy button, serves in the gym (a press held on the court,
+// and the keyboard's), the Lite switch, and a page link.
 test("interactions stay under 100 ms at 4x CPU", async ({ page, context }) => {
   const c = getContent();
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -29,6 +30,34 @@ test("interactions stay under 100 ms at 4x CPU", async ({ page, context }) => {
 
   await copy.click();
   await expect(page.getByRole("button", { name: c.skimBar.copiedLabel })).toBeVisible();
+
+  // The gym: the ball must leave on release.
+  type Probe = { ready: boolean; settled: number; running: boolean };
+  await page.waitForFunction(() => (window as unknown as { __world?: Probe }).__world?.ready === true, null, { timeout: 60_000 });
+  await page.evaluate(() => document.getElementById("world-gym")?.scrollIntoView({ block: "start" }));
+  await page.waitForFunction(
+    () => {
+      const w = (window as unknown as { __world: Probe }).__world;
+      return w.settled === 2 && !w.running;
+    },
+    null,
+    { timeout: 60_000 },
+  );
+  const court = page.getByRole("button", { name: c.world.play.serve });
+  const box = await court.boundingBox();
+  if (!box) throw new Error("the court has no box");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
+  await page.mouse.down();
+  await page.waitForTimeout(400);
+  await page.mouse.up();
+  await expect(page.locator("#outcome")).not.toBeEmpty({ timeout: 20_000 });
+  await court.focus();
+  await page.keyboard.down(" ");
+  await page.waitForTimeout(300);
+  await page.keyboard.up(" ");
+  await page.waitForTimeout(500);
+  await page.getByRole("button", { name: c.homeUi.liteMode }).click();
+  await expect(page.locator("#world")).toBeHidden();
   // A client-side navigation keeps the document, and with it the observer.
   const study = c.caseStudies[0];
   // Chrome puts a space before the visually hidden ": <name>" suffix, so the

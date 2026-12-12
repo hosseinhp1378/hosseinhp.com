@@ -1,15 +1,21 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { CopyEmail } from "@/components/CopyEmail";
 import { ProfileJsonLd } from "@/components/seo/JsonLd";
+import { WORLD_FLAGS, WorldLoader } from "@/components/world/WorldLoader";
 import { ExplodedList } from "@/components/work/ExplodedList";
 import { getContent } from "@/content";
 import type { Card, Place, PlaceId, ProjectSlug } from "@/content/types";
 import { hashRedirect } from "@/lib/hash-redirect";
 import { findProject, projectHref } from "@/lib/projects";
 
-// The document the world sits on (WORLD.md): the skim bar, then every place's
-// content as plain HTML, in journey order. It's also the page without
-// JavaScript, Lite mode, and what search engines read.
+// The home page (WORLD.md): the skim bar, the intro, the world, and the
+// document under it, with every place's content as plain HTML in journey order.
+// The document is also the page without JavaScript, Lite mode, and what search
+// engines read; the world only adds to it.
+
+// How far each place's heading turns, with the camera (DESIGN.md, section 3).
+const HEADING_TURN = { home: 12, desk: -10, gym: 0, door: -12 } as const;
 
 const DESK_WORK: ProjectSlug[] = [
   "photo-shark",
@@ -25,6 +31,7 @@ export default function Home() {
   const { site, skimBar, world, homeUi: ui, caseStudyUi } = c;
   const cvHref = c.cv.pdf.href;
   const copyLabels = { copy: skimBar.copyLabel, copied: skimBar.copiedLabel, failed: skimBar.copyFailedLabel };
+  const barCopyLabels = { ...copyLabels, short: ui.copy };
   const place = (id: PlaceId) => world.places.find((p) => p.id === id) as Place;
   const [home, desk, gym, door] = (["home", "desk", "gym", "door"] as const).map(place);
   const [codebeex, vasetkalaRole] = c.experience;
@@ -121,31 +128,191 @@ export default function Home() {
     </>
   );
 
+  const play = world.play;
+  const worldCopy = JSON.stringify({ banner: play.banner, outcomes: play.outcomes });
+
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: WORLD_FLAGS }} />
       <script dangerouslySetInnerHTML={{ __html: hashRedirect }} />
+      <span className="snap-top" aria-hidden="true" />
       <a className="skip-link" href="#facts">
         {skimBar.skipLink}
       </a>
       <ProfileJsonLd />
 
-      <header>
-        <h1>{site.name}</h1>
-        <p>{site.headline}</p>
-        <p>
-          {site.location} · {site.workMode}
-        </p>
-        <p>{skimBar.availability}</p>
-        <p>
-          <a href={`mailto:${site.email}`}>{site.email}</a> <CopyEmail email={site.email} labels={copyLabels} />{" "}
-          <a href={cvHref}>{skimBar.cvLabel}</a> <a href="#map">{skimBar.mapLabel}</a>
-        </p>
+      <header className="bar" id="bar">
+        <div className="bar-in">
+          <a className="id" href="#top-intro">
+            <span className="name">{site.name}</span>
+            <span className="role">{site.role}</span>
+          </a>
+          <p className="headline">{site.headline}</p>
+          <div className="meta">
+            <p>
+              {site.location} · {site.workMode}
+            </p>
+            <p className="avail">{skimBar.availability}</p>
+          </div>
+          <div className="act">
+            <a className="btn btn-accent" href={`mailto:${site.email}`}>
+              {skimBar.emailLabel}
+              <span className="a11y-only">: {site.email}</span>
+            </a>
+            <CopyEmail email={site.email} labels={barCopyLabels} className="btn" />
+            <a className="btn" href={cvHref}>
+              {skimBar.cvLabel}
+            </a>
+            <a className="btn" href="#map">
+              {skimBar.mapLabel}
+            </a>
+          </div>
+        </div>
       </header>
 
-      <main id="facts" tabIndex={-1}>
+      <main>
+        <section className="intro" id="top-intro" aria-labelledby="name-heading">
+          <h1 id="name-heading">{site.name}</h1>
+          <p className="lede">{site.intro}</p>
+          <p className="tour">{world.intro}</p>
+          <p className="lite-row">
+            <WorldLoader label={ui.liteMode} />
+          </p>
+        </section>
+
+        <section className="world" id="world" aria-labelledby="world-heading">
+          <h2 id="world-heading" className="a11y-only">
+            {world.name}
+          </h2>
+          <div className="stage" id="stage">
+            <canvas className="gl" aria-hidden="true" />
+            <div className="ov">
+              <div className="ovg" data-stop="2" inert>
+                <div className="scoreboard live" id="scoreboard" role="group" aria-label={play.scoreboard.label}>
+                  <div className="sb-side">
+                    <p>
+                      <b>{c.results[0].value}</b>
+                      {c.results[0].label}
+                    </p>
+                  </div>
+                  <div className="sb-main">
+                    <div className="sb-cell">
+                      <span className="sb-n" id="sb-aces">
+                        0
+                      </span>
+                      <span className="sb-l">{play.scoreboard.aces}</span>
+                    </div>
+                    <div className="sb-cell">
+                      <span className="sb-n" id="sb-digs">
+                        0
+                      </span>
+                      <span className="sb-l">{play.scoreboard.digs}</span>
+                    </div>
+                  </div>
+                  <div className="sb-side">
+                    {c.results.slice(1).map((r) => (
+                      <p key={r.label}>
+                        <b>{r.value}</b>
+                        {r.label}
+                      </p>
+                    ))}
+                  </div>
+                  <p className="sb-out" id="sb-out" aria-hidden="true" />
+                </div>
+                <button className="court-btn live" id="court" type="button" aria-label={play.serve} aria-describedby="play-touch play-keys" />
+                <div className="ball-handle live" id="ball-handle" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="64" height="64">
+                    <circle cx="32" cy="32" r="22" fill="#F3E8D2" stroke="#1B2333" strokeWidth="3" />
+                    <path d="M12 26Q32 6 52 26" stroke="#22305A" strokeWidth="9" fill="none" />
+                    <path d="M12 42Q32 24 52 42" stroke="#E9661F" strokeWidth="9" fill="none" />
+                    <circle cx="32" cy="32" r="22" fill="none" stroke="#1B2333" strokeWidth="3" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div className="fade" />
+          </div>
+          <div className="track">
+            {[home, desk, gym, door].map((p, i) => (
+              <article
+                key={p.id}
+                className="place"
+                id={`world-${p.id}`}
+                data-stop={i}
+                aria-labelledby={`world-${p.id}-heading`}
+                style={{ "--yr": HEADING_TURN[p.id] } as CSSProperties}
+              >
+                <div className="frame" aria-hidden="true" />
+                <div className="panel">
+                  <div className="words">
+                    <div className="head">
+                      <h3 id={`world-${p.id}-heading`}>{p.heading}</h3>
+                      <span className="time">{p.time}</span>
+                    </div>
+                    {p.paragraphs.map((t) => (
+                      <p key={t}>{t}</p>
+                    ))}
+                    {p.id === "gym" && (
+                      <>
+                        <p className="hint" id="play-hint">
+                          {play.hint}
+                        </p>
+                        <p className="hint" id="play-touch">
+                          {play.touch}
+                        </p>
+                        <p className="hint" id="play-keys">
+                          {play.keyboard}
+                        </p>
+                        <p className="outcome" id="outcome" role="status" aria-live="polite" />
+                        <div className="result" id="result" hidden />
+                      </>
+                    )}
+                    {p.id === "door" && (
+                      <p className="links">
+                        <a href={`mailto:${site.email}`}>{site.email}</a>
+                        <a href={cvHref}>{skimBar.cvLabel}</a>
+                        <a href={site.linkedin.href} rel="me noopener">
+                          {site.linkedin.label}
+                        </a>
+                        <a href={site.github.href} rel="me noopener">
+                          {site.github.label}
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <p className="a11y-only">{p.scene}</p>
+              </article>
+            ))}
+          </div>
+          {c.hardProblems.map((h, i) => (
+            <div key={h.id} data-hard={i} hidden>
+              <p className="tag">{play.hardProblems.heading}</p>
+              <h4>{h.problem}</h4>
+              <p>{h.fix}</p>
+              <p>
+                <Link href={projectHref(h.project)}>{findName(h.project)}</Link>
+              </p>
+            </div>
+          ))}
+          {c.lessons.map((l, i) => (
+            <div key={l.id} data-lesson={i} hidden>
+              <p className="tag">{play.lessons.heading}</p>
+              <h4>{l.problem}</h4>
+              <p>{l.lesson}</p>
+              <p>
+                <Link href={projectHref(l.project)}>{findName(l.project)}</Link>
+              </p>
+            </div>
+          ))}
+          <script type="application/json" id="world-copy" dangerouslySetInnerHTML={{ __html: worldCopy }} />
+        </section>
+
+        <div className="after">
+          <div id="facts" className="doc" tabIndex={-1}>
         <section id="intro" aria-labelledby="about-heading">
-          <p>{site.intro}</p>
           <h2 id="about-heading">{ui.about}</h2>
+          <p className="headline-narrow">{site.headline}</p>
           {c.about.paragraphs.map((p) => (
             <p key={p}>{p}</p>
           ))}
@@ -286,6 +453,8 @@ export default function Home() {
             </li>
           </ul>
         </section>
+          </div>
+        </div>
       </main>
     </>
   );

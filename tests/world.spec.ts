@@ -1,0 +1,138 @@
+import { expect, test, type Page } from "@playwright/test";
+import { getContent } from "../src/content";
+
+// The world and the gym's play (CONSTRAINTS.md: Idle world, Keyboard, Reduced
+// motion, Fallback, Animated moments). The world exposes a small probe,
+// window.__world, with its frame count, the camera's place and its state.
+
+const c = getContent();
+type Probe = { frames: number; u: number; settled: number; running: boolean; ready: boolean };
+const probe = (page: Page) => page.evaluate(() => (window as unknown as { __world?: Probe }).__world ?? null);
+
+async function open(page: Page, path = "/") {
+  await page.goto(path);
+  await page.waitForFunction(() => (window as unknown as { __world?: Probe }).__world?.ready === true, null, { timeout: 30_000 });
+}
+
+/** Scrolls to a world place and waits until the camera rests there. */
+async function goTo(page: Page, place: "home" | "desk" | "gym" | "door") {
+  const i = ["home", "desk", "gym", "door"].indexOf(place);
+  await page.evaluate((id) => document.getElementById(id)?.scrollIntoView({ block: "start" }), `world-${place}`);
+  await page.waitForFunction(
+    (at) => {
+      const w = (window as unknown as { __world: Probe }).__world;
+      return w.settled === at && !w.running;
+    },
+    i,
+    { timeout: 15_000 },
+  );
+}
+
+async function framesOver(page: Page, ms: number) {
+  const a = (await probe(page))?.frames ?? 0;
+  await page.waitForTimeout(ms);
+  return ((await probe(page))?.frames ?? 0) - a;
+}
+
+test("the camera comes to rest at every place, in order and back", async ({ page }) => {
+  await open(page);
+  for (const place of ["home", "desk", "gym", "door", "gym", "home"] as const) await goTo(page, place);
+});
+
+test("the frame loop stops when nothing moves, and when the world is scrolled away", async ({ page }) => {
+  await open(page);
+  await goTo(page, "gym");
+  expect(await framesOver(page, 700)).toBe(0);
+  await page.evaluate(() => document.getElementById("facts")?.scrollIntoView({ block: "start" }));
+  await page.waitForTimeout(300);
+  expect(await framesOver(page, 700)).toBe(0);
+});
+
+test("the keyboard plays the gym: Tab reaches the court, arrows aim, Space serves", async ({ page }) => {
+  await open(page);
+  await goTo(page, "gym");
+  const court = page.getByRole("button", { name: c.world.play.serve });
+  // From the control just before the court in the page's order, without scrolling away.
+  await page.evaluate(() => document.querySelector<HTMLElement>(".lite-toggle")?.focus({ preventScroll: true }));
+  await page.keyboard.press("Tab");
+  await expect(court).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.down(" ");
+  await page.waitForTimeout(500);
+  await page.keyboard.up(" ");
+  await expect(page.locator("#outcome")).not.toBeEmpty({ timeout: 8_000 });
+  // the scoreboard says the same line, where the eyes are
+  await expect(page.locator("#sb-out")).toHaveText((await page.locator("#outcome").textContent()) ?? "");
+});
+
+test("a dig or an ace opens content from the page", async ({ page }) => {
+  await open(page);
+  await goTo(page, "gym");
+  // Enter serves at middle power, straight at his side of the court: it reaches him or beats him.
+  await page.locator("#court").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#outcome")).not.toBeEmpty({ timeout: 8_000 });
+  const line = (await page.locator("#outcome").textContent()) ?? "";
+  if (line === c.world.play.outcomes.dig || line === c.world.play.outcomes.ace) {
+    await expect(page.locator("#result")).toBeVisible();
+    await expect(page.locator("#result h4")).not.toBeEmpty();
+  }
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the camera cuts, and a serve shows where the ball lands without the flight", async ({ page }) => {
+    await open(page);
+    const before = (await probe(page))?.frames ?? 0;
+    await goTo(page, "gym");
+    // a cut draws a frame or two, never a glide
+    expect(((await probe(page))?.frames ?? 0) - before).toBeLessThanOrEqual(4);
+    await page.locator("#court").focus();
+    const f0 = (await probe(page))?.frames ?? 0;
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#outcome")).not.toBeEmpty({ timeout: 1_000 });
+    expect(((await probe(page))?.frames ?? 0) - f0).toBeLessThanOrEqual(3);
+  });
+});
+
+test("Lite mode hides the world, keeps every word, and is remembered", async ({ page }) => {
+  await open(page);
+  const lite = page.getByRole("button", { name: c.homeUi.liteMode });
+  await lite.click();
+  await expect(lite).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#world")).toBeHidden();
+  await expect(page.locator("#gym")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/\blite\b/);
+  await expect(page.locator("#world")).toBeHidden();
+  await page.getByRole("button", { name: c.homeUi.liteMode }).click();
+  await expect(page.locator("#world")).toBeVisible();
+  await page.waitForFunction(() => (window as unknown as { __world?: Probe }).__world?.ready === true, null, { timeout: 30_000 });
+});
+
+test("without WebGL, each place still shows its words", async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      if (type.startsWith("webgl")) return null;
+      return (get as (...a: unknown[]) => RenderingContext | null).call(this, type, ...rest);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await open(page);
+  await expect(page.locator("html")).toHaveClass(/\bno-gl\b/);
+  await page.evaluate(() => document.getElementById("world-gym")?.scrollIntoView({ block: "start" }));
+  const panel = page.locator("#world-gym .panel");
+  await expect(panel).toBeVisible();
+  expect(await panel.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+});
+
+test("the play is labelled: the court, the scoreboard, the live outcome and each scene", async ({ page }) => {
+  await open(page);
+  await goTo(page, "gym");
+  await expect(page.getByRole("button", { name: c.world.play.serve })).toBeVisible();
+  await expect(page.getByRole("group", { name: c.world.play.scoreboard.label })).toBeVisible();
+  await expect(page.locator("#outcome")).toHaveAttribute("role", "status");
+  for (const p of c.world.places) await expect(page.locator(`#world-${p.id}`)).toContainText(p.scene);
+});

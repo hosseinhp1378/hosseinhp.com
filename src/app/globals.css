@@ -1,16 +1,86 @@
-/* Plain HTML until DESIGN.md exists: only what accessibility and small
-   screens need. The world's art direction replaces this in Phase 2. */
+/* hosseinhp.com, direction C (DESIGN.md). Phase 3 styles the bar, the intro,
+   the world and its gym; the document under the world gets its full design in
+   Phase 4, and for now is plain and readable. */
 
-img {
+/* Tokens (DESIGN.md, section 2). The world's light never follows the scheme:
+   it follows the time of day. */
+:root {
+  color-scheme: light dark;
+  --ground: #e5e9e3;
+  --paper: #fbfaf6;
+  --paper-2: #f1efe8;
+  --ink: #1b2333;
+  --ink-2: #4a5366;
+  --hair: rgba(27, 35, 51, 0.18);
+  --edge: #1b2333;
+  --depth: #1b2333;
+  --accent: #e9661f;
+  --on-accent: #1b2333;
+  --focus: #1b2333;
+  --focus-2: #e9661f;
+  --bar-h: 96px;
+  --r-s: 6px;
+  --r-m: 12px;
+  --f-display: var(--f-display-face, "Tilt Warp"), "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --f-text: var(--f-text-face, "Atkinson Hyperlegible Next"), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0f1522;
+    --paper: #182032;
+    --paper-2: #1f2940;
+    --ink: #f2ede3;
+    --ink-2: #aeb7c8;
+    --hair: rgba(242, 237, 227, 0.2);
+    --edge: #6e7b96;
+    --depth: #05080f;
+    --accent: #f47b36;
+    --on-accent: #12182a;
+    --focus: #f2ede3;
+    --focus-2: #f47b36;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--f-text);
+  overflow-x: clip;
+}
+img,
+svg,
+canvas {
+  display: block;
   max-width: 100%;
+}
+img {
   height: auto;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
 }
 
 /* Text for assistive technology only: a label for something visible, never
    content of its own (CONSTRAINTS.md floor). */
 .a11y-only,
 .skip-link:not(:focus) {
-  position: absolute;
+  position: absolute !important;
   width: 1px;
   height: 1px;
   margin: -1px;
@@ -20,18 +90,600 @@ img {
   white-space: nowrap;
   border: 0;
 }
-
-/* A visible focus ring on every focusable element (WCAG 2.4.7), thicker than
-   the browser default so it reads at a glance. */
-:focus-visible {
-  outline: 2px solid;
-  outline-offset: 2px;
+.skip-link:focus {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 50;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 12px 16px;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-s);
+  font-weight: 700;
 }
 
-/* Every link and button is at least 24 px tall (WCAG 2.5.8, target size), so
-   stacked links in lists don't crowd each other. */
+/* A visible focus ring on every focusable element (WCAG 2.4.7). */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--focus-2);
+  border-radius: 4px;
+}
+
+/* Every link and button is at least 24 px tall (WCAG 2.5.8, target size). */
 a,
 button {
-  display: inline-block;
   min-height: 24px;
+}
+
+/* Buttons are small blocks with a thickness, like the model's plinth. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  font: 700 0.9375rem/1 var(--f-text);
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--paper);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-s);
+  box-shadow: 0 3px 0 var(--depth);
+  transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out), background-color 120ms;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--paper-2);
+}
+.btn:active,
+.btn[aria-pressed="true"] {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--depth);
+}
+.btn[aria-pressed="true"] {
+  background: var(--paper-2);
+}
+.btn-accent,
+.btn-accent:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ---------- The skim bar ---------- */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--edge);
+  box-shadow: 0 3px 0 var(--depth);
+}
+.bar-in {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  gap: 4px 14px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "id" "meta" "act";
+  padding: 6px 12px 8px;
+}
+.bar .id {
+  grid-area: id;
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+  text-decoration: none;
+  min-height: 44px;
+  align-content: center;
+  margin: -5px 0;
+}
+.bar .name {
+  font: 400 1.0625rem/1.1 var(--f-display);
+  letter-spacing: 0.005em;
+}
+.bar .role {
+  font-size: 0.78125rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bar .headline {
+  display: none;
+}
+.bar .meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  font-size: 0.78125rem;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.bar .meta p {
+  margin: 0;
+}
+.bar .avail {
+  color: var(--ink);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bar .avail::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2e8b57;
+  border: 1.5px solid var(--edge);
+}
+.bar .act {
+  grid-area: act;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.bar .act .btn {
+  padding: 0 12px;
+}
+@media (min-width: 1000px) {
+  .bar-in {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "id head meta act";
+    align-items: center;
+    padding: 10px 24px 12px;
+    gap: 6px 22px;
+  }
+  .bar .name {
+    font-size: 1.125rem;
+  }
+  .bar .role {
+    display: none;
+  }
+  .bar .headline {
+    grid-area: head;
+    display: block;
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+    line-height: 1.35;
+    max-width: 62ch;
+  }
+  .bar .meta {
+    font-size: 0.8125rem;
+    flex-direction: column;
+    gap: 0;
+  }
+  .bar .act {
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+}
+
+/* ---------- The intro ---------- */
+.intro {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 16px 20px;
+  display: grid;
+  gap: 10px;
+}
+.intro h1 {
+  margin: 0;
+  font: 400 clamp(2.4rem, 9vw, 5.6rem) / 0.98 var(--f-display);
+  letter-spacing: -0.01em;
+  font-variation-settings: "YROT" -8;
+  max-width: 14ch;
+}
+.intro .lede {
+  margin: 0;
+  font-size: clamp(1.0625rem, 2.6vw, 1.375rem);
+  line-height: 1.45;
+  max-width: 46ch;
+}
+.intro .tour {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  max-width: 60ch;
+}
+/* The Lite switch needs JavaScript, so it shows only with it. */
+.lite-row {
+  margin: 4px 0 0;
+  display: none;
+}
+.js .lite-row {
+  display: block;
+}
+@media (min-width: 1000px) {
+  .intro {
+    padding: 56px 24px 36px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 48px;
+    align-items: end;
+  }
+  .intro h1 {
+    grid-row: span 4;
+  }
+}
+
+/* ---------- The world ----------
+   It shows only when the pre-paint script turned it on (JavaScript on, Lite
+   off), so its space is there from the first paint. Without it, the document
+   is the page. */
+.world {
+  display: none;
+  position: relative;
+}
+.world-on .world {
+  display: block;
+}
+.world-on {
+  scroll-snap-type: y mandatory;
+}
+.snap-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  pointer-events: none;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #e9d8c8;
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.no-gl .stage canvas {
+  display: none;
+}
+.fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms;
+}
+.fade.on {
+  opacity: 0.55;
+}
+
+/* Everything anchored in the model lives in the sticky stage, so it scrolls
+   away with it. A place's group shows only while the camera rests there. */
+.ov,
+.ovg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ovg {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out), visibility 0s linear 200ms;
+}
+.ovg.on {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 200ms var(--ease-out);
+}
+.ovg.on .live {
+  pointer-events: auto;
+}
+
+/* Each place is one screen and one snap point. The words sit under the model
+   (phones) or beside it (wide screens); only the words take pointers. */
+.track {
+  position: relative;
+  margin-top: -100vh;
+  margin-top: -100svh;
+  pointer-events: none;
+}
+.place {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+  pointer-events: none;
+}
+.place .frame {
+  flex: 0 0 var(--frame-h, 60svh);
+}
+.place .panel,
+.place .panel * {
+  pointer-events: auto;
+}
+.panel {
+  margin: 0 12px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-m);
+  box-shadow: 0 4px 0 var(--depth);
+  padding: 14px 16px 16px;
+}
+.panel .head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.panel h3 {
+  margin: 0;
+  font: 400 1.875rem/1.05 var(--f-display);
+  font-variation-settings: "YROT" var(--yr, 0);
+}
+.panel .time {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.panel p {
+  margin: 8px 0 0;
+  max-width: 60ch;
+}
+.panel .hint {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.panel .links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  margin-top: 2px;
+}
+.panel .links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (min-width: 1000px) {
+  .place {
+    padding-top: calc(var(--bar-h) + 24px);
+  }
+  .place .frame {
+    display: none;
+  }
+  .panel {
+    margin: 0 0 24px 24px;
+    width: 380px;
+  }
+  .panel h3 {
+    font-size: 2.5rem;
+  }
+}
+/* the keyboard line only where there's likely a keyboard */
+@media (hover: none) and (pointer: coarse) {
+  #play-keys {
+    display: none;
+  }
+}
+.outcome {
+  font-weight: 700;
+  min-height: 1.5em;
+}
+.result {
+  margin-top: 8px;
+  border-top: 1px solid var(--hair);
+  padding-top: 8px;
+}
+.result h4 {
+  margin: 0;
+  font: 400 1.25rem/1.15 var(--f-display);
+}
+.result .tag {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  font-weight: 700;
+  margin: 0 0 2px;
+}
+@media (max-width: 999px) {
+  .place[data-stop="2"] .panel {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    padding: 12px 14px;
+  }
+  .place[data-stop="2"] .panel p {
+    margin-top: 6px;
+  }
+  .place[data-stop="2"] .panel h3 {
+    font-size: 1.625rem;
+  }
+}
+
+/* The gym's scoreboard sits on the model's wall, in HTML; its colours are fixed. */
+.scoreboard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: stretch;
+  background: #121722;
+  color: #f5ebd6;
+  border: 1.5px solid #05080f;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 #05080f;
+  padding: 6px;
+  gap: 6px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.scoreboard p {
+  margin: 0;
+}
+.scoreboard .sb-out {
+  grid-column: 1 / -1;
+  min-height: 1.3em;
+  text-align: center;
+  font-weight: 700;
+  color: #ffd2a6;
+}
+.scoreboard .sb-main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.scoreboard .sb-cell {
+  display: grid;
+  justify-items: center;
+  background: #1c2333;
+  border-radius: 4px;
+  padding: 4px 8px 5px;
+  min-width: 64px;
+}
+.scoreboard .sb-n {
+  font: 400 1.75rem/1 var(--f-display);
+  color: #ffb066;
+  font-variant-numeric: tabular-nums;
+}
+.scoreboard .sb-l {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.scoreboard .sb-side {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  max-width: 150px;
+}
+.scoreboard .sb-side p {
+  color: #d9d2c4;
+}
+.scoreboard .sb-side b {
+  color: #f5ebd6;
+  font: 400 0.9375rem/1 var(--f-display);
+  display: block;
+}
+@media (max-width: 999px) {
+  .scoreboard {
+    width: calc(100vw - 16px);
+    max-width: 420px;
+    grid-template-columns: 1fr auto 1fr;
+    font-size: 0.6875rem;
+    padding: 5px;
+    gap: 5px;
+  }
+  .scoreboard .sb-cell {
+    min-width: 58px;
+    padding: 3px 6px 4px;
+  }
+  .scoreboard .sb-n {
+    font-size: 1.5rem;
+  }
+  .scoreboard .sb-side b {
+    font-size: 0.875rem;
+  }
+}
+
+/* The court: an invisible button over the floor you can aim at. A vertical
+   drag on it still scrolls the page (and lets go of the serve). */
+.court-btn {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 8px;
+  touch-action: pan-y;
+}
+.court-btn:focus-visible {
+  outline: 3px dashed #f5ebd6;
+  box-shadow: none;
+  outline-offset: 4px;
+}
+/* The ball in your hand: pull it back or flick it. Only it takes the drag, so
+   the rest of the screen keeps scrolling. */
+.ball-handle {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 64px;
+  touch-action: none;
+  cursor: grab;
+}
+.ball-handle svg {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 3px 0 rgba(5, 8, 15, 0.45));
+}
+
+/* ---------- The document under the world ---------- */
+.after {
+  scroll-snap-align: start;
+}
+.world-on .after {
+  padding-top: var(--bar-h);
+}
+#facts {
+  scroll-margin-top: var(--bar-h);
+}
+.doc {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+.doc h2 {
+  font: 400 clamp(1.9rem, 6vw, 3rem) / 1.02 var(--f-display);
+  margin: 40px 0 12px;
+}
+.doc h3 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+  margin: 24px 0 8px;
+}
+.doc p,
+.doc li {
+  max-width: 68ch;
+}
+/* The full headline: the bar shows it on wide screens, the document on narrow ones. */
+.doc .headline-narrow {
+  color: var(--ink-2);
+}
+@media (min-width: 1000px) {
+  .doc .headline-narrow {
+    display: none;
+  }
+}
+footer {
+  scroll-snap-align: end;
+  padding: 16px;
+  text-align: center;
+  font-size: 0.9375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ovg,
+  .ovg.on,
+  .fade,
+  .btn {
+    transition: none;
+  }
 }

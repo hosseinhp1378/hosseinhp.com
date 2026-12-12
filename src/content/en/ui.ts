@@ -16,6 +16,7 @@ export const homeUi: HomeUi = {
   copy: "Copy",
   close: "Close",
   emailPrefix: "Email: ",
+  liteMode: "Lite mode",
 };
 
 // The volleyball touches stay, each with plain words, so anyone can follow.

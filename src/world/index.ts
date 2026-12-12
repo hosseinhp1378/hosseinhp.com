@@ -1,0 +1,366 @@
+// The world (DESIGN.md, sections 5 to 7): a low-poly model of one weekday,
+// filmed by a camera that follows the native scroll. It's loaded after the
+// page's content (components/world/WorldLoader.tsx) and only adds to the HTML:
+// every word here is also in the document under it.
+import { PerspectiveCamera, Vector3 } from "three";
+import { fitPose, makeRig, STOPS, type Pose, type Rect } from "./camera";
+import { makeGym, type GymCopy } from "./gym";
+import { makeLights } from "./light";
+import { buildModel } from "./model";
+import { autoTier, makeRenderer, TIERS, type TierName } from "./render";
+
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+export type WorldCopy = { banner: string; outcomes: GymCopy };
+export type World = { resume: () => void };
+
+const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => {
+  const el = root.querySelector<T>(sel);
+  if (!el) throw new Error(`world: missing ${sel}`);
+  return el;
+};
+
+/** Debug hooks for the Playwright checks (frames drawn, the camera's place). */
+type Probe = { frames: number; u: number; settled: number; running: boolean; tier: TierName; calls: number; triangles: number; ready: boolean };
+
+export async function startWorld(): Promise<World | null> {
+  const root = document.documentElement;
+  const world = $("#world");
+  const stage = $("#stage");
+  const canvas = $<HTMLCanvasElement>("canvas.gl", stage);
+  const bar = $("#bar");
+  const places = [...document.querySelectorAll<HTMLElement>(".place")];
+  const panels = places.map((p) => $(".panel", p));
+  const gymGroup = $(".ovg[data-stop='2']", stage);
+  const scoreboard = $("#scoreboard");
+  const fade = $(".fade", stage);
+  const copy = JSON.parse($("#world-copy").textContent ?? "{}") as WorldCopy;
+  const rmq = matchMedia("(prefers-reduced-motion: reduce)");
+  let reduced = rmq.matches;
+
+  const probe: Probe = { frames: 0, u: 0, settled: -1, running: false, tier: autoTier(), calls: 0, triangles: 0, ready: false };
+  (window as unknown as { __world: Probe }).__world = probe;
+
+  const model = buildModel();
+  const renderer = makeRenderer(canvas, probe.tier);
+  if (!renderer) {
+    // No WebGL: the words show on their own, over the stage's plain ground.
+    root.classList.add("no-gl");
+    probe.ready = true;
+    return null;
+  }
+  const lights = makeLights(model.scene, model.mat, renderer.gl);
+  renderer.setup(model.scene, lights.sun);
+  probe.triangles = Math.round(model.triangles);
+  const rig = makeRig();
+  const camera = new PerspectiveCamera(35, 1, 0.3, 600);
+  const view = { W: 390, H: 844 };
+  const frameH = [0, 0, 0, 0];
+  const MIN_MODEL = [200, 200, 170, 200];
+  const scrollMap = { tops: [] as number[], ends: [] as number[], worldTop: 0 };
+  const loop = { running: false, last: 0, gen: 0, visible: true, settled: -1, jumpUntil: 0, anim: new Set<(dt: number) => boolean>() };
+
+  const request = () => {
+    if (root.classList.contains("no-gl") || !rig.poses.length) return;
+    // a loop that hasn't drawn for a while isn't running (a hidden tab drops frames)
+    if (loop.running && performance.now() - loop.last > 500) loop.running = false;
+    if (!loop.running && loop.visible) {
+      loop.running = true;
+      loop.last = performance.now();
+      const gen = ++loop.gen;
+      requestAnimationFrame((t) => tick(t, gen));
+    }
+  };
+
+  const gym = makeGym({
+    scene: model.scene,
+    solid: model.mat.solid,
+    libero: model.hero.kit,
+    stage,
+    court: $<HTMLButtonElement>("#court"),
+    handle: $("#ball-handle"),
+    outcome: $("#outcome"),
+    result: $("#result"),
+    scoreLine: $("#sb-out"),
+    aces: $("#sb-aces"),
+    digs: $("#sb-digs"),
+    hardProblems: [...document.querySelectorAll<HTMLElement>("[data-hard]")],
+    lessons: [...document.querySelectorAll<HTMLElement>("[data-lesson]")],
+    copy: copy.outcomes,
+    gymPose: () => rig.poses[3],
+    atGym: () => loop.settled === 2,
+    reduced: () => reduced,
+    animate: (step) => {
+      loop.anim.add(step);
+      request();
+    },
+  });
+
+  // The free part of the screen for a place: right of the words on wide
+  // screens, above them on phones (DESIGN.md, Framing).
+  const barH = () => bar.getBoundingClientRect().height;
+  const frameTop = (i: number) => barH() + (i === 2 ? scoreboard.offsetHeight + 18 : 14);
+  const safeFrame = (stop: number): Rect => {
+    const i = clamp(stop - 1, 0, 3);
+    if (view.W >= 1000) return { x0: 24 + 380 + 32, y0: barH() + 28, x1: view.W - 32, y1: view.H - 28 };
+    return { x0: 14, y0: frameTop(i), x1: view.W - 14, y1: (frameH[i] || view.H * 0.6) - 12 };
+  };
+  // On phones each place's words sit at the bottom of its screen, and the model gets the rest.
+  const measureFrames = () => {
+    const wide = view.W >= 1000;
+    places.forEach((p, i) => {
+      if (wide) {
+        frameH[i] = view.H;
+        p.style.removeProperty("--frame-h");
+        return;
+      }
+      const result = i === 2 ? $("#result") : null;
+      const had = !!result && !result.hidden;
+      if (result && had) result.hidden = true;
+      const ph = panels[i].offsetHeight;
+      if (result && had) result.hidden = false;
+      frameH[i] = Math.round(Math.max(frameTop(i) + MIN_MODEL[i] + 12, view.H - ph - 12));
+      p.style.setProperty("--frame-h", `${frameH[i]}px`);
+    });
+  };
+  const absTop = (el: Element) => el.getBoundingClientRect().top + scrollY;
+  const measureScroll = () => {
+    scrollMap.worldTop = absTop(world);
+    scrollMap.tops = places.map(absTop);
+    scrollMap.ends = places.map((p, i) => scrollMap.tops[i] + Math.max(0, p.offsetHeight - view.H));
+  };
+  // The camera's place along the day for a scroll position: 0 the whole model, 1 home … 4 door.
+  const uForScroll = (y: number) => {
+    const { tops, ends } = scrollMap;
+    if (!tops.length) return 0;
+    // less than a pixel from a snap point counts as on it
+    const e = 0.99;
+    if (y < tops[0] - e) return tops[0] > 0 ? clamp(y / tops[0], 0, 1) : 1;
+    for (let i = 0; i < tops.length; i++) {
+      if (y <= ends[i] + e) return i + 1;
+      if (i < tops.length - 1 && y < tops[i + 1] - e) return i + 1 + (y - ends[i]) / (tops[i + 1] - ends[i]);
+    }
+    return 4;
+  };
+  const computePoses = () => {
+    // the whole model is framed in the part of the stage that shows under the intro
+    const shown = Math.max(view.H * 0.36, view.H - scrollMap.worldTop - 14);
+    const poses: Pose[] = STOPS.map((st, i) => fitPose(st, i === 0 ? { x0: 16, y0: 14, x1: view.W - 16, y1: Math.min(view.H - 14, shown) } : safeFrame(i), view.W, view.H));
+    rig.setPoses(poses);
+  };
+
+  let sized = "";
+  const resize = (force = false) => {
+    // a hidden stage has no size: keep the last one instead of a zero-size canvas
+    if (!stage.clientWidth || !stage.clientHeight) return;
+    const key = `${stage.clientWidth}x${stage.clientHeight}x${barH()}`;
+    if (!force && key === sized) {
+      measureScroll();
+      rig.state.uTarget = uForScroll(scrollY);
+      request();
+      return;
+    }
+    sized = key;
+    view.W = stage.clientWidth;
+    view.H = stage.clientHeight;
+    root.style.setProperty("--bar-h", `${barH()}px`);
+    renderer.resize(view.W, view.H);
+    measureFrames();
+    measureScroll();
+    computePoses();
+    rig.state.uTarget = uForScroll(scrollY);
+    layoutGym();
+    request();
+  };
+
+  // A place's words fade in over the second half of the camera's move to it.
+  const wordsFade = () => {
+    const u = rig.state.u;
+    const [from, span] = u > 3 && u < 4 ? [0.3, 0.38] : [0.45, 0.4];
+    panels.forEach((el, i) => {
+      const near = 1 - Math.min(1, Math.abs(u - (i + 1)));
+      const o = reduced ? 1 : smooth(clamp((near - from) / span, 0, 1));
+      const v = o >= 0.999 ? "" : o.toFixed(3);
+      if (el.style.opacity !== v) el.style.opacity = v;
+    });
+  };
+  // The camera rests on a place when both it and the scroll are there.
+  const settleCheck = () => {
+    const { u, uTarget } = rig.state;
+    let at = -1;
+    for (let i = 0; i < 4; i++) if (Math.abs(u - (i + 1)) < 0.004 && Math.abs(uTarget - (i + 1)) < 0.004) at = i;
+    if (at !== loop.settled) {
+      if (loop.settled === 2) gym.leave();
+      loop.settled = at;
+      places.forEach((p, i) => p.toggleAttribute("data-on", i === at));
+      root.dataset.place = at >= 0 ? (["home", "desk", "gym", "door"] as const)[at] : "";
+    }
+    probe.settled = at;
+  };
+
+  // The gym's overlays: the court button over the floor you can aim at, the
+  // ball handle below it, and the scoreboard on the wall (or above the court on phones).
+  const project = (v: { x: number; y: number; z: number }, pose: Pose): [number, number] => {
+    const d = { x: v.x - pose.pos.x, y: v.y - pose.pos.y, z: v.z - pose.pos.z };
+    const z = d.x * pose.fwd.x + d.y * pose.fwd.y + d.z * pose.fwd.z;
+    const dr = d.x * pose.right.x + d.y * pose.right.y + d.z * pose.right.z;
+    const du = d.x * pose.up.x + d.y * pose.up.y + d.z * pose.up.z;
+    return [pose.cx + (pose.f * dr) / z, pose.cy - (pose.f * du) / z];
+  };
+  const layoutGym = () => {
+    const pose = rig.poses[3];
+    if (!pose) return;
+    const safe = pose.safe;
+    const wide = view.W >= 1000;
+    const mark = model.marks[wide ? "gym-wall" : "gym-banner"];
+    if (mark) {
+      const a = project(mark.getWorldPosition(new Vector3()), pose);
+      let x = wide ? a[0] + 4 : (view.W - scoreboard.offsetWidth) / 2;
+      let y = wide ? a[1] - scoreboard.offsetHeight / 2 : safe.y0 - scoreboard.offsetHeight - 10;
+      x = clamp(x, 8, view.W - scoreboard.offsetWidth - 8);
+      y = Math.max(y, barH() + 6);
+      scoreboard.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+    const corners = [
+      { x: -0.6 + 0.6, y: 0.1, z: -17.5 + 0.6 },
+      { x: 17.4 - 0.6, y: 0.1, z: -17.5 + 0.6 },
+      { x: -0.6 + 0.6, y: 0.1, z: 4.5 },
+      { x: 17.4 - 0.6, y: 0.1, z: 4.5 },
+    ].map((c) => project(c, pose));
+    const x0 = clamp(Math.min(...corners.map((p) => p[0])), safe.x0, safe.x1);
+    const x1 = clamp(Math.max(...corners.map((p) => p[0])), safe.x0, safe.x1);
+    const y0 = clamp(Math.min(...corners.map((p) => p[1])), safe.y0, safe.y1);
+    const y1 = clamp(Math.max(...corners.map((p) => p[1])), safe.y0, safe.y1);
+    const court = $("#court");
+    Object.assign(court.style, { width: `${Math.round(x1 - x0)}px`, height: `${Math.round(y1 - y0)}px`, transform: `translate(${Math.round(x0)}px, ${Math.round(y0)}px)` });
+    gym.layout(safe);
+  };
+  const positionOverlays = () => {
+    const show = loop.visible && rig.poses.length > 0 && loop.settled === 2;
+    gymGroup.classList.toggle("on", show);
+    if (gymGroup.inert === show) gymGroup.inert = !show;
+  };
+
+  const lightU = (u: number) => (u <= 1 ? lerp(-0.6, 0, u) : u - 1);
+  const draw = () => {
+    const u = rig.state.u;
+    lights.at(lightU(u), TIERS[renderer.tier].lights);
+    const live = rig.poseAt(u);
+    rig.apply(camera, view.W, view.H);
+    model.placeHero(u > 0.5 ? Math.round(clamp(u, 1, 4)) - 1 : 0);
+    lights.aim(live.target, rig.lerpStops(u, "shadowR"));
+    // a little more blur while flying over the model: it's smaller then
+    renderer.frame(model.scene, camera, rig.lerpStops(u, "blur") + 0.35 * Math.sin(Math.PI * (u % 1)), live.cy, view.H);
+    probe.frames++;
+    probe.u = u;
+    probe.calls = renderer.gl.info.render.calls;
+    settleCheck();
+    wordsFade();
+    positionOverlays();
+  };
+
+  // If frames run slower than about 36 a second during a move, step down a tier.
+  const stutter: number[] = [];
+  const watchStutter = (dt: number) => {
+    if (renderer.tier === "low") return;
+    stutter.push(dt);
+    if (stutter.length < 36) return;
+    const avg = stutter.reduce((a, b) => a + b, 0) / stutter.length;
+    stutter.length = 0;
+    if (avg > 0.028) {
+      renderer.setTier(renderer.tier === "high" ? "mid" : "low");
+      probe.tier = renderer.tier;
+      renderer.setup(model.scene, lights.sun);
+      renderer.resize(view.W, view.H);
+    }
+  };
+
+  const fadeCut = () => {
+    fade.classList.add("on");
+    setTimeout(() => fade.classList.remove("on"), 160);
+  };
+
+  // The loop runs only while something moves, and stops when the world is scrolled away.
+  const tick = (now: number, gen: number) => {
+    if (gen !== loop.gen) return;
+    if (!loop.visible) {
+      rig.cut(rig.state.uTarget);
+      loop.running = false;
+      probe.running = false;
+      settleCheck();
+      wordsFade();
+      positionOverlays();
+      return;
+    }
+    // A frame's timestamp can be a little older than the moment the loop was
+    // asked for, so the step is never negative; and never more than 50 ms.
+    const dt = clamp((now - loop.last) / 1000, 0, 0.05);
+    loop.last = now;
+    let moving = false;
+    const s = rig.state;
+    if (reduced) {
+      const to = s.uTarget < 0.5 ? 0 : Math.round(s.uTarget);
+      moving = s.u !== to;
+      rig.cut(to);
+    } else {
+      const d = s.uTarget - s.u;
+      // a jump from a link, or across three places or more, cuts with a short dim
+      if (Math.abs(d) > 1.2 && (performance.now() < loop.jumpUntil || Math.abs(d) > 2.2 || rig.crossesFlight())) {
+        rig.cut(s.uTarget);
+        fadeCut();
+      } else moving = rig.step(dt);
+    }
+    if (moving || loop.anim.size) watchStutter(dt);
+    for (const a of loop.anim) if (!a(dt)) loop.anim.delete(a);
+    draw();
+    probe.running = moving || loop.anim.size > 0;
+    if (probe.running) requestAnimationFrame((t) => tick(t, gen));
+    else loop.running = false;
+  };
+
+  addEventListener("scroll", () => {
+    rig.state.uTarget = uForScroll(scrollY);
+    request();
+  }, { passive: true });
+  addEventListener("resize", () => resize());
+  document.fonts.addEventListener("loadingdone", () => resize(true));
+  addEventListener("hashchange", () => {
+    loop.jumpUntil = performance.now() + 600;
+  });
+  new IntersectionObserver((es) => {
+    // several quick jumps can queue several entries: the last one is the current state
+    loop.visible = es[es.length - 1].isIntersecting;
+    if (loop.visible) request();
+    else positionOverlays();
+  }).observe(world);
+  rmq.addEventListener("change", (e) => {
+    reduced = e.matches;
+    request();
+  });
+
+  try {
+    await document.fonts.ready;
+  } catch {
+    // fonts are a nicety; the world works without them
+  }
+  // The banner is drawn into a canvas, so its font is loaded on its own: with
+  // `font-display: optional` the page itself may not have used it yet.
+  const family = getComputedStyle(root).getPropertyValue("--f-display-face").trim() || '"Tilt Warp"';
+  try {
+    await document.fonts.load(`118px ${family}`);
+  } catch {
+    // the banner falls back to the system face
+  }
+  model.makeBanner(copy.banner, family);
+  // With the world running, the places' links lead to the world's places.
+  const hash = location.hash.slice(1);
+  if (["home", "desk", "gym", "door"].includes(hash)) document.getElementById(`world-${hash}`)?.scrollIntoView({ block: "start" });
+  resize(true);
+  rig.cut(rig.state.uTarget);
+  draw();
+  probe.ready = true;
+  root.dataset.world = "ready";
+  return { resume: () => resize(true) };
+}

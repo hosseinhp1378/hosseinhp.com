@@ -229,6 +229,8 @@ export interface HomeUi {
   close: string;
   /** Hidden prefix that names the letterbox plate's email link. */
   emailPrefix: string;
+  /** The switch for Lite mode: the same content without the world and its play. */
+  liteMode: string;
 }
 
 /** Labels for the case-study pages. */
@@ -329,6 +331,8 @@ export interface GymPlay {
   hint: string;
   /** The court button's accessible name. */
   serve: string;
+  /** How to serve by touch or mouse. */
+  touch: string;
   keyboard: string;
   /** Live-region captions. {distance} is filled in. */
   outcomes: { dig: string; ace: string; net: string; short: string; outLong: string; outWide: string };
