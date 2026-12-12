@@ -795,3 +795,22 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - **The mark:** he turned the board's mark down ("I do not like it actually") and asked for alternatives: "be creative and try creative thinking for the logo thing". The lesson from the figure lineup applies: each option has to start from a different idea, not be a variation of one.
 - **Safari on his iPhone:** not tested yet. It was an optional ask.
 - **Checks:** `npm run check` passes. Lint has 0 errors (the same 25 warnings in board A's gitignored sources), and the floor guard and check-copy are clean (749 strings, 70 facts, 24 props).
+
+### 2026-12-12 · Logo ideas
+
+- **Method:** the same diverge method as the three directions, in `.private/concepts/phase2/marks/DIVERGE.md`. I listed 16 ideas from true facts that rhyme, analogies, a constraint flip and "what can a mark on a website do that a printed one can't", then cut or parked ten, each with its reason. The rule from the figure lineup: every option starts from a different idea and is built a different way.
+- **The six I drew,** on one page (`marks/index.html`, linked from the review page). Each has a tap demo, the bar at 30 px in both schemes, a tab icon and a home-screen icon.
+  1. **Four dots:** in Morse code H is four dots, and his day has four places. The orange dot is the place on screen. It comes in a row, or on the sun's path.
+  2. **The open door:** his front door at night, open while he's open to new roles.
+  3. **The net:** side-on, a volleyball net between its posts is an H.
+  4. **The gap:** a ball a hair above the floor, which is the libero's whole job.
+  5. **The turning H:** Tilt Warp's H, turning with the camera and leaning into each move.
+  6. **Three phones:** two standing and one turned sideways.
+  - A seventh is an offer: he writes the H, and I trace it.
+- **What changed after my first render:**
+  - The door moved to a night wall, because on the house's ochre it read as daytime. The four dots moved to a light block to stay apart from it, and got the sun's-path layout, because in a row they look like a slideshow's page dots.
+  - HH was dropped: at 16 px it blurred.
+  - The net's posts got thicker, and its bar moved lower.
+  - The turning H's angles doubled, so the turn shows at 30 px.
+- **Parked:** his name in Persian, because he kept "From Tehran to Padova" out of the world. The page offers it in one line.
+- **Checks:** screenshots at 390 px in light and dark, and every tap demo with and without reduced motion. No console errors, no sideways overflow.
