@@ -13,6 +13,9 @@ export const homeUi: HomeUi = {
   seeProject: "See the project",
   footerColophon: "Colophon",
   footerBuilt: "Built with Claude Code",
+  copy: "Copy",
+  close: "Close",
+  emailPrefix: "Email: ",
 };
 
 // The volleyball touches stay, each with plain words, so anyone can follow.

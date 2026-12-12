@@ -223,6 +223,12 @@ export interface HomeUi {
   seeProject: string;
   footerColophon: string;
   footerBuilt: string;
+  /** Visible label of the copy buttons (the bar, the door). */
+  copy: string;
+  /** Visible label of the close buttons; accessible names add ": {heading}". */
+  close: string;
+  /** Hidden prefix that names the letterbox plate's email link. */
+  emailPrefix: string;
 }
 
 /** Labels for the case-study pages. */
@@ -321,6 +327,8 @@ export interface Rhythm {
 /** The gym's game: the visitor serves, the libero digs. */
 export interface GymPlay {
   hint: string;
+  /** The court button's accessible name. */
+  serve: string;
   keyboard: string;
   /** Live-region captions. {distance} is filled in. */
   outcomes: { dig: string; ace: string; net: string; short: string; outLong: string; outWide: string };

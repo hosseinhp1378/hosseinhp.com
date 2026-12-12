@@ -210,6 +210,7 @@ export const world: World = {
   },
   play: {
     hint: "Serve the ball at me. If I dig it, you'll see a hard problem from my work. If your serve beats me, you'll see a lesson.",
+    serve: "Serve the ball at me",
     keyboard: "Keyboard: the arrow keys aim. Hold Space to power up, and let go to serve.",
     outcomes: {
       dig: "Dug! I got to it.",

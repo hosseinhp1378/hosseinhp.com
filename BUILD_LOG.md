@@ -787,3 +787,11 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - **Agents used:**
   - dir-c-miniature (general-purpose): versions 2 and 3, and the DESIGN draft.
   - char-lineup (general-purpose): the figure lineup.
+
+### 2026-12-12 · The Phase 2 gate
+
+- **DESIGN.md:** approved ("lgtm"). Phase 2 is done except for the mark, and Phase 3 can start.
+- **The UI words:** "yes" to the four I asked about. They're now in content as `homeUi.copy` ("Copy"), `homeUi.close` ("Close"), `homeUi.emailPrefix` ("Email: ") and `world.play.serve` ("Serve the ball at me"). The joined names and the words for the theme, tier and sound controls are still to confirm when the build gets to them.
+- **The mark:** he turned the board's mark down ("I do not like it actually") and asked for alternatives: "be creative and try creative thinking for the logo thing". The lesson from the figure lineup applies: each option has to start from a different idea, not be a variation of one.
+- **Safari on his iPhone:** not tested yet. It was an optional ask.
+- **Checks:** `npm run check` passes. Lint has 0 errors (the same 25 warnings in board A's gitignored sources), and the floor guard and check-copy are clean (749 strings, 70 facts, 24 props).

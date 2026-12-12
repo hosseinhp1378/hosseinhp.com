@@ -2,7 +2,7 @@
 
 Written 2026-12-12 from board C, version 3. Hossein picked this direction on 2026-12-12 ("very nice"). He kept its figure and OK'd the label "CLAUDE.md" in one exploded view. Two details were settled at review, the dark-scheme edge and the pins' colours (section 13, items 4 and 5).
 
-**Status:** waiting for Hossein's OK at the Phase 2 gate.
+**Status:** approved by Hossein at the Phase 2 gate on 2026-12-12 ("lgtm"). The mark is still open: he turned the board's mark down and asked for alternatives (section 4, item 13.3).
 
 This file is the art direction for hosseinhp.com from Phase 3 on. It's written for the people and coding agents who build the real site. Every value comes from the board unless a line says otherwise. Where the board doesn't decide something, this file says **Open** and points to an item in section 13.
 
@@ -197,7 +197,7 @@ The old mark's two arrow brackets joined by a bar, rebuilt as a cut model part. 
 - **Sizes:** the board shows it at 16, 32 and 180 px. In the bar it's 30 px, and 34 px on wide screens.
 - Its colours are fixed: the mark doesn't change with the scheme.
 - The board inlines the favicon as a `data:` URI. Ship it as a file instead, since `public/_headers` sets `img-src 'self'`.
-- **Status:** the board calls it a proposal. **Open** (13.3).
+- **Status:** Hossein turned this mark down at the Phase 2 gate (2026-12-12, "I do not like it actually") and asked for creative alternatives. **Open** (13.3). Until he picks one, nothing ships with a mark.
 
 ## 5. How places are drawn
 
@@ -713,17 +713,17 @@ measure.mjs, 2026-12-12, board v3, at 390 px on a 4x-slowed CPU in headless Chro
 
 ## 13. Open items
 
-**For Hossein at the Phase 2 gate, and settled at review**
+**Asked at the Phase 2 gate, or settled at review**
 
-1. **UI words that aren't in `src/content`.** The board uses them; before the site does, they move into content with his OK.
+1. **UI words that weren't in `src/content`.** Settled for the four he was asked about (2026-12-12, "yes"); they're now in content as `homeUi.copy`, `homeUi.close`, `homeUi.emailPrefix` and `world.play.serve`.
    - "Copy": the visible label of both copy buttons (the bar, the door).
    - "Close": the visible label on the three home cards, the exploded-view card and the Map dialog, and the accessible names "Close: {card heading}" built from it.
-   - "Serve the ball at me": the court button's accessible name. Content has it only as the start of the hint's first sentence.
+   - "Serve the ball at me": the court button's accessible name. It's also how the hint's first sentence starts.
    - "Email: ": the hidden prefix that names the letterbox plate's link.
-   - Names built by joining content strings with ": " or " · ", to confirm: "Map: Open the map", "Envelope with my CV: CV (PDF)", "Padova, Italy · Remote preferred", and the course line "{issuer}, {date} · Verify".
+   - Still to confirm when the build gets to them, joined names built from content strings with ": " or " · ": "Map: Open the map", "Envelope with my CV: CV (PDF)", "Padova, Italy · Remote preferred", and the course line "{issuer}, {date} · Verify".
    - If these controls ship, none of their words is in content yet: the theme ("UI scheme", "Auto", "Light", "Dark"); the tiers ("Try a tier (remembered on this device)", "Auto", "High", "Low", "Poster"); the sound ("Sound in the gym's play (off by default)", "Play home", "Play desk", "Play gym", "Play door", "Sound isn't available here").
 2. **Props drawn but not registered** in `src/content/props.ts`: the office desk, the gym's six hanging lights, the porch lamp, the hall behind the open door, the three teammates, and the ball with its aim ring. Settled: they're neutral, and WORLD.md allows teammates nobody could recognise, so each gets an entry with `neutral` as its source in Phase 3, before the build draws it.
-3. **The mark** is labelled a proposal on the board. He approved board v3; confirm the mark on its own.
+3. **The mark.** He turned the board's mark down at the gate (2026-12-12) and asked for creative alternatives. They're in `.private/concepts/phase2/marks/`. Open until he picks one.
 4. **Pins and the UI scheme.** Settled: fixed light pins in both schemes (section 2). On the board, pins use the scheme's tokens and turn dark in the dark scheme, while their stems and dots, the scene labels and the scoreboard keep fixed colours. The spec sheet's contrast table already lists pins as fixed.
 5. **Dark edges.** Settled: the dark scheme's `--edge` is `#6E7B96` (3.82 on `--paper`, 3.41 on `--paper-2`, 4.29 on `--ground`). The thickness moves to its own token, `--depth`, which stays `#05080F` (section 2). On the board, `#05080F` was 1.23 on dark paper, so controls lost their edge.
 
