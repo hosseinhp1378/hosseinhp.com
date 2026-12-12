@@ -2,7 +2,7 @@
 // filmed by a camera that follows the native scroll. It's loaded after the
 // page's content (components/world/WorldLoader.tsx) and only adds to the HTML:
 // every word here is also in the document under it.
-import { PerspectiveCamera, Vector3 } from "three";
+import { Box3, PerspectiveCamera, Vector3 } from "three";
 import { fitPose, makeRig, STOPS, type Pose, type Rect } from "./camera";
 import { makeGym, type GymCopy } from "./gym";
 import { makeLights } from "./light";
@@ -23,7 +23,7 @@ const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = docu
 };
 
 /** Debug hooks for the Playwright checks (frames drawn, the camera's place). */
-type Probe = { frames: number; u: number; settled: number; running: boolean; tier: TierName; calls: number; triangles: number; ready: boolean };
+type Probe = { frames: number; u: number; settled: number; running: boolean; tier: TierName; calls: number; tris: number; triangles: number; liberoPx: number; ready: boolean };
 
 export async function startWorld(): Promise<World | null> {
   const root = document.documentElement;
@@ -40,10 +40,20 @@ export async function startWorld(): Promise<World | null> {
   const rmq = matchMedia("(prefers-reduced-motion: reduce)");
   let reduced = rmq.matches;
 
-  const probe: Probe = { frames: 0, u: 0, settled: -1, running: false, tier: autoTier(), calls: 0, triangles: 0, ready: false };
+  const probe: Probe = { frames: 0, u: 0, settled: -1, running: false, tier: autoTier(), calls: 0, tris: 0, triangles: 0, liberoPx: 0, ready: false };
   (window as unknown as { __world: Probe }).__world = probe;
 
-  const model = buildModel();
+  // The world gets ready in short steps, yielding between them, so a tap or a
+  // scroll during start-up is never stuck behind one long task.
+  const pause = () =>
+    new Promise<void>((done) => {
+      const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+      if (s?.yield) void s.yield().then(done);
+      else setTimeout(done, 0);
+    });
+
+  const model = await buildModel(pause);
+  await pause();
   const renderer = makeRenderer(canvas, probe.tier);
   if (!renderer) {
     // No WebGL: the words show on their own, over the stage's plain ground.
@@ -60,10 +70,11 @@ export async function startWorld(): Promise<World | null> {
   const frameH = [0, 0, 0, 0];
   const MIN_MODEL = [200, 200, 170, 200];
   const scrollMap = { tops: [] as number[], ends: [] as number[], worldTop: 0 };
-  const loop = { running: false, last: 0, gen: 0, visible: true, settled: -1, jumpUntil: 0, anim: new Set<(dt: number) => boolean>() };
+  const loop = { running: false, live: false, last: 0, gen: 0, visible: true, settled: -1, jumpUntil: 0, anim: new Set<(dt: number) => boolean>() };
 
   const request = () => {
-    if (root.classList.contains("no-gl") || !rig.poses.length) return;
+    // nothing draws until the shaders are compiled (see the end of startWorld)
+    if (!loop.live || root.classList.contains("no-gl") || !rig.poses.length) return;
     // a loop that hasn't drawn for a while isn't running (a hidden tab drops frames)
     if (loop.running && performance.now() - loop.last > 500) loop.running = false;
     if (!loop.running && loop.visible) {
@@ -256,9 +267,17 @@ export async function startWorld(): Promise<World | null> {
     probe.frames++;
     probe.u = u;
     probe.calls = renderer.gl.info.render.calls;
+    probe.tris = renderer.gl.info.render.triangles;
     settleCheck();
     wordsFade();
     positionOverlays();
+    // how tall the libero stands on screen at the gym (DESIGN.md: at least 45 px at 390)
+    if (loop.settled === 2) {
+      const box = new Box3().setFromObject(model.hero.kit.root);
+      const top = new Vector3((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2).project(camera);
+      const foot = new Vector3((box.min.x + box.max.x) / 2, box.min.y, (box.min.z + box.max.z) / 2).project(camera);
+      probe.liberoPx = Math.round(((top.y - foot.y) / 2) * view.H);
+    }
   };
 
   // If frames run slower than about 36 a second during a move, step down a tier.
@@ -359,6 +378,19 @@ export async function startWorld(): Promise<World | null> {
   if (["home", "desk", "gym", "door"].includes(hash)) document.getElementById(`world-${hash}`)?.scrollIntoView({ block: "start" });
   resize(true);
   rig.cut(rig.state.uTarget);
+  await pause();
+  // Compile the shaders before the first frame, without blocking where the
+  // browser can compile them in parallel.
+  lights.at(lightU(rig.state.u), TIERS[renderer.tier].lights);
+  rig.poseAt(rig.state.u);
+  rig.apply(camera, view.W, view.H);
+  try {
+    await renderer.gl.compileAsync(model.scene, camera);
+  } catch {
+    // compiling ahead is an optimisation; the first frame compiles anyway
+  }
+  await pause();
+  loop.live = true;
   draw();
   probe.ready = true;
   root.dataset.world = "ready";

@@ -105,7 +105,11 @@ export type Model = {
   triangles: number;
 };
 
-export function buildModel(): Model {
+/**
+ * Builds the model in steps, with a `pause` between them, so the page stays
+ * responsive while the world gets ready (no single long task).
+ */
+export async function buildModel(pause: () => Promise<void>): Promise<Model> {
   const scene = new Scene();
   const mat: Materials = {
     solid: new MeshLambertMaterial({ vertexColors: true }),
@@ -307,6 +311,8 @@ export function buildModel(): Model {
   });
   G.box(GAMING.x + 1.03, 0.16 + 0.48, GAMING.z + 0.29, 0.03, 0.03, 0.01, "#9EC9E8");
 
+  await pause();
+
   /* ----- The office: the desk room is cut open to the south. ----- */
   {
     const { x0, x1, z0, z1 } = OFFICE;
@@ -433,6 +439,8 @@ export function buildModel(): Model {
     for (let r = 0; r < 4; r++) g.box(0, 0.0535, 0.12 - r * 0.05, 0.13, 0.002, 0.028, r === 0 ? "#2F807A" : "#C9D4D0");
   }, { p: V3(DESK.x - 0.78, DESK.y, DESK.z + 0.08), ry: 0.42 });
 
+  await pause();
+
   /* ----- The gym: a school hall with the roof lifted off. ----- */
   {
     const { x0, x1, z0, z1, cx, H } = GYM;
@@ -494,6 +502,8 @@ export function buildModel(): Model {
     const housing = propMesh("scoreboard", (f) => f.box(cx + 5.6, 4.4, z0 + 0.25, 3.4, 1.7, 0.18, P.ink));
     mark("gym-wall", housing, cx + 3.9, 5.25, z0 + 0.35);
   }
+
+  await pause();
 
   /* ----- The door: the house's north side, at night. ----- */
   {
@@ -564,6 +574,8 @@ export function buildModel(): Model {
     // on phones the scoreboard sits in the strip above the banner's top edge
     mark("gym-banner", m, 0, 0.86, 0.01);
   };
+
+  await pause();
 
   /* ---------- The character: a painted miniature, never a likeness ---------- */
   type Outfit = { top: string; sleeve: string; fore: string; bottom: string; shin: string; shoe: string; pad: string | null; skin?: string; hair?: string };
@@ -656,6 +668,8 @@ export function buildModel(): Model {
   envelope.userData.prop = "envelope";
   scene.add(envelope);
 
+  await pause();
+
   // Generic teammates in navy: no faces, no numbers, posed once and merged.
   for (const [x, z, ry] of [[GYM.cx - 2.6, -6.8, 0.2], [GYM.cx + 2.4, -6.6, -0.2], [GYM.cx - 3.0, -10.6, 0.25]]) {
     const f = makeFigure("team");
@@ -706,6 +720,8 @@ export function buildModel(): Model {
       envelope.rotation.set(-Math.PI / 2 + 0.28, 0, 0.14);
     }
   };
+
+  await pause();
 
   /* ---------- Static meshes ---------- */
   const solid = new Mesh(K.solid.geometry(), mat.solid);

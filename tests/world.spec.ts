@@ -6,7 +6,7 @@ import { getContent } from "../src/content";
 // window.__world, with its frame count, the camera's place and its state.
 
 const c = getContent();
-type Probe = { frames: number; u: number; settled: number; running: boolean; ready: boolean };
+type Probe = { frames: number; u: number; settled: number; running: boolean; ready: boolean; calls: number; tris: number; liberoPx: number };
 const probe = (page: Page) => page.evaluate(() => (window as unknown as { __world?: Probe }).__world ?? null);
 
 async function open(page: Page, path = "/") {
@@ -34,9 +34,17 @@ async function framesOver(page: Page, ms: number) {
   return ((await probe(page))?.frames ?? 0) - a;
 }
 
-test("the camera comes to rest at every place, in order and back", async ({ page }) => {
+test("the camera comes to rest at every place, in order and back, within the frame budget", async ({ page }) => {
   await open(page);
-  for (const place of ["home", "desk", "gym", "door", "gym", "home"] as const) await goTo(page, place);
+  for (const place of ["home", "desk", "gym", "door", "gym", "home"] as const) {
+    await goTo(page, place);
+    // CONSTRAINTS.md "World chunks": at most 100 draw calls and 30,000 triangles a frame
+    const w = await probe(page);
+    expect(w?.calls, `${place} draw calls`).toBeLessThanOrEqual(100);
+    expect(w?.tris, `${place} triangles`).toBeLessThanOrEqual(30_000);
+    // DESIGN.md: the libero stands at least 45 px tall on a phone
+    if (place === "gym") expect(w?.liberoPx, "the libero's height in px").toBeGreaterThanOrEqual(45);
+  }
 });
 
 test("the frame loop stops when nothing moves, and when the world is scrolled away", async ({ page }) => {
