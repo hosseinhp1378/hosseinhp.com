@@ -617,3 +617,173 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - `test:e2e`: 30 of 30 pass.
 
 **Agents used:** 1 fact-trace auditor for the rewrite (general-purpose, read-only).
+
+## 2026-12-10 · Phase 1 approved; Phase 2 starts
+
+**Hossein's answer at the gate:** "approved, go ahead with phase 2". That covers the world plan (`WORLD.md`) and the copy (`.private/COPY_DECK.md`, 160 strings marked new against the copy approved on 8 Dec). He didn't ask for the Photo Shark tag count back, so the count stays off.
+
+## 2026-12-10 · Phase 2: three art directions, built and measured
+
+**The method** (the brief's creative steps, written up in `.private/concepts/phase2/DIVERGE.md`):
+- **Diverge:** 14 ideas, tagged flexible, novel or wild. Two were ruled out:
+  - the whole day on a volleyball court's lines, because the first build's "court as a menu" failed;
+  - the day as a phone home screen, because the brief bans OS-desktop concepts.
+- **Harvest:** three directions.
+  - **A, Cutaway:** isometric cut-away models in SVG.
+  - **B, Section:** a side-on architectural section through a Padova street, in Canvas 2D.
+  - **C, Miniature:** a low-poly model in WebGL.
+- **Parked:** the paper theatre, the sundial, a world drawn only in light, and a heritage style.
+
+**The boards:**
+- One agent per direction built a working prototype of the home page in its style, followed by a 12-part spec sheet. They worked from one shared brief (`BRIEF.md`).
+- Each spec sheet covers the palette with contrast ratios, the type, the character, a mark, the play's look, the skim bar in light and dark, the sounds, the renderer's cost and the antislop dials.
+- All four places work on every board:
+  - the home cards;
+  - the desk objects coming apart into their layers;
+  - a scripted serve with the outcome captions;
+  - the door's email, copy and CV.
+- All three agents ran the antislop Delivery Gate and reported PASS on all four blocks.
+
+**My review** (`.private/concepts/phase2/REVIEW.md`):
+- **Likeness:**
+  - A's wooden figure has a painted dark hair cap;
+  - C's figure has dark hair and a medium-brown skin tone;
+  - B's ink silhouette has neither.
+
+  Each agent labelled the character as a proposal for Hossein.
+- **Genre risk:** A's and C's home rooms come close to the stock "3D room" look the brief bans.
+- **Text not yet in the content:** "Close" (all three), "Serve" and "Serve again" (A), and a visible "Copy" (C).
+- **Props:**
+  - B draws the Trip2Islanda banner twice, but `props.ts` registers one;
+  - the office desk isn't registered (it's neutral);
+  - each agent listed its other drawn settings as proposed neutral props.
+- **The agents' own fixes:** after my questions, C's agent found and fixed two pieces of invented text and seven untrue or unmeasured notes on its spec sheet. For example, "about a dozen draw calls" became the measured 34 to 52 calls, and a claim that the low tier catches Gmail came out.
+
+**Measured the same way** (`measure.mjs`, run alone): 390x844, pixel ratio 2.625, the CPU slowed 4x, software GL. It's a harsh worst case that compares the boards, not a forecast for a phone.
+
+| Board | JS (gzip) | Ready | Frames under 34 ms while scrolling | Frames at rest | CLS | LCP |
+|---|---|---|---|---|---|---|
+| A, Cutaway (SVG) | 30.0 KB | 0.9 s | 94% | 0 | 0.000 | intro text |
+| B, Section (Canvas 2D) | 39.0 KB | 2.0 s | 72% | 0 | 0.000 | intro text |
+| C, Miniature (WebGL) | 207.9 KB, 168.1 KB of it three.js | 2.2 s | 45% | 0 | 0.000 | intro text |
+
+**Found by measuring:**
+- On B, a touch drag or wheel that starts on a place card moves the page 0 px. Switching the cards' `overscroll-behavior: contain` to `auto` fixed it in the same test (`probe-scroll.mjs`).
+- C's cards have the same containment, which stops wheel scrolling over them.
+- This goes into DESIGN.md as a rule: a drag that starts on a card scrolls the page.
+
+**Research** (`.private/research/phase2-world-portfolios.md`): 13 explorable-world portfolios, each loaded in a desktop profile, a phone profile, with JavaScript off and with no GPU. What I take from it:
+- **SVG is the cheapest world.** A side-on SVG street loaded 525 KB in its first 10 s on the phone profile, against a median of 4.7 MB for the 13 sites.
+- **Media is the weight, not code.** The heavy loads were music, video and textures.
+- **Every GPU home page kept drawing at rest.** Only one page, a Lab page, went quiet.
+- **Fallbacks are the field's gap.** With no GPU, five sites showed a blank page, an error or an endless loader. No multi-scene site has a poster per scene, which CONSTRAINTS.md already asks for.
+- **The tier recipe worth copying:** pick from the GPU's name, then step down one tier at a time and remember it for the next visit.
+
+**Day and night:** each place is drawn in its story light (home in the morning, the desk by day, the gym in the evening, the door at night). The UI (the skim bar and the text) has a light and a dark scheme that follows the system setting, with a toggle on each board's spec sheet.
+
+**Failed along the way:**
+- **Handbacks cut off:** two agents' final messages arrived truncated, so I asked each for the rest.
+- **Misrouted reports:** the research agent's web-fetch helpers delivered their reports to me instead of to it, so I relayed them.
+- **Shared scratch folder:** the agents shared the session's scratch folder, and board B's scratch files sat at its root next to names board C used. Each agent confirmed that it stopped only its own server, by its PID.
+
+**Skills used:** the direction agents were briefed to load frontend-design, antislop and antislop-ui (during mode), and each reported an antislop Delivery Gate.
+**Agents used:** 3 direction agents and 1 research agent (general-purpose), plus the research agent's web-fetch helpers.
+
+### 2026-12-12 · Helping Hossein judge the boards
+
+- **The review link broke:** the Mac's Wi-Fi address changed after I sent the link, so no device could reach the server. I restarted it on the new address.
+- **A judging guide:** Hossein asked how to judge the boards, so the review page now opens with steps: a quick look at all three, then a full try of the one or two he liked. It asks four questions (does it feel like him, can he read and tap it, does it scroll smoothly, is the desk's exploded view clear), lists the known bugs to ignore, and ends with what to send back.
+
+### 2026-12-12 · Hossein's review: C, with problems to fix
+
+- **His pick so far:** C (Miniature) is his favourite, B interests him, and A is out.
+- **What he found in C:**
+  - labels left floating over the About section after the door;
+  - taps on empty spots jumping to the gym;
+  - labels drifting off their objects when an item opens;
+  - no snapping, so the scroll can stop between places, where nothing is clickable;
+  - a dead zone before each camera move;
+  - the same stack of layers for every app.
+- **Causes, found in the code and with a click probe:**
+  - The overlays were fixed to the screen and shown from the camera's state.
+  - The gym's invisible serve button stayed on at the door, and focusing it scrolled to the gym. I reproduced this at 1288x760.
+  - Labels were placed for the camera at rest, not for the moving camera.
+  - Each place held the camera for 0.3 of a screen, then an ease-in moved it only about 6% over the first fifth of the scroll.
+  - One function built every exploded view as the same slab stack.
+- **Next:**
+  - The C agent is building a version 2 next to the original, with CSS scroll snap, a camera tied to the scroll, labels that follow the live camera, and three apps that each come apart their own way.
+  - A new agent is rendering four character options in C's style, because Hossein asked what options there are besides the current figure, such as a stick man.
+- **Character options, rendered:** a new agent (char-lineup, general-purpose) drew four figures in C's style: a stick figure, a scale-model figure, a refined painted miniature and a paper cut-out. Each is shown in three poses, plus gym tiles at 45 and 65 px tall. What it found:
+  - Board C's libero is only about 26 px tall on a 390 px phone.
+  - Board C's ready and dig poses tip him backward.
+  - In morning light, the scale-model figure's warm white looks close to a pale skin tone.
+- **What I changed:** I fixed one sentence on its page that gave the target size as today's size, and asked the C agent to make the libero at least 45 px tall in version 2.
+- **Board C, version 2:** built by the C agent, next to the original. It has:
+  - CSS mandatory snap, one screen per place, with the About section and the spec sheet as one free-scrolling snap area;
+  - a camera tied to the scroll with a 45 ms chase;
+  - overlays inside the stage that follow the live camera;
+  - taps that miss a pin doing nothing;
+  - three exploded views with their own layouts (Inventory Genius, Photo Shark, Multiplier Analysis).
+- **The C agent's own finds:** it fixed three more bugs: the places' container covered the stage, the visibility observer read the oldest entry, and a fading pin group could take focus.
+- **My checks on version 2:**
+  - 70 taps that missed the pins, on desktop and on a phone, moved nothing.
+  - No overlay shows over About.
+  - Labels track their objects after a home item opens.
+- **Measured against the original, back to back:**
+  - My first run fell inside the window when the C agent was still editing the file, so I measured again on the final file.
+  - Version 2 adds 11.7 KB gzip of inline JS. It ran 21% slow frames against the original's 41%, under the same machine load. The first pair gave 18% and 62%, because other load on this Mac moves these numbers.
+  - Snap changes how the test scrolls, so I read this as "no slower", not as faster.
+- **Still open:**
+  - The gym's words run 91 px past a 360x640 screen.
+  - Safari is untested.
+  - The libero's size and the lean fix were missing from the first report. The C agent made them in the live file, not in the working copy I asked for, because my request for a copy arrived after it had finished.
+- **The libero, fixed in version 2:**
+  - On a tall phone screen, the gym now frames his half of the court with a lower camera and a longer lens. He's 67 px tall at 390x844 (25 before) and 47 px at 360x640 (15 before).
+  - Desktops keep the whole-court view, at 50 px (64 before): with the corrected posture, his torso points almost straight at the lens.
+  - The ready, dig and reach poses now lean forward.
+  - The centre column of hanging lights is gone (9 fixtures down to 6), because it hung between the server and him.
+  - The C agent also fixed a start-up bug of its own: the page could measure the words before the web fonts loaded.
+  - I reran my checks: no stray moves on desktop or phone, nothing over About, and no page errors.
+
+### 2026-12-12 · Hossein's review of version 2
+
+- **What he liked:** the three new exploded views work. He wants all seven unique, and each relevant to what its app does.
+- **Fixes he asked for:**
+  - **The laptop's dot:** it sat on his chest, because the anchor was a hand-typed point at chest height. The rule now: anchors come from the objects themselves, and a check casts a ray through each dot.
+  - **The moves:** they were too fast to see the world change, the gym-to-door move most of all. The scroll and snap stay native, and the camera will glide on a spring: about 1.2 to 1.6 s between neighbouring places, and up to about 2 s for longer moves.
+- **In progress:** the C agent is building version 3 with these fixes and the other four exploded views (Yard Manager, Pricer, Parts Creator, How I work), each on its own layout.
+- **Board C, version 3:** built by the C agent next to version 2.
+  - **Anchors:** every dot sits on a marker attached to its own object, and a ray check passes for all 18 dots at 390 and 1288 px.
+  - **The glide:** the camera follows the native scroll on a critically damped spring, about 1.3 to 1.6 s between neighbouring places.
+  - **The gym-to-door move:** it runs on its own 2.25 s ease, swinging round the model and over the house. Its turn peaks at 86 degrees per second, down from 231. I asked for that change, because a spring is fastest early and can't spread a 171-degree turn evenly.
+  - **Flings:** a fling that skips a place no longer pushes into it.
+  - **Four new exploded views,** each on its own layout: Yard Manager (a yard with screens that mirror over still repositories), Pricer (a seven-stage conveyor where the late response is dropped), Parts Creator (a form that builds itself from a definition sheet) and How I work (a rail yard with a review gate and a release fork).
+- **My checks on version 3:**
+  - None of the taps that missed pins moved the page, on desktop or phone.
+  - Nothing shows over About, and there are no page errors.
+  - From the page, I timed home to desk at 1.3 s and gym to door at 2.1 s.
+- **Measuring version 3:** the wheel test failed on it. Short synthetic wheel strokes snap back, and its smooth snap kept the page moving, so the script's fallback never started. It reached only 465 px. I added a mode to measure.mjs that moves one place at a time. With it, versions 2 and 3 both reach the door, and version 3 matches version 2's smoothness (6% slow frames each) with 15.1 KB more gzip JS.
+- **Needs Hossein's OK:** the only new on-screen word, "CLAUDE.md", on the Yard Manager sheet.
+
+### 2026-12-12 · Hossein's pick: C, version 3
+
+- **Direction:** C (Miniature), as built in version 3. In his words: "very nice".
+- **The word "CLAUDE.md"** on the Yard Manager sheet: OK.
+- **The figure:** he kept the current one (board C's own, with the corrected poses) and didn't take any of the four lineup options. His reason: they were "all similar from the same concept". That's fair. My brief had them share one joint tree and the same three poses, so they came out as variations of one idea rather than four different ideas.
+- **Next:** the C agent is drafting DESIGN.md from version 3. I'll review it, finish it, and bring it to the Phase 2 gate.
+
+### 2026-12-12 · DESIGN.md
+
+- **The draft:** the C agent drafted DESIGN.md from board v3. It has 13 sections, with every value taken from the board: tokens, type, the mark, how places are drawn, camera and motion, overlays, the character, the seven exploded views, a component inventory, performance, sound and open items.
+- **My review:** I checked its references against CONSTRAINTS.md, WORLD.md, `public/_headers` and `src/content/types.ts`, and settled three details:
+  - Pins stay light in both schemes, because they sit on the model.
+  - The dark scheme's border is lifted to `#6E7B96`, which is 3.82 on paper, 3.41 on the hover fill and 4.29 on the ground (it was 1.23). The thickness moves to its own token, `--depth`, which stays `#05080F`.
+  - The neutral props that are drawn but not registered get entries in Phase 3.
+- **What failed:** I first typed 13.63 for one contrast ratio without measuring it. The contrast tool gave 13.67, and I fixed it before committing.
+- **Checks:**
+  - `npm run check`: lint has 0 errors, and its 25 warnings are all in board A's gitignored sources. The floor guard and check-copy are clean (745 strings, 70 facts, 24 props).
+  - `npm run check:task`: the build, check:js, check:jsonld and all 30 Playwright tests pass.
+- **Open for the gate:** UI words that aren't in content ("Copy", "Close", "Serve the ball at me", "Email: "), and the mark.
+- **Agents used:**
+  - dir-c-miniature (general-purpose): versions 2 and 3, and the DESIGN draft.
+  - char-lineup (general-purpose): the figure lineup.
