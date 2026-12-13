@@ -2,10 +2,9 @@
 // dig it, and the outcome opens content. The flight comes from the physics in
 // ./play/physics; this file draws it and wires the controls.
 //
-// Controls, all on at once so Hossein can compare them (WORLD.md leaves the
-// choice to Phase 3):
+// Controls, as Hossein chose them at the Phase 3 gate (2026-12-13):
 //   - the court: touch where to aim, hold to power up, let go to serve;
-//   - the ball: pull it back and let go, or flick it up;
+//   - the ball: flick it up;
 //   - the keyboard: arrows aim, hold Space and let go; Enter serves at middle power.
 import {
   CircleGeometry,
@@ -345,40 +344,24 @@ export function makeGym(ctx: GymContext) {
     }
   });
 
-  // The ball: pull it back and let go (the further, the harder; sideways aims
-  // the other way), or flick it up (the speed sets the power, the direction aims,
-  // a curve adds side spin).
+  // The ball: flick it up. The speed sets the power, the direction aims, and a
+  // curve adds side spin.
   const handle = ctx.handle;
-  let drag: { x0: number; y0: number; pts: { x: number; y: number; t: number }[]; pull: boolean } | null = null;
+  let drag: { x0: number; y0: number; pts: { x: number; y: number; t: number }[] } | null = null;
   handle.addEventListener("pointerdown", (e) => {
     if (!ctx.atGym()) return;
     e.preventDefault();
     handle.setPointerCapture(e.pointerId);
     if (play.rally) rest();
-    drag = { x0: e.clientX, y0: e.clientY, pts: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }], pull: false };
+    drag = { x0: e.clientX, y0: e.clientY, pts: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
   });
   handle.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    drag.pts.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
-    const dx = e.clientX - drag.x0;
-    const dy = e.clientY - drag.y0;
-    if (dy > 8) drag.pull = true;
-    if (!drag.pull) return;
-    const r = ctx.stage.getBoundingClientRect();
-    play.power = clamp(Math.hypot(dx, dy) / (0.42 * Math.min(r.width, r.height)), 0, 1);
-    play.yaw = clamp(Math.atan2(-dx, Math.max(dy, 1)), -MAX_YAW, MAX_YAW);
-    showAim(true);
-    ctx.animate(() => false);
+    if (drag) drag.pts.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
   });
   const release = (e: PointerEvent) => {
     const d = drag;
     drag = null;
     if (!d) return;
-    if (d.pull) {
-      if (play.power > 0.05) serve();
-      else stopCharge();
-      return;
-    }
     // A flick: measured over the last 120 ms of the swipe.
     const end = d.pts[d.pts.length - 1];
     const recent = d.pts.filter((p) => end.t - p.t < 120);
@@ -406,7 +389,6 @@ export function makeGym(ctx: GymContext) {
   handle.addEventListener("pointerup", release);
   handle.addEventListener("pointercancel", () => {
     drag = null;
-    stopCharge();
   });
 
   rest();

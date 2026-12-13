@@ -172,13 +172,43 @@ button {
 }
 .bar .id {
   grid-area: id;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  text-decoration: none;
+  min-height: 44px;
+  margin: -5px 0;
+}
+.bar .who {
   display: grid;
   min-width: 0;
   line-height: 1.15;
-  text-decoration: none;
-  min-height: 44px;
-  align-content: center;
-  margin: -5px 0;
+}
+/* The mark's colours are fixed in both schemes (DESIGN.md, section 4). The
+   orange dot is him: data-at says which place it sits on. */
+.mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.mark .lit {
+  fill: #3a4660;
+}
+.mark .shade {
+  fill: #1b2333;
+}
+.mark[data-at="0"] [data-dot="0"] .lit,
+.mark[data-at="1"] [data-dot="1"] .lit,
+.mark[data-at="2"] [data-dot="2"] .lit,
+.mark[data-at="3"] [data-dot="3"] .lit {
+  fill: #f47b36;
+}
+.mark[data-at="0"] [data-dot="0"] .shade,
+.mark[data-at="1"] [data-dot="1"] .shade,
+.mark[data-at="2"] [data-dot="2"] .shade,
+.mark[data-at="3"] [data-dot="3"] .shade {
+  fill: #c9561a;
 }
 .bar .name {
   font: 400 1.0625rem/1.1 var(--f-display);
@@ -242,6 +272,10 @@ button {
   }
   .bar .name {
     font-size: 1.125rem;
+  }
+  .bar .mark {
+    width: 34px;
+    height: 34px;
   }
   .bar .role {
     display: none;
@@ -617,8 +651,8 @@ button {
   box-shadow: none;
   outline-offset: 4px;
 }
-/* The ball in your hand: pull it back or flick it. Only it takes the drag, so
-   the rest of the screen keeps scrolling. */
+/* The ball in your hand: flick it up. Only it takes the swipe, so the rest of
+   the screen keeps scrolling. */
 .ball-handle {
   position: absolute;
   z-index: 5;

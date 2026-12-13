@@ -857,3 +857,19 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - the mark, and with it the favicon;
   - posters, in Phase 4;
   - Safari.
+
+### 2026-12-13 · Hossein's answers at the Phase 3 gate, and the changes
+
+- **Wi-Fi play:** "yes please". The build is served on the home network, from the Mac's address there, by `.private/phase3/serve-wifi.py`, which resolves clean URLs the way `scripts/serve-out.mjs` does.
+  - **What failed first:** a route has both a folder (its router data) and an `.html` file, and the first version answered `/cv` with a redirect to the folder. It now prefers the file.
+- **Serve controls:** "go with touch and hold the court, then let go and flick the ball up options! remove the pull the ball back". The pull-back is gone. The touch line is now "Touch the court and hold to power up, then let go. Or flick the ball up."
+- **New copy:** "Lite mode" and the touch line: "yes".
+- **The mark:** "my logo should be the morse code 4 dots!" It's option 1, in a row (DESIGN.md, section 4):
+  - `src/components/Mark.tsx` in the bar (30 px, 34 px on wide screens). The orange dot follows the place on screen, set by the world through `data-at`.
+  - `src/app/icon.svg`, `favicon.ico` (16, 32 and 48 px) and `apple-icon.png` (180 px), rendered by the new `scripts/render-icons.mjs`. It writes the ICO itself, with no image tool.
+  - **What failed first:** reusing one Playwright page and resizing it between shots captured stale tiles, so the home-screen icon came out with each dot cut in half. Each icon now gets a fresh page at its exact size.
+- **Source maps:** "do it according to best practices". On: `productionBrowserSourceMaps`. The Next.js docs warn that maps expose the source, but this site's code is meant to be public and no secret goes in client code.
+  - Lighthouse's `valid-source-maps` still reports "Map has no `mappings` field". Turbopack writes index maps (Source Map v3 with `sections`), which Chrome DevTools reads and that audit doesn't. It carries no weight in Best Practices.
+- **Lighthouse,** mobile at 360 px, 3 runs: 98, 100, 100, 100. The favicon's 404 is gone. LCP 0.91 s, TBT 162 to 179 ms, CLS 0.
+- **Checks:** `npm run check:task` passes (39 browser tests, INP 48 ms). The libero stands 65 px tall at 390x844.
+- **Not done in Phase 3, and asked about:** the dots, cards and exploded views at home and the desk. They're Phase 4's, built one place at a time.

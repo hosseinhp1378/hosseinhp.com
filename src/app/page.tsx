@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { CopyEmail } from "@/components/CopyEmail";
+import { Mark } from "@/components/Mark";
 import { ProfileJsonLd } from "@/components/seo/JsonLd";
 import { WORLD_FLAGS, WorldLoader } from "@/components/world/WorldLoader";
 import { ExplodedList } from "@/components/work/ExplodedList";
@@ -144,8 +145,11 @@ export default function Home() {
       <header className="bar" id="bar">
         <div className="bar-in">
           <a className="id" href="#top-intro">
-            <span className="name">{site.name}</span>
-            <span className="role">{site.role}</span>
+            <Mark className="mark" />
+            <span className="who">
+              <span className="name">{site.name}</span>
+              <span className="role">{site.role}</span>
+            </span>
           </a>
           <p className="headline">{site.headline}</p>
           <div className="meta">

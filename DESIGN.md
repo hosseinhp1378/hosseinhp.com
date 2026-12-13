@@ -2,7 +2,7 @@
 
 Written 2026-12-12 from board C, version 3. Hossein picked this direction on 2026-12-12 ("very nice"). He kept its figure and OK'd the label "CLAUDE.md" in one exploded view. Two details were settled at review, the dark-scheme edge and the pins' colours (section 13, items 4 and 5).
 
-**Status:** approved by Hossein at the Phase 2 gate on 2026-12-12 ("lgtm"). The mark is still open: he turned the board's mark down and asked for alternatives (section 4, item 13.3).
+**Status:** approved by Hossein at the Phase 2 gate on 2026-12-12 ("lgtm"). He picked the mark on 2026-12-13: the four dots (section 4).
 
 This file is the art direction for hosseinhp.com from Phase 3 on. It's written for the people and coding agents who build the real site. Every value comes from the board unless a line says otherwise. Where the board doesn't decide something, this file says **Open** and points to an item in section 13.
 
@@ -185,19 +185,21 @@ No all-caps labels and no wide tracking anywhere.
 
 ## 4. The mark
 
-The old mark's two arrow brackets joined by a bar, rebuilt as a cut model part. Two stems and a bar make the H, and an arrowhead points out on each side. Each arrowhead is split into a lit and a shaded facet, like the faces in the world. The part has a thickness, drawn as an offset in a deeper ink.
+**Four dots.** In Morse code, H is four dots, and his day has four places. The orange dot is him: in the bar it sits on the place on screen. Hossein picked it on 2026-12-13 ("my logo should be the morse code 4 dots!"), from the alternatives in `.private/concepts/phase2/marks/` (option 1, in a row). It replaces the board's arrows-H, which he turned down at the Phase 2 gate.
 
-- **32 px and up** (a 64x64 viewBox):
-  - the tile: `<rect x="1" y="1" width="62" height="62" rx="14" fill="#1B2333"/>`;
-  - the thickness: the glyph's whole shape, moved by (2.2, 2.6), in `#0B0F18`;
-  - the stems and the bar, in `#F4EAD5`: `M19 12h7v40h-7zM38 12h7v40h-7zM26 28h12v8H26z`;
-  - the lit facets, in `#F4EAD5`: `M19 19 7 32h12z M45 19l12 13H45z`;
-  - the shaded facets, in `#C9B48C`: `M7 32l12 13V32z M57 32 45 45V32z`.
-- **16 px** (a 16x16 viewBox; also the favicon): the tile `rx="3.5"` in `#1B2333` and the flat glyph `M4.5 3h2v10h-2zM9.5 3h2v10h-2zM6.5 7h3v2h-3zM4.5 5 1.5 8l3 3zM11.5 5l3 3-3 3z` in `#F4EAD5`. No facets and no thickness.
-- **Sizes:** the board shows it at 16, 32 and 180 px. In the bar it's 30 px, and 34 px on wide screens.
+- **The mark** (`src/components/Mark.tsx`, a 64x64 viewBox): a paper block with the UI's edge and thickness, and four dots.
+  - the thickness: `<rect x="2" y="5" width="60" height="57" rx="13" fill="#1B2333"/>`;
+  - the block: `<rect x="3" y="3" width="58" height="55" rx="12" fill="#FBFAF6" stroke="#1B2333" stroke-width="2"/>`;
+  - the dots: flat-shaded octagons, radius 4.9, at x 13.25, 25.75, 38.25 and 50.75 on y 30.5. Each is split into a lit half facing the upper left and a shaded half, like the world's faces: ink dots `#3A4660` and `#1B2333`; the orange dot `#F47B36` and `#C9561A`.
+- **In the bar:** 30 px on phones and 34 px on wide screens, before the name, inside the link to the intro. It's decorative (`aria-hidden`): the name beside it says who it is.
+- **The orange dot moves.** `data-at` on the SVG (0 home to 3 the door) says which dot is orange, and CSS paints it. The world sets it to the nearest place as the camera travels: home above the first place, the door past the last. Without the world (no JavaScript, Lite mode) it stays on home.
+- **Tab and home-screen icons** (`src/app/`, picked up by Next.js):
+  - `icon.svg`: a 16x16 flat version, with the block's edge 1.5 px wide and four dots 2.5 px across, the first in `#E9661F`;
+  - `favicon.ico`: 16, 32 and 48 px renders of `icon.svg`;
+  - `apple-icon.png`: 180 px, the faceted dots on a full-bleed paper square (iOS rounds the corners).
+  - `node scripts/render-icons.mjs` renders the last two from `icon.svg` and the mark's geometry.
 - Its colours are fixed: the mark doesn't change with the scheme.
-- The board inlines the favicon as a `data:` URI. Ship it as a file instead, since `public/_headers` sets `img-src 'self'`.
-- **Status:** Hossein turned this mark down at the Phase 2 gate (2026-12-12, "I do not like it actually") and asked for creative alternatives. **Open** (13.3). Until he picks one, nothing ships with a mark.
+- **Status:** settled (13.3).
 
 ## 5. How places are drawn
 
@@ -723,21 +725,21 @@ measure.mjs, 2026-12-12, board v3, at 390 px on a 4x-slowed CPU in headless Chro
    - Still to confirm when the build gets to them, joined names built from content strings with ": " or " · ": "Map: Open the map", "Envelope with my CV: CV (PDF)", "Padova, Italy · Remote preferred", and the course line "{issuer}, {date} · Verify".
    - If these controls ship, none of their words is in content yet: the theme ("UI scheme", "Auto", "Light", "Dark"); the tiers ("Try a tier (remembered on this device)", "Auto", "High", "Low", "Poster"); the sound ("Sound in the gym's play (off by default)", "Play home", "Play desk", "Play gym", "Play door", "Sound isn't available here").
 2. **Props drawn but not registered** in `src/content/props.ts`: the office desk, the gym's six hanging lights, the porch lamp, the hall behind the open door, the three teammates, and the ball with its aim ring. Settled: they're neutral, and WORLD.md allows teammates nobody could recognise. Done in Phase 3: each has an entry with `neutral` as its source (30 props in all).
-3. **The mark.** He turned the board's mark down at the gate (2026-12-12) and asked for creative alternatives. They're in `.private/concepts/phase2/marks/`. Open until he picks one.
+3. **The mark.** He turned the board's mark down at the gate (2026-12-12) and asked for creative alternatives (`.private/concepts/phase2/marks/`). Settled on 2026-12-13: the four dots, in a row (section 4).
 4. **Pins and the UI scheme.** Settled: fixed light pins in both schemes (section 2). On the board, pins use the scheme's tokens and turn dark in the dark scheme, while their stems and dots, the scene labels and the scoreboard keep fixed colours. The spec sheet's contrast table already lists pins as fixed.
 5. **Dark edges.** Settled: the dark scheme's `--edge` is `#6E7B96` (3.82 on `--paper`, 3.41 on `--paper-2`, 4.29 on `--ground`). The thickness moves to its own token, `--depth`, which stays `#05080F` (section 2). On the board, `#05080F` was 1.23 on dark paper, so controls lost their edge.
 
 **To decide in the build**
 
-6. **Where things live.** Decided in the Phase 3 spike, for the home page: the bar, the intro, then `section#world` (the sticky stage and a track of four articles, `#world-home` to `#world-door`, with h3 headings under a hidden h2), then the plain document (`#facts`) with its ids unchanged (`#home` to `#door`). Without JavaScript, and in Lite mode, the world is hidden and the document is the page: a script before the first paint sets `js`, then `world-on` or `lite` on `<html>`, so the world's space is there from the start. With the world running, links to `#home` to `#door` land on the world's places. The Lite switch sits under the intro (its label, "Lite mode", needs his OK). Still open below: the theme toggle, the sound toggle and the tier switch sit in the board's spec sheet, which doesn't ship. WORLD.md plans a Quick menu (Ctrl K or ⌘K) with sound and Lite mode, a visible sound toggle, Lite mode (remembered), and a 404 page. None of these, nor the inner pages, nor the plain document past About's start, is designed on the board. Also open: what the world area shows without JavaScript (the board shows an empty stage with the words over it; posters would fit).
+6. **Where things live.** Decided in the Phase 3 spike, for the home page: the bar, the intro, then `section#world` (the sticky stage and a track of four articles, `#world-home` to `#world-door`, with h3 headings under a hidden h2), then the plain document (`#facts`) with its ids unchanged (`#home` to `#door`). Without JavaScript, and in Lite mode, the world is hidden and the document is the page: a script before the first paint sets `js`, then `world-on` or `lite` on `<html>`, so the world's space is there from the start. With the world running, links to `#home` to `#door` land on the world's places. The Lite switch sits under the intro (its label, "Lite mode", OK'd on 2026-12-13). Still open below: the theme toggle, the sound toggle and the tier switch sit in the board's spec sheet, which doesn't ship. WORLD.md plans a Quick menu (Ctrl K or ⌘K) with sound and Lite mode, a visible sound toggle, Lite mode (remembered), and a 404 page. None of these, nor the inner pages, nor the plain document past About's start, is designed on the board. Also open: what the world area shows without JavaScript (the board shows an empty stage with the words over it; posters would fit).
 7. **Sound per place.** The board plays the place voices only from the spec sheet. Decide when a place's voice plays (on arrival, once or looped), its level against the play's sounds, and whether the choice is remembered.
 8. **The DOM order of pins.** The pins live in the stage, which comes before the places in the DOM, so after a deep link Tab moves forward into the words and Shift+Tab reaches the pins. CONSTRAINTS wants every object as a real button in DOM order: decide where each place's pins sit in the DOM.
 9. **Posters.** The board's posters were rendered on 2026-12-10 from version 1. They predate v3's phone framing of the gym and the corrected poses, so they don't match v3. Render them from the final scene at build time.
 10. **The banner's font.** Settled in Phase 3: the world loads the display face for the canvas on its own (`document.fonts.load`, with next/font's generated family name) before it draws the banner.
 11. **The world's budget.** Set from the Phase 3 spike in CONSTRAINTS.md ("World chunks"): at most 200 KB gzip loaded later (162.0 KB measured, three.js 0.187 included), 100 draw calls and 30,000 triangles a frame (40 to 57 and about 18,000 measured).
-12. **Physics and the serve control.** Phase 3 built the feel test's engine (`src/world/play/physics.ts`: drag, Magnus spin, a fixed 1/240 s step, a solver for speed and angle, the libero's reaction, speed and reach), with unit tests. All three controls are on for Hossein to compare: touch and hold the court (the board's), pull the ball back, and flick it; plus the keyboard. **Open** until he plays it: which ones stay.
+12. **Physics and the serve control.** Phase 3 built the feel test's engine (`src/world/play/physics.ts`: drag, Magnus spin, a fixed 1/240 s step, a solver for speed and angle, the libero's reaction, speed and reach), with unit tests. Settled on 2026-12-13, Hossein's pick: touch and hold the court, then let go (the board's), and flick the ball up; plus the keyboard. The pull-back is gone.
 13. **The auto tier rule** needs checking on real phones: 4 cores or fewer, 2 GB or less, and an unknown core count all land on Low. Gmail's in-app browser isn't detected, and CONSTRAINTS names it.
-14. **The gym's words on phones.** The touch line (new copy, for his OK) makes the gym's panel taller. Measured in Phase 3, the libero stands 65 px tall at 390x844 (67 on the board), 51 at 360x800, 45 at 360x640 (47 on the board, and right at the 45 px floor) and 48 at 1440x900. Decide after he plays it whether the words get shorter there.
+14. **The gym's words on phones.** The touch line (OK'd on 2026-12-13, shortened when the pull-back went) makes the gym's panel taller. Measured in Phase 3, the libero stands 65 px tall at 390x844 (67 on the board), 51 at 360x800, 45 at 360x640 (47 on the board, and right at the 45 px floor) and 48 at 1440x900. Decide after he plays it whether the words get shorter there.
 15. **The content type is out of date.** `ExplodedView.kind` in `src/content/types.ts` ("exploded": plates on an axis, "board": numbered steps) describes the first build's drawings. Every view now has its own scene. Update the type when the build gets there.
 
 **Not tested**

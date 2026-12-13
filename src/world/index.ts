@@ -36,6 +36,7 @@ export async function startWorld(): Promise<World | null> {
   const gymGroup = $(".ovg[data-stop='2']", stage);
   const scoreboard = $("#scoreboard");
   const fade = $(".fade", stage);
+  const mark = document.querySelector<SVGElement>(".bar .mark");
   const copy = JSON.parse($("#world-copy").textContent ?? "{}") as WorldCopy;
   const rmq = matchMedia("(prefers-reduced-motion: reduce)");
   let reduced = rmq.matches;
@@ -200,6 +201,9 @@ export async function startWorld(): Promise<World | null> {
   // The camera rests on a place when both it and the scroll are there.
   const settleCheck = () => {
     const { u, uTarget } = rig.state;
+    // the mark's orange dot sits on the nearest place (home above the first one)
+    const dot = String(u < 0.5 ? 0 : clamp(Math.round(u) - 1, 0, 3));
+    if (mark && mark.dataset.at !== dot) mark.dataset.at = dot;
     let at = -1;
     for (let i = 0; i < 4; i++) if (Math.abs(u - (i + 1)) < 0.004 && Math.abs(uTarget - (i + 1)) < 0.004) at = i;
     if (at !== loop.settled) {
