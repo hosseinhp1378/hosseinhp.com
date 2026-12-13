@@ -418,6 +418,31 @@ button {
 .no-gl .stage canvas {
   display: none;
 }
+/* Posters: where the world can't run, a still of each place in its free
+   frame, crossfading as the visitor moves from place to place. */
+.poster {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.poster img {
+  position: absolute;
+  max-width: none;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+.poster img.on {
+  opacity: 1;
+}
+.posters .stage {
+  transition: background-color 300ms var(--ease-out);
+}
+/* the gym's play needs the world */
+.posters #play-hint,
+.posters #play-touch,
+.posters #play-keys {
+  display: none;
+}
 .fade {
   position: absolute;
   inset: 0;
@@ -1888,6 +1913,8 @@ dialog.map::backdrop {
   .lines,
   .pin,
   .xl,
+  .poster img,
+  .posters .stage,
   .fade,
   .btn {
     transition: none;

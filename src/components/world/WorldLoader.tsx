@@ -25,6 +25,30 @@ function setFlags() {
   root.classList.add("js", lite ? "lite" : "world-on");
 }
 
+/** Whether this browser gives a WebGL context, checked before the world's chunks download. */
+function webglWorks() {
+  try {
+    const c = document.createElement("canvas");
+    const gl = c.getContext("webgl2") ?? c.getContext("webgl");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return gl !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** The world, or its posters where the world can't run (src/world/posters.ts). */
+function load(): Promise<World | null> {
+  if (!webglWorks()) return import("@/world/posters").then((m) => ({ resume: () => {}, stop: m.startPosters() }));
+  return import("@/world").then(async (m) => {
+    const w = await m.startWorld();
+    if (w) return w;
+    // the renderer failed after all: the posters instead
+    const p = await import("@/world/posters");
+    return { resume: () => {}, stop: p.startPosters() };
+  });
+}
+
 function whenIdle(run: () => void) {
   const go = () => ("requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 2500 }) : setTimeout(run, 200));
   if (document.readyState === "complete") go();
@@ -54,7 +78,7 @@ export function WorldLoader({ label }: { label: string }) {
     let alive = true;
     if (root.classList.contains("world-on")) {
       whenIdle(() => {
-        if (alive) world.current ??= import("@/world").then((m) => m.startWorld());
+        if (alive) world.current ??= load();
       });
     }
     // Leaving the page through the client router: the world stops, and its
@@ -64,7 +88,7 @@ export function WorldLoader({ label }: { label: string }) {
       const started = world.current;
       world.current = null;
       void started?.then((w) => w?.stop());
-      root.classList.remove("world-on", "lite", "no-gl");
+      root.classList.remove("world-on", "lite", "no-gl", "posters");
     };
   }, []);
 
@@ -79,7 +103,7 @@ export function WorldLoader({ label }: { label: string }) {
     root.classList.toggle("lite", next);
     root.classList.toggle("world-on", !next);
     if (!next) {
-      world.current ??= import("@/world").then((m) => m.startWorld());
+      world.current ??= load();
       void world.current.then((w) => w?.resume());
     }
   };

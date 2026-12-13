@@ -1,0 +1,160 @@
+{
+  "home": {
+    "portrait": {
+      "src": "/posters/home-portrait.jpg",
+      "w": 640,
+      "h": 800,
+      "background": "#eed6c2",
+      "anchors": {
+        "shelf": [
+          183.9,
+          342.9
+        ],
+        "laptop": [
+          239.4,
+          475.9
+        ],
+        "gaming": [
+          419.6,
+          329.4
+        ]
+      }
+    },
+    "landscape": {
+      "src": "/posters/home-landscape.jpg",
+      "w": 1280,
+      "h": 800,
+      "background": "#eed6c2",
+      "anchors": {
+        "shelf": [
+          435.4,
+          268.6
+        ],
+        "laptop": [
+          514.1,
+          472.3
+        ],
+        "gaming": [
+          793.2,
+          301.1
+        ]
+      }
+    }
+  },
+  "desk": {
+    "portrait": {
+      "src": "/posters/desk-portrait.jpg",
+      "w": 640,
+      "h": 800,
+      "background": "#dce6e9",
+      "anchors": {
+        "macbook": [
+          314.4,
+          263.4
+        ],
+        "phone-photo-shark": [
+          474.9,
+          296.8
+        ],
+        "phone-yard-manager": [
+          529.5,
+          314.7
+        ],
+        "zebra": [
+          168,
+          321.7
+        ],
+        "monitor-top": [
+          355.6,
+          114.7
+        ]
+      }
+    },
+    "landscape": {
+      "src": "/posters/desk-landscape.jpg",
+      "w": 1280,
+      "h": 800,
+      "background": "#dce6e9",
+      "anchors": {
+        "macbook": [
+          637.7,
+          266.1
+        ],
+        "phone-photo-shark": [
+          801.8,
+          296.6
+        ],
+        "phone-yard-manager": [
+          857,
+          311.2
+        ],
+        "zebra": [
+          486.6,
+          325.6
+        ],
+        "monitor-top": [
+          678.7,
+          112.7
+        ]
+      }
+    }
+  },
+  "gym": {
+    "portrait": {
+      "src": "/posters/gym-portrait.jpg",
+      "w": 640,
+      "h": 800,
+      "background": "#e2a487",
+      "anchors": {}
+    },
+    "landscape": {
+      "src": "/posters/gym-landscape.jpg",
+      "w": 1280,
+      "h": 800,
+      "background": "#e2a487",
+      "anchors": {}
+    }
+  },
+  "door": {
+    "portrait": {
+      "src": "/posters/door-portrait.jpg",
+      "w": 640,
+      "h": 800,
+      "background": "#101829",
+      "anchors": {
+        "letterbox": [
+          147.2,
+          452.7
+        ],
+        "under-letterbox": [
+          149.4,
+          543.2
+        ],
+        "envelope": [
+          457.3,
+          475.9
+        ]
+      }
+    },
+    "landscape": {
+      "src": "/posters/door-landscape.jpg",
+      "w": 1280,
+      "h": 800,
+      "background": "#101829",
+      "anchors": {
+        "letterbox": [
+          497.1,
+          445.1
+        ],
+        "under-letterbox": [
+          498.3,
+          521.2
+        ],
+        "envelope": [
+          749.5,
+          460.7
+        ]
+      }
+    }
+  }
+}

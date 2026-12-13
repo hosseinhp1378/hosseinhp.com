@@ -379,3 +379,33 @@ test.describe("door, map and now line", () => {
     expect(await page.evaluate(() => location.hash)).toBe("#desk");
   });
 });
+
+// Posters (DESIGN.md, section 11): where the world can't run, a still of each
+// place, with its pins on the still's parts and the same cards.
+test("without WebGL, each place shows its poster, and its pins open the cards", async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      if (type.startsWith("webgl")) return null;
+      return (get as (...a: unknown[]) => RenderingContext | null).call(this, type, ...rest);
+    } as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await open(page);
+  await expect(page.locator("html")).toHaveClass(/\bposters\b/);
+  await goTo(page, "home");
+  const still = page.locator(".poster img.on");
+  await expect(still).toHaveAttribute("src", /\/posters\/home-/);
+  await expect.poll(() => still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  // the shelf's pin opens its card, as in the world
+  const shelf = c.world.places[0].props.find((p) => p.id === "shelf");
+  await page.getByRole("button", { name: shelf?.name, exact: true }).click();
+  await expect(page.locator("#card-learning")).toBeFocused();
+  await page.keyboard.press("Escape");
+  // at the desk a part lists its layers instead of coming apart
+  await goTo(page, "desk");
+  await expect(page.locator(".poster img.on")).toHaveAttribute("src", /\/posters\/desk-/);
+  const zebra = c.world.places[1].props.find((p) => p.id === "zebra");
+  await page.getByRole("button", { name: zebra?.name, exact: true }).click();
+  await expect(page.locator("#card-x-zebra details")).toHaveAttribute("open", "");
+  await expect(page.locator("#xlabels .xl")).toHaveCount(0);
+});

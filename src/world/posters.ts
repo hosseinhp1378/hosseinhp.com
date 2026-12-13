@@ -1,0 +1,146 @@
+// Posters (DESIGN.md, section 11): when the world can't run (no WebGL, or the
+// lowest tier still stutters), each place shows a still of itself, rendered
+// from the world by scripts/render-posters.mjs, fitted into the free part of
+// the screen. The pins sit on the still's parts and open the same cards; a
+// desk part lists its layers instead of coming apart. The gym's serve needs
+// the world, so its play stays hidden and its words carry the place. No
+// three.js here: this is the light path.
+import type { Rect } from "./camera";
+import { makeCards } from "./cards";
+import { drawPins, layoutPins } from "./pin-layout";
+import data from "./posters.json";
+
+type Shape = { src: string; w: number; h: number; background: string; anchors: Record<string, number[]> };
+const PLACES = ["home", "desk", "gym", "door"] as const;
+const SHAPES = data as Record<(typeof PLACES)[number], { portrait: Shape; landscape: Shape }>;
+
+export function startPosters(): () => void {
+  const root = document.documentElement;
+  const stage = document.getElementById("stage");
+  const bar = document.getElementById("bar");
+  const lines = document.getElementById("lines") as SVGSVGElement | null;
+  if (!stage || !bar || !lines) return () => {};
+  root.classList.add("no-gl", "posters");
+  const ac = new AbortController();
+  const { signal } = ac;
+  const places = [...document.querySelectorAll<HTMLElement>(".place")];
+  const panels = places.map((p) => p.querySelector<HTMLElement>(".panel"));
+  const groupAt: (HTMLElement | undefined)[] = [];
+  for (const g of stage.querySelectorAll<HTMLElement>(".ovg")) groupAt[Number(g.dataset.stop)] = g;
+  const mark = document.querySelector<SVGElement>(".bar .mark");
+
+  // the debug probe the checks read, as the world's
+  const probe = { frames: 0, u: 0, settled: -1, running: false, ready: true, posters: true, calls: 0, tris: 0, liberoPx: 0 };
+  (window as unknown as { __world?: typeof probe }).__world = probe;
+
+  // one still per place, the shape chosen to fit its free frame
+  const layer = document.createElement("div");
+  layer.className = "poster";
+  layer.setAttribute("aria-hidden", "true");
+  stage.querySelector("canvas")?.after(layer);
+  const imgs = PLACES.map(() => {
+    const img = document.createElement("img");
+    img.alt = "";
+    img.decoding = "async";
+    layer.append(img);
+    return img;
+  });
+
+  // On phones each place's words sit at the bottom of its screen and the still
+  // gets the rest, as in the world; wide screens put the words on the left.
+  const frameOf = (i: number): Rect => {
+    const W = stage.clientWidth;
+    const H = stage.clientHeight;
+    const barH = bar.getBoundingClientRect().height;
+    if (W >= 1000) return { x0: 24 + 380 + 32, y0: barH + 28, x1: W - 32, y1: H - 28 };
+    const ph = panels[i]?.offsetHeight ?? 0;
+    const frameH = Math.round(Math.max(barH + 14 + 200 + 12, H - ph - 12));
+    places[i].style.setProperty("--frame-h", `${frameH}px`);
+    return { x0: 14, y0: barH + 14, x1: W - 14, y1: frameH - 12 };
+  };
+
+  let at = -1;
+  let items: ReturnType<typeof layoutPins> = [];
+  const fit = (i: number) => {
+    const frame = frameOf(i);
+    const fw = frame.x1 - frame.x0;
+    const fh = frame.y1 - frame.y0;
+    const sets = SHAPES[PLACES[i]];
+    const shape = Math.abs(Math.log(fw / fh / 0.8)) <= Math.abs(Math.log(fw / fh / 1.6)) ? sets.portrait : sets.landscape;
+    const s = Math.min(fw / shape.w, fh / shape.h);
+    const x = frame.x0 + (fw - shape.w * s) / 2;
+    const y = frame.y0 + (fh - shape.h * s) / 2;
+    const img = imgs[i];
+    if (img.getAttribute("src") !== shape.src) img.src = shape.src;
+    Object.assign(img.style, { left: `${x}px`, top: `${y}px`, width: `${shape.w * s}px`, height: `${shape.h * s}px` });
+    return { frame, shape, at: (id: string): [number, number] => [x + (shape.anchors[id]?.[0] ?? 0) * s, y + (shape.anchors[id]?.[1] ?? 0) * s] };
+  };
+
+  // The place on screen: the nearest article; it rests there when its top is
+  // within a pixel of the top of the screen.
+  const update = () => {
+    const tops = places.map((p) => p.getBoundingClientRect().top);
+    let near = 0;
+    for (let i = 1; i < tops.length; i++) if (Math.abs(tops[i]) < Math.abs(tops[near])) near = i;
+    const resting = Math.abs(tops[near]) < 1 || (tops[near] < 0 && tops[near] + places[near].offsetHeight > innerHeight - 1);
+    const now = resting ? near : -1;
+    imgs.forEach((img, i) => img.classList.toggle("on", i === near));
+    const shown = fit(near);
+    stage.style.backgroundColor = shown.shape.background;
+    if (mark && mark.dataset.at !== String(near)) mark.dataset.at = String(near);
+    if (now !== at) {
+      if (at === 0) homeCards.close(false);
+      if (at === 1) deskCards.close(false);
+      at = now;
+      probe.settled = now;
+      for (const [i, g] of groupAt.entries()) {
+        if (!g) continue;
+        // the gym's play needs the world, so its group stays off
+        const on = i === now && i !== 2;
+        g.classList.toggle("on", on);
+        g.inert = !on;
+      }
+      lines.classList.toggle("on", now >= 0 && now !== 2);
+      items = now >= 0 && now !== 2 && groupAt[now] ? layoutPins(groupAt[now], shown.at, shown.frame, stage.clientWidth >= 1000) : [];
+    }
+    if (items.length) drawPins(items, shown.at, lines);
+    else if (lines.innerHTML) lines.innerHTML = "";
+  };
+
+  const homeCards = makeCards({ group: groupAt[0] ?? stage, panel: panels[0] ?? stage, atPlace: () => at === 0, signal });
+  const deskCards = makeCards({
+    group: groupAt[1] ?? stage,
+    panel: panels[1] ?? stage,
+    atPlace: () => at === 1,
+    signal,
+    // no part comes apart here: its layers are listed instead
+    onOpen: (_pin, card) => {
+      const details = card.querySelector("details");
+      if (details) details.open = true;
+    },
+  });
+
+  let queued = false;
+  const soon = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      update();
+    });
+  };
+  addEventListener("scroll", soon, { passive: true, signal });
+  addEventListener("resize", () => {
+    at = -2;
+    soon();
+  }, { signal });
+  update();
+
+  return () => {
+    ac.abort();
+    layer.remove();
+    stage.style.removeProperty("background-color");
+    root.classList.remove("posters");
+    delete (window as unknown as { __world?: unknown }).__world;
+  };
+}

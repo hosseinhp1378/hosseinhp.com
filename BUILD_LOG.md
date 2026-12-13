@@ -999,3 +999,19 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - the door, the now line on a fixed clock, and the Map (where you are, where he usually is, Escape, a jump, the focus back);
   - the now line's unit tests.
 - **Checks:** 72 browser tests and 14 unit tests pass. INP 56 ms on the rerun; world chunks 182.1 KB of 200; our initial code 9.3 KB (W1 allows 15).
+
+### 2026-12-13 · Phase 4.4: posters
+
+- **The stills:** `scripts/render-posters.mjs` renders each place from the built world through a new hook, `__world.poster(place, w, h)`. There are two shapes: portrait 640x800 for phones and landscape 1280x800 for wide screens, eight JPEGs from 27 to 62 KB. The hook records each pin's anchor in the still (`src/world/posters.json`).
+- **Poster mode** (`src/world/posters.ts`, no three.js): each place's still is fitted into its free frame, so the model is never under the words or the bar, and the stage takes the still's background colour around it.
+  - The pins sit on the recorded anchors and open the same cards; a desk part lists its layers.
+  - The stills crossfade over 300 ms between places.
+  - The pins' layout is now one module (`src/world/pin-layout.ts`) that the world and the posters share.
+- **When it shows:**
+  - The page checks for WebGL before the world downloads, so a browser without it loads 150 KB of script instead of 313 KB.
+  - If the world's renderer fails anyway, the posters take over. If the lowest tier still stutters, the world stops itself and the posters take over.
+- **Changed from the board:** the gym's serve needs the world, so without it the gym shows its still and its words, and its play stays hidden. The board's poster showed a serve's outcome.
+- **What failed:** an unused import left over after the pins' split (`project` in `src/world/index.ts`) raised a lint warning. Removed.
+- **Tests:** the existing no-WebGL test still passes unchanged. A new one checks the poster at home and at the desk, a pin opening its card, and the desk's layer list.
+- **Checks:** `npm run check:task` passes (73 browser tests, 14 unit tests, INP 48 ms), and `npm run test:cls` passes on all 16 runs.
+  - Scripts loaded later total 186.0 KB of 200, with the posters' small chunk counted, though a visitor loads either it or the world.

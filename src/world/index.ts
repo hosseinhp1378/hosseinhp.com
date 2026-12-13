@@ -41,6 +41,8 @@ type Probe = {
   ready: boolean;
   /** For each pin's dot: does a ray from the camera through it hit that pin's own object first? (DESIGN.md, section 7) */
   rays?: () => { id: string; hit: string; ok: boolean }[];
+  /** For scripts/render-posters.mjs: a place rendered at w x h, with its pins' anchors in that image. */
+  poster?: (place: number, w: number, h: number) => { image: string; anchors: Record<string, [number, number]>; background: string };
 };
 
 export async function startWorld(): Promise<World | null> {
@@ -385,15 +387,16 @@ export async function startWorld(): Promise<World | null> {
     }
   };
 
-  // If frames run slower than about 36 a second during a move, step down a tier.
+  // If frames run slower than about 36 a second during a move, step down a
+  // tier; if the lowest still stutters, the posters take over.
   const stutter: number[] = [];
   const watchStutter = (dt: number) => {
-    if (renderer.tier === "low") return;
     stutter.push(dt);
     if (stutter.length < 36) return;
     const avg = stutter.reduce((a, b) => a + b, 0) / stutter.length;
     stutter.length = 0;
-    if (avg > 0.028) {
+    if (avg > 0.028 && renderer.tier === "low") toPosters();
+    else if (avg > 0.028) {
       renderer.setTier(renderer.tier === "high" ? "mid" : "low");
       probe.tier = renderer.tier;
       renderer.setup(model.scene, lights.sun);
@@ -465,6 +468,34 @@ export async function startWorld(): Promise<World | null> {
     { rootMargin: "-1px 0px" },
   );
   seen.observe(world);
+  // A still of one place, framed to fill a w x h image: the poster for when the
+  // world can't run (src/world/posters.ts). Rendered, read and put back in one
+  // task, so no frame of the live world comes between.
+  const POSTER_ANCHORS = [
+    ["shelf", "laptop", "gaming"],
+    ["macbook", "phone-photo-shark", "phone-yard-manager", "zebra", "monitor-top"],
+    [],
+    ["letterbox", "under-letterbox", "envelope"],
+  ];
+  probe.poster = (place, w, h) => {
+    const m = Math.round(0.04 * Math.min(w, h));
+    const pose = fitPose(STOPS[place + 1], { x0: m, y0: m, x1: w - m, y1: h - m }, w, h);
+    renderer.resize(w, h);
+    lights.at(place, TIERS[renderer.tier].lights);
+    rig.apply(camera, w, h, pose);
+    model.placeHero(place);
+    lights.aim(pose.target, STOPS[place + 1].shadowR);
+    renderer.frame(model.scene, camera, STOPS[place + 1].blur, pose.cy, h);
+    const image = canvas.toDataURL("image/jpeg", 0.82);
+    const anchors: Record<string, [number, number]> = {};
+    for (const id of POSTER_ANCHORS[place]) {
+      const [x, y] = project(pins.anchorOf(id), pose);
+      anchors[id] = [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+    }
+    const background = `#${lights.background.getHexString()}`;
+    resize(true);
+    return { image, anchors, background };
+  };
   probe.rays = () => {
     const rc = new Raycaster();
     const targets: Object3D[] = [];
@@ -503,7 +534,11 @@ export async function startWorld(): Promise<World | null> {
 
   // Stopping (the page leaves through the client router) ends the loop, drops
   // every listener and frees the GPU, so nothing keeps the old page alive.
-  const stop = () => {
+  let halted = false;
+  let posters: (() => void) | null = null;
+  const halt = () => {
+    if (halted) return;
+    halted = true;
     loop.live = false;
     loop.gen++;
     ac.abort();
@@ -513,6 +548,17 @@ export async function startWorld(): Promise<World | null> {
     delete root.dataset.world;
     delete root.dataset.place;
     delete (window as unknown as { __world?: Probe }).__world;
+  };
+  const toPosters = () => {
+    halt();
+    void import("./posters").then((m) => {
+      posters = m.startPosters();
+    });
+  };
+  const stop = () => {
+    halt();
+    posters?.();
+    posters = null;
   };
 
   try {
