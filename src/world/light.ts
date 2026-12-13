@@ -20,8 +20,8 @@ const KEYS = [
 
 export type Lights = {
   sun: DirectionalLight;
-  /** Sets the hour: s as in KEYS. `lamps` is false on the low tier. */
-  at: (s: number, lamps: boolean) => void;
+  /** Sets the hour: s as in KEYS. `lamps` is false on the low tier; `dim` (0 to 1) dims the sun and the sky by up to 45%, while a desk part is apart. */
+  at: (s: number, lamps: boolean, dim?: number) => void;
   /** Aims the sun and fits its shadow to a radius around the target. */
   aim: (target: Vector3, radius: number) => void;
   background: Color;
@@ -49,7 +49,7 @@ export function makeLights(scene: Scene, mat: Materials, renderer: WebGLRenderer
   const background = new Color();
   const sunDir = new Vector3();
 
-  const at = (s: number, lamps: boolean) => {
+  const at = (s: number, lamps: boolean, dim = 0) => {
     let i = 0;
     while (i < KEYS.length - 2 && s > KEYS[i + 1].s) i++;
     const a = KEYS[i];
@@ -58,10 +58,11 @@ export function makeLights(scene: Scene, mat: Materials, renderer: WebGLRenderer
     const az = lerp(a.az, b.az, t) * DEG;
     const el = lerp(a.el, b.el, t) * DEG;
     sun.color.copy(mix(a.sun, b.sun, t, c1));
-    sun.intensity = lerp(a.si, b.si, t);
+    const down = 1 - 0.45 * dim;
+    sun.intensity = lerp(a.si, b.si, t) * down;
     hemi.color.copy(mix(a.sky, b.sky, t, c1));
     hemi.groundColor.copy(mix(a.gnd, b.gnd, t, c1));
-    hemi.intensity = lerp(a.hi, b.hi, t);
+    hemi.intensity = lerp(a.hi, b.hi, t) * down;
     mix(a.bg, b.bg, t, background);
     scene.background = background;
     const win = lerp(a.win, b.win, t);

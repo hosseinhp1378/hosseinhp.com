@@ -1,11 +1,11 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { DayDots } from "@/components/DayDots";
 import { SkimBar } from "@/components/SkimBar";
 import { ProfileJsonLd } from "@/components/seo/JsonLd";
 import { WORLD_FLAGS, WorldLoader } from "@/components/world/WorldLoader";
 import { ExplodedList } from "@/components/work/ExplodedList";
 import { getContent } from "@/content";
-import type { Card, Place, PlaceId, ProjectSlug } from "@/content/types";
+import type { Card, Place, PlaceId, ProjectSlug, Prop, Stat } from "@/content/types";
 import { hashRedirect } from "@/lib/hash-redirect";
 import { HEADING_TURN, PLACES } from "@/lib/places";
 import { findProject, projectHref } from "@/lib/projects";
@@ -179,6 +179,88 @@ export default function Home() {
     </section>
   );
 
+  // A desk part's view: a project's, or the card's own (the MacBook: how I work).
+  const viewOf = (prop: Prop) => {
+    if (!prop.opens) return undefined;
+    if ("project" in prop.opens) {
+      const p = findProject(prop.opens.project);
+      return p.kind === "case-study" ? p.study.exploded : p.entry.exploded;
+    }
+    const id = prop.opens.card;
+    return desk.cards.find((k) => k.id === id)?.exploded;
+  };
+
+  // The exploded-view card (DESIGN.md, section 10): what the app is, my role,
+  // one result, the point the drawing makes, how it's built, the drawing's text
+  // alternative, and where to read more.
+  const deskCard = (prop: Prop) => {
+    const view = viewOf(prop);
+    if (!prop.opens || !view) return null;
+    const id = `card-x-${prop.id}`;
+    let heading: string;
+    let intro: ReactNode;
+    let metric: Stat | undefined;
+    let link: ReactNode = null;
+    if ("project" in prop.opens) {
+      const slug = prop.opens.project;
+      const p = findProject(slug);
+      const meta = p.kind === "case-study" ? p.study : p.entry;
+      heading = meta.name;
+      metric = meta.metric;
+      intro = (
+        <>
+          <p>{meta.kicker}</p>
+          <p className="kv">
+            {meta.role} · {meta.period}
+          </p>
+        </>
+      );
+      link = (
+        <p className="go">
+          <a href={projectHref(slug)}>
+            {p.kind === "case-study" ? caseStudyUi.readCaseStudy : ui.seeProject}
+            <span className="a11y-only">: {heading}</span>
+          </a>
+        </p>
+      );
+    } else {
+      const cardId = prop.opens.card;
+      const k = desk.cards.find((x) => x.id === cardId);
+      heading = k?.heading ?? "";
+      intro = k?.paragraphs.map((t) => <p key={t}>{t}</p>);
+    }
+    return (
+      <section key={prop.id} className="card xcard" id={id} hidden tabIndex={-1} aria-labelledby={`${id}-h`}>
+        <div className="card-top">
+          <h4 id={`${id}-h`}>{heading}</h4>
+          <button className="btn btn-quiet close" type="button" aria-label={`${ui.close}: ${heading}`}>
+            {ui.close}
+          </button>
+        </div>
+        {intro}
+        {metric && (
+          <p className="metric">
+            <b>{metric.value}</b> <span>{metric.label}</span>
+          </p>
+        )}
+        <p className="callout">{view.callout}</p>
+        <details className="how">
+          <summary>{caseStudyUi.drawing}</summary>
+          <ol className="layers">
+            {view.layers.map((l) => (
+              <li key={l.id} className={l.id === view.focus ? "focus" : undefined}>
+                <b>{l.name}</b>
+                <span>{l.detail}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
+        <p className="caption">{view.caption}</p>
+        {link}
+      </section>
+    );
+  };
+
   // A place's section opens like its panel in the world: the time of day, the
   // four dots of the day with this place's in orange (the mark's idea), and
   // the heading, turned like the camera frames the place.
@@ -196,7 +278,14 @@ export default function Home() {
   );
 
   const play = world.play;
-  const worldCopy = JSON.stringify({ banner: play.banner, outcomes: play.outcomes });
+  // The words the desk's scenes show: each view's layer names, its marked layer and its other words.
+  const scenes = Object.fromEntries(
+    desk.props.flatMap((prop) => {
+      const view = viewOf(prop);
+      return view ? [[prop.id, { focus: view.focus, names: Object.fromEntries(view.layers.map((l) => [l.id, l.name])), words: view.words }]] : [];
+    }),
+  );
+  const worldCopy = JSON.stringify({ banner: play.banner, outcomes: play.outcomes, scenes });
 
   return (
     <>
@@ -246,6 +335,25 @@ export default function Home() {
                     ),
                 )}
               </div>
+              <div className="ovg" data-stop="1" inert>
+                {desk.props.map(
+                  (prop) =>
+                    prop.opens && (
+                      <button
+                        key={prop.id}
+                        className={prop.id.startsWith("tab-") ? "pin tab live" : "pin live"}
+                        type="button"
+                        data-prop={prop.id}
+                        aria-controls={`card-x-${prop.id}`}
+                        aria-expanded="false"
+                        aria-label={prop.name}
+                      >
+                        {"project" in prop.opens ? findName(prop.opens.project) : desk.cards.find((k) => k.id === (prop.opens as { card: string }).card)?.heading}
+                      </button>
+                    ),
+                )}
+              </div>
+              <div className="xlabels" id="xlabels" aria-hidden="true" />
               <div className="ovg" data-stop="2" inert>
                 <div className="scoreboard live" id="scoreboard" role="group" aria-label={play.scoreboard.label}>
                   <div className="sb-side">
@@ -311,7 +419,7 @@ export default function Home() {
                     {p.paragraphs.map((t) => (
                       <p key={t}>{t}</p>
                     ))}
-                    {p.id === "home" && p.hint && <p className="hint">{p.hint}</p>}
+                    {(p.id === "home" || p.id === "desk") && p.hint && <p className="hint">{p.hint}</p>}
                     {p.id === "gym" && (
                       <>
                         <p className="hint" id="play-hint">
@@ -341,6 +449,7 @@ export default function Home() {
                     )}
                   </div>
                   {p.id === "home" && p.cards.map(worldCard)}
+                  {p.id === "desk" && p.props.map(deskCard)}
                 </div>
                 <p className="a11y-only">{p.scene}</p>
               </article>

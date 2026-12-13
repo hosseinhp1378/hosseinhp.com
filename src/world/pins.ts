@@ -16,13 +16,17 @@ export const PIN_SPECS: Record<string, PinSpec> = {
   shelf: { off: [[0, -74], [0, -70]] },
   laptop: { off: [[92, 70], [120, 60]] },
   gaming: { off: [[0, -84], [0, -76]] },
+  macbook: { off: [[-96, 118], [-150, 96]] },
+  "phone-photo-shark": { off: [[26, 112], [120, 70]] },
+  "phone-yard-manager": { off: [[18, 166], [150, 124]] },
+  zebra: { off: [[-8, -96], [-120, -40]] },
 };
 
 type Item = { el: HTMLElement; anchor: string; off: [number, number]; w: number; h: number; stem: boolean };
-type Box = { x: number; y: number; w: number; h: number };
+export type Box = { x: number; y: number; w: number; h: number };
 
 // Two boxes closer than 4 px count as touching.
-const touching = (a: Box, b: Box) => !(a.x + a.w + 4 <= b.x || b.x + b.w + 4 <= a.x || a.y + a.h + 4 <= b.y || b.y + b.h + 4 <= a.y);
+export const touching = (a: Box, b: Box) => !(a.x + a.w + 4 <= b.x || b.x + b.w + 4 <= a.x || a.y + a.h + 4 <= b.y || b.y + b.h + 4 <= a.y);
 
 /** A world point through a place's camera at rest, in stage px. */
 export function project(v: Vector3, pose: Pose): [number, number] {
@@ -55,7 +59,22 @@ export function makePins(groups: HTMLElement[], lines: SVGSVGElement, marks: Rec
     if (!group) return;
     const safe: Rect = pose.safe;
     const placed: Box[] = [];
-    for (const pin of group.querySelectorAll<HTMLElement>(".pin")) {
+    // the monitor's tabs sit in a row on its top edge, 4 px apart, with no stem
+    const tabs = [...group.querySelectorAll<HTMLElement>(".pin.tab")];
+    if (tabs.length) {
+      const a = project(anchorOf("monitor-top"), pose);
+      const total = tabs.reduce((sum, t) => sum + t.offsetWidth, 0) + 4 * (tabs.length - 1);
+      let x = clamp(a[0] - total / 2, safe.x0, safe.x1 - total);
+      const y = a[1] - tabs[0].offsetHeight + 1;
+      for (const t of tabs) {
+        const w = t.offsetWidth;
+        const h = t.offsetHeight;
+        placed.push({ x, y, w, h });
+        layout.items.push({ el: t, anchor: "monitor-top", off: [x - a[0], y - a[1]], w, h, stem: false });
+        x += w + 4;
+      }
+    }
+    for (const pin of group.querySelectorAll<HTMLElement>(".pin:not(.tab)")) {
       const id = pin.dataset.prop ?? "";
       const spec = PIN_SPECS[id];
       if (!spec) continue;
@@ -83,10 +102,16 @@ export function makePins(groups: HTMLElement[], lines: SVGSVGElement, marks: Rec
     }
   };
 
-  /** Every frame: each pin at its anchor's live position, and its stem from the label's facing edge to a dot on the part. */
-  const follow = (camera: PerspectiveCamera, W: number, H: number) => {
+  /**
+   * Every frame: each pin at its anchor's live position, and its stem from the
+   * label's facing edge to a dot on the part. `off` hides the place's pins
+   * (the desk's, while a part is apart).
+   */
+  const follow = (camera: PerspectiveCamera, W: number, H: number, off = false) => {
     let svg = "";
     for (const it of layout.items) {
+      it.el.classList.toggle("off", off);
+      if (off) continue;
       const a = live(anchorOf(it.anchor), camera, W, H);
       const x = Math.round(a[0] + it.off[0]);
       const y = Math.round(a[1] + it.off[1]);
@@ -100,10 +125,15 @@ export function makePins(groups: HTMLElement[], lines: SVGSVGElement, marks: Rec
   };
 
   const clear = () => {
+    for (const it of layout.items) it.el.classList.remove("off");
     layout.stop = -1;
     layout.items = [];
     if (lines.innerHTML) lines.innerHTML = "";
   };
+  /** Shows hidden pins at once, so one can take the focus before the next frame. */
+  const show = () => {
+    for (const it of layout.items) it.el.classList.remove("off");
+  };
 
-  return { layout, place, follow, clear, anchorOf };
+  return { layout, place, follow, clear, show, anchorOf };
 }

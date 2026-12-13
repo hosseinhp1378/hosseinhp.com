@@ -5,17 +5,20 @@
 import { Box3, Mesh, PerspectiveCamera, Raycaster, Vector2, Vector3, type Material, type Object3D } from "three";
 import { fitPose, makeRig, STOPS, type Pose, type Rect } from "./camera";
 import { makeGym, type GymCopy } from "./gym";
-import { makeHome } from "./home";
+import { makeCards } from "./cards";
+import { makeDesk } from "./desk";
+import { makeNudge } from "./home";
 import { makeLights } from "./light";
 import { buildModel } from "./model";
 import { makePins } from "./pins";
 import { autoTier, makeRenderer, TIERS, type TierName } from "./render";
+import type { SceneWords } from "./scenes";
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export type WorldCopy = { banner: string; outcomes: GymCopy };
+export type WorldCopy = { banner: string; outcomes: GymCopy; scenes: Record<string, SceneWords> };
 export type World = { resume: () => void; stop: () => void };
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => {
@@ -136,17 +139,50 @@ export async function startWorld(): Promise<World | null> {
   });
 
   const pins = makePins(groupAt, lines, model.marks);
-  const home = makeHome({
+  const animate = (step: (dt: number) => boolean) => {
+    loop.anim.add(step);
+    request();
+  };
+  // Home: a card opens with the nudge towards its prop.
+  const nudge = makeNudge();
+  const homeCards = makeCards({
     group: groupAt[0],
     panel: panels[0],
-    atHome: () => loop.settled === 0,
-    reduced: () => reduced,
-    anchorOf: (id) => pins.anchorOf(id).clone(),
-    animate: (step) => {
-      loop.anim.add(step);
-      request();
-    },
+    atPlace: () => loop.settled === 0,
     signal,
+    onOpen: (pin) => {
+      nudge.towards(pins.anchorOf(pin.dataset.prop ?? "").clone(), reduced);
+      animate(nudge.step);
+    },
+    onClose: () => {
+      nudge.towards(null, reduced);
+      animate(nudge.step);
+    },
+  });
+  // The desk: a card opens with its part coming apart.
+  const desk = makeDesk({
+    world: model.scene,
+    devices: model.devices,
+    shared: new Set<Material>(Object.values(model.mat)),
+    box: $("#xlabels", stage),
+    words: copy.scenes ?? {},
+    pose: () => rig.poses[2],
+    width: () => view.W,
+    reduced: () => reduced,
+    animate,
+    request,
+  });
+  const deskCards = makeCards({
+    group: groupAt[1],
+    panel: panels[1],
+    atPlace: () => loop.settled === 1,
+    signal,
+    onOpen: (pin, card) => desk.explode(pin.dataset.prop ?? "", card),
+    onClose: () => {
+      desk.collapse();
+      // the pins come back at once, so the one that opened the card can take the focus
+      pins.show();
+    },
   });
 
   // The free part of the screen for a place: right of the words on wide
@@ -226,6 +262,7 @@ export async function startWorld(): Promise<World | null> {
     measureScroll();
     computePoses();
     pins.clear();
+    desk.refit();
     rig.state.uTarget = uForScroll(scrollY);
     layoutGym();
     request();
@@ -253,7 +290,10 @@ export async function startWorld(): Promise<World | null> {
     if (at !== loop.settled) {
       if (loop.settled === 2) gym.leave();
       // arriving at another place closes an open card
-      if (at >= 1 && home.isOpen) home.close(false);
+      if (at >= 0 && at !== 0 && homeCards.isOpen) homeCards.close(false);
+      if (at >= 0 && at !== 1 && deskCards.isOpen) deskCards.close(false);
+      // the desk's scenes load the first time the camera rests there
+      if (at === 1) void desk.load();
       loop.settled = at;
       places.forEach((p, i) => p.toggleAttribute("data-on", i === at));
       root.dataset.place = at >= 0 ? (["home", "desk", "gym", "door"] as const)[at] : "";
@@ -313,15 +353,17 @@ export async function startWorld(): Promise<World | null> {
     if (show && at !== 2 && (pins.layout.stop !== at || pins.layout.W !== view.W || pins.layout.H !== view.H)) pins.place(at, rig.poses[at + 1], view.W, view.H);
     // the gym has no pins: its court and scoreboard are laid out on their own
     if (!live || (show && at === 2)) pins.clear();
-    else if (pins.layout.stop >= 0) pins.follow(camera, view.W, view.H);
+    // the desk's pins hide while a part is apart
+    else if (pins.layout.stop >= 0) pins.follow(camera, view.W, view.H, pins.layout.stop === 1 && desk.apart);
+    desk.follow(camera, view.W, view.H, live && at === 1);
   };
 
   const lightU = (u: number) => (u <= 1 ? lerp(-0.6, 0, u) : u - 1);
   const draw = () => {
     const u = rig.state.u;
-    lights.at(lightU(u), TIERS[renderer.tier].lights);
+    lights.at(lightU(u), TIERS[renderer.tier].lights, desk.apartness());
     const live = rig.poseAt(u);
-    home.nudgePose(live, u);
+    nudge.apply(live, u);
     rig.apply(camera, view.W, view.H);
     model.placeHero(u > 0.5 ? Math.round(clamp(u, 1, 4)) - 1 : 0);
     lights.aim(live.target, rig.lerpStops(u, "shadowR"));

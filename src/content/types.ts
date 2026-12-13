@@ -86,16 +86,22 @@ export interface ExplodedLayer {
   detail: string;
 }
 
-/** The exploded view: a device coming apart into its real architecture layers. */
+/**
+ * How an app is built: its real architecture layers. In the world each view is
+ * its own scene, a desk part coming apart its own way (src/world/scenes/);
+ * without the world it's drawn as plates (components/work/ExplodedList.tsx).
+ */
 export interface ExplodedView {
   /** Top (what the user touches) to bottom (where the data ends up). */
   layers: ExplodedLayer[];
   /** The id of the layer the drawing marks. */
   focus: string;
-  /** The id of the first layer off the device; the drawing puts a network gap before it. */
+  /** The id of the first layer off the device; the plates leave a gap before it. */
   hop?: string;
-  /** "exploded" (default): plates on an axis. "board": numbered steps. */
+  /** "board": the layers are steps in order, so the plates are numbered. "exploded" (the default): layers. */
   kind?: "exploded" | "board";
+  /** Words a scene shows that aren't layer names, by key. */
+  words?: Record<string, string>;
   callout: string;
   /** Text alternative for the whole drawing. */
   caption: string;

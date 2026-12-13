@@ -955,3 +955,25 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - **Wi-Fi:** "yes". The build is served on the home network from a frozen copy of `out/` (`.private/phase4/preview`), so a rebuild during the desk's work never reaches his phone half-done. `serve-wifi.py` now takes the folder to serve.
 - **New copy:** "yes ok": the theme switch's words ("Theme", "Auto", "Light", "Dark") and the Colophon's three.js line and Type section.
 - **Home and the pages:** "I think it is fine!" No changes asked.
+
+### 2026-12-13 · Phase 4.3: the desk
+
+- **The pins:** the MacBook ("How I work"), the monitor's three tabs (Parts Creator, Pricer, Multiplier Analysis), the two Android phones (Photo Shark, Yard Manager) and the Zebra (Inventory Genius). The iPhone opens nothing.
+  - Each pin's accessible name says the device and the app ("Android phone: Photo Shark").
+  - The tabs sit in a row on the monitor's top edge. The other dots sit on the screens, at the board's markers, and the ray check passes for all four.
+- **The cards:** seven exploded-view cards, built from the content: what the app is, my role, one result, the point the drawing makes, "How it's built" (folded, open with reduced motion), the drawing's text alternative, and the link.
+  - Home's card code is now one module for both places (`src/world/cards.ts`).
+- **The seven scenes** (`src/world/scenes/`), ported from board v3, one file each:
+  - They load as their own chunk the first time the camera rests at the desk.
+  - Each label points at a layer id and takes its name from the content, so the scenes hold no copy. Yard Manager's "CLAUDE.md" is in the content too, as one of the view's words.
+  - While a part is apart the room dims by up to 45% and the desk's pins hide. Closing shrinks the part away over 0.3 s. With reduced motion a part shows its end state at once.
+- **Measured** at 390x844, with each part apart: draw calls and triangles equal the board's numbers for all seven (Pricer the most, at 94 calls and 18,504 triangles). Each story plays in 2.5 to 2.7 s, then the loop stops (0 frames after).
+- **One change from the board:** when Parts Creator's part type changes, the board worked out the old and the new field slots into the same shared vector, so the fields jumped instead of moving. Here they move from one set to the other.
+- **What failed, and how it was fixed:** my frozen preview copy sat inside `.private/`, which ESLint scans, so its minified build files gave 19 lint errors. The copy now lives in the session scratchpad, and the Wi-Fi server was restarted on the same address.
+- **Tests added** (10, in `tests/world.spec.ts`):
+  - the ray check at the desk;
+  - one test per part: it opens, plays, rests within 100 draw calls and 30,000 triangles, stops drawing, hides the pins, and closes with Escape back to its pin;
+  - reduced motion;
+  - axe with a part apart.
+- **Checks:** `npm run check:task` passes, with 69 browser tests. INP 40 ms.
+  - World chunks: 181.9 KB of 200. The scenes' chunk is 12.5 KB, and three.js grew by about 7 KB for the parts they use.

@@ -253,3 +253,76 @@ test.describe("home", () => {
     expect(serious).toEqual([]);
   });
 });
+
+// The desk (DESIGN.md, section 9): each work object's pin opens its card, and
+// the object comes apart into how its app is built.
+test.describe("desk", () => {
+  const deskPins = c.world.places[1].props.filter((p) => p.opens);
+  type WorldProbe = Probe & { rays: () => { id: string; hit: string; ok: boolean }[] };
+
+  test("each device's dot sits on its own device, and the tabs hang from the monitor", async ({ page }) => {
+    await open(page);
+    await goTo(page, "desk");
+    const rays = await page.evaluate(() => (window as unknown as { __world: WorldProbe }).__world.rays());
+    expect(rays.map((r) => r.id).sort()).toEqual(["macbook", "phone-photo-shark", "phone-yard-manager", "zebra"]);
+    for (const r of rays) expect(r.ok, `the ray through ${r.id}'s dot hits ${r.hit}`).toBe(true);
+    for (const tab of deskPins.filter((p) => p.id.startsWith("tab-"))) {
+      await expect(page.getByRole("button", { name: tab.name, exact: true })).toBeVisible();
+    }
+  });
+
+  for (const prop of deskPins) {
+    test(`${prop.id} comes apart, rests within the frame budget, and closes`, async ({ page }) => {
+      await open(page);
+      await goTo(page, "desk");
+      const pin = page.getByRole("button", { name: prop.name, exact: true });
+      await pin.click();
+      const card = page.locator(`#card-x-${prop.id}`);
+      await expect(card).toBeVisible();
+      await expect(card).toBeFocused();
+      // it plays once (about 2.5 s), then rests with the loop stopped
+      await page.waitForFunction(() => (window as unknown as { __world: Probe }).__world.running, null, { timeout: 5_000 });
+      await page.waitForFunction(() => !(window as unknown as { __world: Probe }).__world.running, null, { timeout: 15_000 });
+      const w = await probe(page);
+      expect(w?.calls, "draw calls with the part apart").toBeLessThanOrEqual(100);
+      expect(w?.tris, "triangles with the part apart").toBeLessThanOrEqual(30_000);
+      expect(await framesOver(page, 600)).toBe(0);
+      // every label is a layer name from the content, and they all show
+      const labels = await page.locator("#xlabels .xl.show").allTextContents();
+      expect(labels.length).toBeGreaterThan(4);
+      // the desk's pins hide while a part is apart
+      await expect(pin).toBeHidden();
+      await page.keyboard.press("Escape");
+      await expect(card).toBeHidden();
+      await expect(pin).toBeFocused();
+      await page.waitForFunction(() => !(window as unknown as { __world: Probe }).__world.running, null, { timeout: 5_000 });
+      await expect(page.locator("#xlabels .xl")).toHaveCount(0);
+    });
+  }
+
+  test("with reduced motion a part shows its end state at once, and its layer list starts open", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await open(page);
+    await goTo(page, "desk");
+    const zebra = deskPins.find((p) => p.id === "zebra");
+    if (!zebra) throw new Error("no Zebra pin in the content");
+    await page.getByRole("button", { name: zebra.name, exact: true }).click();
+    await expect(page.locator("#card-x-zebra details")).toHaveAttribute("open", "");
+    // every label at once: there's no story to wait for
+    await expect.poll(() => page.locator("#xlabels .xl.show").count(), { timeout: 3_000 }).toBe(6);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#xlabels .xl")).toHaveCount(0);
+    await ctx.close();
+  });
+
+  test("the desk has no serious axe violations with a part apart", async ({ page }) => {
+    await open(page);
+    await goTo(page, "desk");
+    await page.getByRole("button", { name: deskPins[0].name, exact: true }).click();
+    await page.waitForFunction(() => !(window as unknown as { __world: Probe }).__world.running, null, { timeout: 15_000 });
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    const serious = violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+    expect(serious).toEqual([]);
+  });
+});

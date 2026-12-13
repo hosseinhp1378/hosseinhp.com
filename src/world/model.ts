@@ -97,6 +97,8 @@ export type Model = {
   scene: Scene;
   mat: Materials;
   marks: Record<string, Object3D>;
+  /** The desk's devices by prop id, so a part can come apart (src/world/scenes/). */
+  devices: Record<string, Group>;
   hero: { kit: Figure; day: Figure };
   /** Puts him in place i (0 home, 1 desk, 2 gym, 3 door). */
   placeHero: (i: number) => void;
@@ -362,7 +364,8 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
     f.box(0, 0.41, 0, 0.5, 0.08, 0.48, P.device2);
     f.box(0, 0.49, 0.24, 0.46, 0.5, 0.06, P.device2, 0, 0.12);
   }
-  // The desk's devices are their own meshes, so each can come apart (Phase 4).
+  // The desk's devices are their own meshes, so each can come apart.
+  const devices: Record<string, Group> = {};
   const deviceMesh = (id: string, build: (s: Frame, g: Frame) => void, at: { p: Vector3; ry?: number }) => {
     const ks = new Kit();
     const kg = new Kit();
@@ -379,6 +382,7 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
     g.rotation.set(0, at.ry ?? 0, 0);
     g.userData.prop = id;
     scene.add(g);
+    devices[id] = g;
   };
   // External monitor with three browser tabs.
   deviceMesh("monitor", (s, g) => {
@@ -441,6 +445,21 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
     g.box(0, 0.05, 0.04, 0.16, 0.003, 0.22, "#EAF2EE");
     for (let r = 0; r < 4; r++) g.box(0, 0.0535, 0.12 - r * 0.05, 0.13, 0.002, 0.028, r === 0 ? "#2F807A" : "#C9D4D0");
   }, { p: V3(DESK.x - 0.78, DESK.y, DESK.z + 0.08), ry: 0.42 });
+  // Each desk part's dot sits on its screen; the tabs hang from the monitor's top edge.
+  {
+    const at = (id: string, m: Matrix4, x: number, y: number, z: number) => {
+      const p = V3(x, y, z).applyMatrix4(m);
+      mark(id, devices[id], p.x, p.y, p.z);
+    };
+    // the MacBook's screen, on its tilted lid (upper half, clear of his head)
+    at("macbook", M(0, 0.03, -0.205, 0, -0.32), 0, 0.27, 0.016);
+    // the phones' screens, on their stands, tilted back
+    at("phone-photo-shark", M(0, 0.02, 0, 0, -0.28), 0, 0.21, 0.017);
+    at("phone-yard-manager", M(0, 0.02, 0, 0, -0.28), 0, 0.21, 0.017);
+    // the Zebra's screen, face up
+    at("zebra", new Matrix4(), 0, 0.056, 0.04);
+    mark("monitor-top", devices.monitor, 0, 0.99, 0.03);
+  }
 
   await pause();
 
@@ -749,6 +768,7 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
     scene,
     mat,
     marks,
+    devices,
     hero,
     placeHero,
     makeBanner,
