@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CopyEmail } from "@/components/CopyEmail";
 import { Mark } from "@/components/Mark";
+import { MapControl } from "@/components/world/MapControl";
 import { getContent } from "@/content";
 
 type Props = {
@@ -14,7 +15,7 @@ type Props = {
 // availability, email, CV and the map, readable with no interaction. On the
 // home page the mark and the name lead to the intro; elsewhere, home.
 export function SkimBar({ home = false, at = 0 }: Props) {
-  const { site, skimBar, homeUi: ui, cv } = getContent();
+  const { site, skimBar, homeUi: ui, cv, world } = getContent();
   const copyLabels = { copy: skimBar.copyLabel, copied: skimBar.copiedLabel, failed: skimBar.copyFailedLabel, short: ui.copy };
   const who = (
     <>
@@ -55,9 +56,18 @@ export function SkimBar({ home = false, at = 0 }: Props) {
             {skimBar.cvLabel}
           </a>
           {home ? (
-            <a className="btn" href="#map">
-              {skimBar.mapLabel}
-            </a>
+            <MapControl
+              labels={{
+                label: world.map.label,
+                open: world.map.open,
+                close: world.map.close,
+                closeShort: ui.close,
+                title: world.name,
+                youAreHere: world.map.youAreHere,
+                usuallyHere: world.map.usuallyHere,
+              }}
+              places={world.places.map((p) => ({ id: p.id, heading: p.heading, time: p.time }))}
+            />
           ) : (
             <Link className="btn" href="/#map">
               {skimBar.mapLabel}

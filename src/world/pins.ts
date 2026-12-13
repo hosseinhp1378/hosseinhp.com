@@ -20,9 +20,13 @@ export const PIN_SPECS: Record<string, PinSpec> = {
   "phone-photo-shark": { off: [[26, 112], [120, 70]] },
   "phone-yard-manager": { off: [[18, 166], [150, 124]] },
   zebra: { off: [[-8, -96], [-120, -40]] },
+  letterbox: { off: [[0, -30], [0, -30]], flush: true },
+  envelope: { off: [[86, 70], [110, 60]] },
 };
 
-type Item = { el: HTMLElement; anchor: string; off: [number, number]; w: number; h: number; stem: boolean };
+/** A pin's stem: ink for a pin, brass for the letterbox's plate, none for a tab or a chip. */
+type Stem = "pin" | "plate" | null;
+type Item = { el: HTMLElement; anchor: string; off: [number, number]; w: number; h: number; stem: Stem };
 export type Box = { x: number; y: number; w: number; h: number };
 
 // Two boxes closer than 4 px count as touching.
@@ -70,7 +74,7 @@ export function makePins(groups: HTMLElement[], lines: SVGSVGElement, marks: Rec
         const w = t.offsetWidth;
         const h = t.offsetHeight;
         placed.push({ x, y, w, h });
-        layout.items.push({ el: t, anchor: "monitor-top", off: [x - a[0], y - a[1]], w, h, stem: false });
+        layout.items.push({ el: t, anchor: "monitor-top", off: [x - a[0], y - a[1]], w, h, stem: null });
         x += w + 4;
       }
     }
@@ -98,7 +102,15 @@ export function makePins(groups: HTMLElement[], lines: SVGSVGElement, marks: Rec
         }
       }
       placed.push(box);
-      layout.items.push({ el: pin, anchor: id, off: [box.x - a[0], box.y - a[1]], w, h, stem: true });
+      layout.items.push({ el: pin, anchor: id, off: [box.x - a[0], box.y - a[1]], w, h, stem: pin.classList.contains("plate") ? "plate" : "pin" });
+    }
+    // a chip hangs 10 px under its anchor, with no stem (the door's copy button)
+    for (const chip of group.querySelectorAll<HTMLElement>(".chip[data-anchor]")) {
+      const id = chip.dataset.anchor ?? "";
+      const a = project(anchorOf(id), pose);
+      const w = chip.offsetWidth;
+      const x = clamp(a[0] - w / 2, safe.x0, safe.x1 - w);
+      layout.items.push({ el: chip, anchor: id, off: [x - a[0], 10], w, h: chip.offsetHeight, stem: null });
     }
   };
 
@@ -119,7 +131,8 @@ export function makePins(groups: HTMLElement[], lines: SVGSVGElement, marks: Rec
       if (!it.stem) continue;
       const bx = x + it.w / 2;
       const by = y + it.h / 2 > a[1] ? y : y + it.h;
-      svg += `<line x1="${bx}" y1="${by}" x2="${a[0].toFixed(1)}" y2="${a[1].toFixed(1)}"/><circle data-anchor="${it.anchor}" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="4.5"/>`;
+      const plate = it.stem === "plate";
+      svg += `<line${plate ? ' class="plate"' : ""} x1="${bx}" y1="${by}" x2="${a[0].toFixed(1)}" y2="${a[1].toFixed(1)}"/><circle${plate ? ' class="plate"' : ""} data-anchor="${it.anchor}" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${plate ? 4 : 4.5}"/>`;
     }
     if (lines.innerHTML !== svg) lines.innerHTML = svg;
   };

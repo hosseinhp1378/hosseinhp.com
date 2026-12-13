@@ -326,3 +326,56 @@ test.describe("desk", () => {
     expect(serious).toEqual([]);
   });
 });
+
+// The door, the Map and the now line (DESIGN.md, section 10).
+test.describe("door, map and now line", () => {
+  const door = c.world.places[3];
+  const envelope = door.props.find((p) => p.id === "envelope");
+
+  test("the door: the email plate on the letterbox, its copy button, and the envelope with the CV", async ({ page }) => {
+    await open(page);
+    await goTo(page, "door");
+    const rays = await page.evaluate(() => (window as unknown as { __world: { rays: () => { id: string; hit: string; ok: boolean }[] } }).__world.rays());
+    expect(rays.map((r) => r.id).sort()).toEqual(["envelope", "letterbox"]);
+    for (const r of rays) expect(r.ok, `the ray through ${r.id}'s dot hits ${r.hit}`).toBe(true);
+    const group = page.locator('.ovg[data-stop="3"]');
+    await expect(group.getByRole("link", { name: `${c.homeUi.emailPrefix}${c.site.email}` })).toHaveAttribute("href", `mailto:${c.site.email}`);
+    await expect(group.getByRole("button", { name: c.skimBar.copyLabel })).toBeEnabled();
+    await expect(group.getByRole("link", { name: `${envelope?.name}: ${c.skimBar.cvLabel}` })).toHaveAttribute("href", c.cv.pdf.href);
+  });
+
+  test("the now line says the day and the time in Padova, and where he usually is", async ({ page }) => {
+    // 14:10 UTC on Wednesday 16 December 2026 is 15:10 in Padova: the office
+    await page.clock.setFixedTime(new Date("2026-12-16T14:10:00Z"));
+    await page.goto("/");
+    const office = c.world.rhythm.slots[0];
+    await expect(page.locator("#now-line")).toHaveText(`It's Wednesday, 15:10 in Padova. ${office.line}`);
+    await expect(page.locator("html")).toHaveAttribute("data-usually", office.place);
+  });
+
+  test("the map: where you are and where he usually is, a jump to a place, and the focus back", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-16T14:10:00Z"));
+    await open(page);
+    await goTo(page, "door");
+    const mapButton = page.getByRole("button", { name: `${c.world.map.label}: ${c.world.map.open}` });
+    await mapButton.click();
+    const dialog = page.getByRole("dialog", { name: c.world.name });
+    await expect(dialog).toBeVisible();
+    const places = dialog.getByRole("navigation").getByRole("link");
+    await expect(places).toHaveCount(4);
+    await expect(places.first()).toBeFocused();
+    await expect(places.nth(3)).toContainText(c.world.map.youAreHere);
+    await expect(places.nth(1)).toContainText(c.world.map.usuallyHere);
+    // Escape closes it, and the focus goes back to the Map button
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(mapButton).toBeFocused();
+    // a place's link jumps there
+    await mapButton.click();
+    await dialog.getByRole("link", { name: new RegExp(c.world.places[1].heading) }).click();
+    await expect(dialog).toBeHidden();
+    await page.waitForFunction(() => (window as unknown as { __world: Probe }).__world.settled === 1, null, { timeout: 15_000 });
+    await expect(mapButton).toBeFocused();
+    expect(await page.evaluate(() => location.hash)).toBe("#desk");
+  });
+});

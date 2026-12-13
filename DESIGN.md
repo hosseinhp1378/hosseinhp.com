@@ -572,7 +572,7 @@ The desk at rest is 17,256 triangles and 47 draw calls, the same at 390x844 and 
 ### Intro
 - The name (h1), the lede (the intro line), the now line and the tour line, all from content.
 - **Phones:** one column, padding 28px 16px 20px, 10 px gaps. **Wide:** two columns (1.1fr and 1fr, a 48 px gap), with the name spanning three rows on the left and the rest aligned to the bottom; padding 56px 24px 36px.
-- **The now line:** "It's {day}, {time} in Padova." in bold, then the line for that slot of his week (`world.ts`), worked out in Europe/Rome with `Intl.DateTimeFormat`. Without JavaScript, his week shows as plain text in About.
+- **The now line:** "It's {day}, {time} in Padova." in bold, then the line for that slot of his week (`world.ts`), worked out in Europe/Rome with `Intl.DateTimeFormat`. Without JavaScript, his week shows as plain text in About. Built in Phase 4.4 as a small inline script right after the line's element (`src/lib/now-line.ts`), so the line is there before the first paint and never shifts the page; it moves on with the clock every 30 s and puts the place on `<html>` as `data-usually` for the map. The weekday is read in English only to index the content's own day names.
 
 ### Stage
 - Sticky, 100svh tall, overflow hidden, `#E9D8C8` before the first frame. It holds the canvas (`touch-action: pan-y`), the poster layer, the stems (one SVG), the overlay groups, the scene labels and the dim.
@@ -590,6 +590,7 @@ The desk at rest is 17,256 triangles and 47 draw calls, the same at 390x844 and 
 - **Tab pin** (the monitor's three tabs): 34 px, padding 0 9px, 12 px text, radius 8px 8px 0 0, no bottom border and no thickness, so it reads as a browser tab.
 - **Plate** (the letterbox's email): a `mailto:` link with a `--plate` fill, `--plate-ink` text, a `#6B5420` border and `0 3px 0` thickness in the same brown, a 4 px radius, 40 px tall, 700 15 px. Its accessible name is "Email: contact@hosseinhp.com".
 - The envelope is a link to the CV. The desk pins name the device and the app in their accessible names ("Android phone: Photo Shark").
+- **Built in Phase 4.4:** the plate, its copy chip (a `.chip` hangs 10 px under its anchor, with no stem) and the envelope, on markers at the board's coordinates. The plate's colours are fixed, like the pins'. The static drawing's plates on the case studies are scoped to their list (`.plates > .plate`), so the two never share styles.
 
 ### Home cards
 - Three cards: "What I'm learning" (two paragraphs, the courses with their Verify links, and the note); "My own projects" (one line, and two project boxes with links to their case studies); "Games" (one line). From `world.ts` and `profile.ts`.
@@ -634,6 +635,7 @@ The desk at rest is 17,256 triangles and 47 draw calls, the same at 390x844 and 
 - **The plan,** hidden from screen readers: the model from above, in a 280x176 SVG. The plinth `#D7CFBF` with an ink outline; the house `#D6A24C`, the office `#E3B4A0`, the gym `#E8E2D5` and the court `#2F807A`; a dashed route (ink, 2 px, dashes of 2 and 5) through the four stops; numbered circles (radius 9 px; the current one 11 px and filled with ink); and a dashed ring (radius 15 px) round the stop where he usually is now.
 - **The list:** a `nav` with four links in journey order. Each is a 52 px block (an edge, `0 3px 0`, a 6 px radius) with a 30 px number circle (ink, 800), the place's heading (Tilt Warp, 20 px), its time, and the chips "You are here" (inverted) and "I'm usually here now".
 - Opening it focuses the first link. A link closes the dialog, sets the hash, jumps (section 6) and returns the focus to the Map button without scrolling. Escape, Close or a click on the backdrop closes it.
+- **Built in Phase 4.4** (`src/components/world/MapControl.tsx`): without JavaScript the bar's Map stays a link to the contents list in the document (`#map`); once the page runs it becomes the button that opens the dialog. "You are here" is the place the mark's orange dot sits on; "I'm usually here now" comes from the now line (below). Other pages keep a link to the home page's contents list.
 
 ### Theme toggle
 - A three-way segmented control (Auto, Light, Dark): a group of `aria-pressed` buttons, 44 px tall, with one 1.5 px edge round the group and `0 3px 0` thickness; the pressed one is inverted. It's remembered on the device.

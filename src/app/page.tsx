@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { CopyEmail } from "@/components/CopyEmail";
 import { DayDots } from "@/components/DayDots";
 import { SkimBar } from "@/components/SkimBar";
 import { ProfileJsonLd } from "@/components/seo/JsonLd";
@@ -7,6 +8,7 @@ import { ExplodedList } from "@/components/work/ExplodedList";
 import { getContent } from "@/content";
 import type { Card, Place, PlaceId, ProjectSlug, Prop, Stat } from "@/content/types";
 import { hashRedirect } from "@/lib/hash-redirect";
+import { nowLineScript } from "@/lib/now-line";
 import { HEADING_TURN, PLACES } from "@/lib/places";
 import { findProject, projectHref } from "@/lib/projects";
 
@@ -31,9 +33,11 @@ export default function Home() {
   const c = getContent();
   const { site, skimBar, world, homeUi: ui, caseStudyUi } = c;
   const cvHref = c.cv.pdf.href;
+  const copyLabels = { copy: skimBar.copyLabel, copied: skimBar.copiedLabel, failed: skimBar.copyFailedLabel, short: ui.copy };
   const place = (id: PlaceId) => world.places.find((p) => p.id === id) as Place;
   const [home, desk, gym, door] = (["home", "desk", "gym", "door"] as const).map(place);
   const [codebeex, vasetkalaRole] = c.experience;
+  const envelopeName = door.props.find((p) => p.id === "envelope")?.name ?? "";
   const vasetkala = c.entries.find((e) => e.slug === "vasetkala");
 
   // A project as a block: what it is, my role, one result, how it's built and
@@ -303,6 +307,9 @@ export default function Home() {
         <section className="intro" id="top-intro" aria-labelledby="name-heading">
           <h1 id="name-heading">{site.name}</h1>
           <p className="lede">{site.intro}</p>
+          {/* Filled before the first paint by the script after it; React leaves its children alone. */}
+          <p className="now-line" id="now-line" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
+          <script dangerouslySetInnerHTML={{ __html: nowLineScript(world.rhythm) }} />
           <p className="tour">{world.intro}</p>
           <p className="lite-row">
             <WorldLoader label={ui.liteMode} />
@@ -395,6 +402,18 @@ export default function Home() {
                     <circle cx="32" cy="32" r="22" fill="none" stroke="#1B2333" strokeWidth="3" />
                   </svg>
                 </div>
+              </div>
+              <div className="ovg" data-stop="3" inert>
+                <a className="pin plate live" data-prop="letterbox" href={`mailto:${site.email}`}>
+                  <span className="a11y-only">{ui.emailPrefix}</span>
+                  {site.email}
+                </a>
+                <span className="chip live" data-anchor="under-letterbox">
+                  <CopyEmail email={site.email} labels={copyLabels} className="btn" />
+                </span>
+                <a className="pin live" data-prop="envelope" href={cvHref} aria-label={`${envelopeName}: ${skimBar.cvLabel}`}>
+                  {skimBar.cvLabel}
+                </a>
               </div>
             </div>
             <div className="fade" />

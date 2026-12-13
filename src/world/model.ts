@@ -544,6 +544,8 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
       f.box(DOOR.x + 1.2, 1.02, z - 0.305, 0.56, 0.26, 0.012, "#E3C77F");
     });
     mark("letterbox", box, DOOR.x + 1.2, 1.435, z - 0.304);
+    // under the letterbox, where its copy button hangs
+    mark("under-letterbox", box, DOOR.x + 1.2, 0.985, z - 0.302);
     // the porch lamp above the letterbox, so the light falls where the email is
     const lx = DOOR.x + 0.98;
     S.box(lx, 2.36, z - 0.18, 0.08, 0.06, 0.3, P.ink);
@@ -690,6 +692,8 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
   }, mat.glow);
   envelope.castShadow = false;
   envelope.userData.prop = "envelope";
+  // the envelope's top, where its pin's stem ends
+  mark("envelope", envelope, 0, 0.014, 0);
   scene.add(envelope);
 
   await pause();

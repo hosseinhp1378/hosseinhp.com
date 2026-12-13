@@ -977,3 +977,25 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - axe with a part apart.
 - **Checks:** `npm run check:task` passes, with 69 browser tests. INP 40 ms.
   - World chunks: 181.9 KB of 200. The scenes' chunk is 12.5 KB, and three.js grew by about 7 KB for the parts they use.
+
+### 2026-12-13 · The desk, shown
+
+- **His verdict** on the desk over Wi-Fi: "everything is good ! go ahead!". Phase 4.4 starts: the door, the Map, the now line and the posters.
+
+### 2026-12-13 · Phase 4.4: the door, the Map and the now line
+
+- **The door:** the brass plate with the email on the letterbox (a mailto link), the copy chip that hangs under it, and the envelope's pin (the CV). They sit on markers at the board's coordinates, and the ray check passes for the plate and the envelope.
+- **The Map** (`src/components/world/MapControl.tsx`): the bar's Map opens a dialog with the day from above and the four places as links. It marks "You are here" (the place the mark's orange dot is on) and "I'm usually here now".
+  - A link closes it, jumps to the place, and gives the focus back to the Map button.
+  - Without JavaScript the Map stays a link to the contents list in the document.
+- **The now line** (`src/lib/now-line.ts`): "It's Wednesday, 15:10 in Padova." and where he usually is at that hour.
+  - It's a small inline script right after the line, so it's there before the first paint and never shifts the page. It moves on every 30 s.
+  - 7 unit tests cover every slot of his week, the end of a slot, summer time, and midnight reading 00.
+- **What failed, and how it was fixed:**
+  - The email plate stretched across the screen. The static drawing's plates on the case studies use a `.plate` class too, and their grid, padding and relative position won. Those styles now apply only inside their list.
+  - One full run measured the copy button at 112 ms INP (over the 100 ms bar), right after 71 browser tests ran in parallel. Three runs alone measured 32 to 56 ms, and a full rerun 56 ms. It's a click just after the page loads; before this change it was 40 ms, so I'm watching it.
+- **New, for his OK** (DESIGN.md 13.1), joined from approved words: the Map button's accessible name "Map: Open the map", the envelope's "Envelope with my CV: CV (PDF)", and the plate's "Email: contact@hosseinhp.com".
+- **Tests added:**
+  - the door, the now line on a fixed clock, and the Map (where you are, where he usually is, Escape, a jump, the focus back);
+  - the now line's unit tests.
+- **Checks:** 72 browser tests and 14 unit tests pass. INP 56 ms on the rerun; world chunks 182.1 KB of 200; our initial code 9.3 KB (W1 allows 15).
