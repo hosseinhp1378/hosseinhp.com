@@ -5,13 +5,12 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { PlaceId, QuickMenuUi } from "@/content/types";
 import { jumpTo } from "@/lib/jump";
 import { isLite, LITE_TOGGLE } from "@/lib/lite";
-import { setSound, soundOn, soundWorks } from "@/sound/bus";
 
 // The Quick menu's dialog (src/components/QuickMenu.tsx opens it): a search
 // field over one list of places, pages and actions. The focus stays in the
 // field: the arrows move through the list and Enter runs the marked item, as in
-// the APG's combobox with a listbox popup. Sound and Lite mode are on the list
-// only on the home page, where the world is.
+// the APG's combobox with a listbox popup. Lite mode is on the list only on the
+// home page, where the world is.
 
 export type QuickMenuData = {
   labels: QuickMenuUi & { close: string; copy: string; copied: string; copyFailed: string };
@@ -84,18 +83,6 @@ export function QuickMenuDialog({ labels, places, pages, email, home, onClose }:
     // it still matches "copy" while it reads "Copied"
     { group: 2, label: copied || labels.copy, words: `${labels.copy} ${email}`, run: () => void copy() },
   ];
-  // sound plays only in the world, so not in Lite mode either
-  if (home && !lite && soundWorks()) {
-    items.push({
-      group: 2,
-      label: soundOn() ? labels.soundOff : labels.soundOn,
-      words: "",
-      run: () => {
-        close();
-        setSound(!soundOn());
-      },
-    });
-  }
   if (home) {
     items.push({
       group: 2,

@@ -637,7 +637,7 @@ The desk at rest is 17,256 triangles and 47 draw calls, the same at 390x844 and 
 - **The list:** a `nav` with four links in journey order. Each is a 52 px block (an edge, `0 3px 0`, a 6 px radius) with a 30 px number circle (ink, 800), the place's heading (Tilt Warp, 20 px), and the chips "You are here" (inverted) and "I'm usually here now". No times of day: the chip goes by the real clock, and the story's times would contradict it.
 - Opening it focuses the first link. A link closes the dialog, sets the hash, jumps (section 6) and returns the focus to the Map button without scrolling. Escape, Close or a click on the backdrop closes it.
 - **Built in Phase 4.4** (`src/components/world/MapControl.tsx`): without JavaScript the bar's Map stays a link to the contents list in the document (`#map`); once the page runs it becomes the button that opens the dialog. "You are here" is the place the mark's orange dot sits on; "I'm usually here now" comes from the now line (below). Other pages keep a link to the home page's contents list.
-- **Changed after Hossein's review (2026-12-13):** on a Sunday night "I'm usually here now" sat on Home, next to the story's "Morning", and read as the wrong time. The rows lost their times of day and the map shows the now line's sentence, so the time it goes by is in view. The now line also fills when the client router brings the home page back (`src/components/NowLineAfterNav.tsx`), where its inline script never runs; before, the line stayed empty and the map lost where he usually is.
+- **Changed after Hossein's review (2026-12-13):** on a Sunday night "I'm usually here now" sat on Home, next to the story's "Morning", and read as the wrong time. The rows lost their times of day and the map shows the now line's sentence, so the time it goes by is in view. He OK'd the change on 2026-12-13 ("the rest are amazing!"). The now line also fills when the client router brings the home page back (`src/components/NowLineAfterNav.tsx`), where its inline script never runs; before, the line stayed empty and the map lost where he usually is.
 
 ### Theme toggle
 - A three-way segmented control (Auto, Light, Dark): a group of `aria-pressed` buttons, 44 px tall, with one 1.5 px edge round the group and `0 3px 0` thickness; the pressed one is inverted. It's remembered on the device.
@@ -645,7 +645,7 @@ The desk at rest is 17,256 triangles and 47 draw calls, the same at 390x844 and 
 
 ### Sound toggle
 - On the board: a checkbox (a 22 px box inside a 44 px label), "Sound in the gym's play (off by default)", plus four Play buttons in the spec sheet (section 12).
-- **Built in Phase 4.5** (`src/components/world/SoundToggle.tsx`): a pressed button, "Sound", beside "Lite mode" under the intro, in the same style, with JavaScript only. Its state lives on `<html>` (the `sound` class), so the Quick menu's switch and this one agree. Lite mode hides it, since its sounds belong to the world. Without Web Audio it's the line "Sound isn't available here" instead. The words are new copy waiting for Hossein's OK.
+- **Not on the site.** Phase 4.5 built it as a "Sound" button beside "Lite mode"; Hossein had it taken out with the rest of the sound on 2026-12-13 (section 12).
 
 ### Quality tier switch
 - On the board: a segmented control in the spec sheet, with Auto, High, Low and Poster, remembered on the device (section 11). **Open** (13.6).
@@ -680,22 +680,22 @@ The board drew neither the inner pages nor the document past About's start. They
 - **The footer:** "Built with Claude Code", the Colophon link, the Quick menu's button and the theme switch, centred, wrapping on phones.
 
 ### Not on the board
-- The Quick menu (Ctrl K or ⌘K) and the 404 page ("You walked off the map") are planned in WORLD.md but not drawn on the board. Designed and built in Phase 4.5 (below), for Hossein's OK.
+- The Quick menu (Ctrl K or ⌘K) and the 404 page ("You walked off the map") are planned in WORLD.md but not drawn on the board. Designed and built in Phase 4.5 (below); Hossein OK'd both on 2026-12-13.
 - The spec sheet under the board's world is board-only. Don't port it.
 
 ### Quick menu (Phase 4.5)
 - **Opening it:** Ctrl K or ⌘K on any page, or the footer's quiet button, "Quick menu", with the shortcut in a `kbd` (⌘K on Apple devices, Ctrl K elsewhere; hidden where there's no hover, as on phones). The shortcut toggles it. It doesn't open over the Map. Its code loads when the browser is idle, so the first open is instant (`src/components/QuickMenu.tsx`, `QuickMenuDialog.tsx`).
-- **The dialog:** like the Map dialog (`min(560px, 100vw - 24px)`, `--paper`, a 1.5 px edge, a 12 px radius, `0 5px 0` thickness, the same backdrop), but 10vh from the top: the heading "Quick menu" (Tilt Warp, 28 px) and a quiet Close, then a search field (48 px, 16 px text so phones don't zoom), then one list in three groups: Places (the four places' headings), Pages (CV, Now, Colophon and the case studies) and Actions ("Copy email address"; on the home page also the sound switch, except in Lite mode, and the Lite switch). Items are 44 px tall, 700; the marked one is inverted (ink).
+- **The dialog:** like the Map dialog (`min(560px, 100vw - 24px)`, `--paper`, a 1.5 px edge, a 12 px radius, `0 5px 0` thickness, the same backdrop), but 10vh from the top: the heading "Quick menu" (Tilt Warp, 28 px) and a quiet Close, then a search field (48 px, 16 px text so phones don't zoom), then one list in three groups: Places (the four places' headings), Pages (CV, Now, Colophon and the case studies) and Actions ("Copy email address"; on the home page also the Lite switch). Items are 44 px tall, 700; the marked one is inverted (ink).
 - **Keys:** the focus stays in the field (the APG's combobox with a listbox): typing filters (every word must match the name or its other words), the arrows move the mark and wrap round, Enter runs it, Escape closes it and gives the focus back where it was. A click runs an item too.
-- **What the items do:** a place jumps there like the Map (on another page, it opens the home page at that place); a page opens it through the client router; Copy keeps the menu open and reads "Copied"; the switches close the menu and flip the same state as the switches on the page.
-- Its words are new copy waiting for Hossein's OK: "Quick menu", "⌘K", "Ctrl K", "Find a place, a page or an action", "Places", "Pages", "Actions", "Turn sound on", "Turn sound off", "Turn Lite mode on", "Turn Lite mode off", "Nothing matches".
+- **What the items do:** a place jumps there like the Map (on another page, it opens the home page at that place); a page opens it through the client router; Copy keeps the menu open and reads "Copied"; the Lite switch closes the menu and flips the same state as the switch on the page.
+- Its words, OK'd by Hossein on 2026-12-13: "Quick menu", "⌘K", "Ctrl K", "Find a place, a page or an action", "Places", "Pages", "Actions", "Turn Lite mode on", "Turn Lite mode off", "Nothing matches".
 
 ### 404 page (Phase 4.5)
 - "You walked off the map" (WORLD.md's words), the lede "Error 404: there's no page at this address. Every page on the site is on the map below.", then the site from above as a tactical map (`src/components/page/TacticalMap.tsx`), with a real 404 status as before.
 - **The map:** a drawing on paper in both schemes, fixed colours like the Map dialog's plan: terrain `#DCD5C6`, the walls' floor `#F1EDE4`, ink walls (5 px outside, 2 px for rooms) with doorways on the corridor's side. The home page is the house (`#D6A24C`) with the day's four stops drawn in it; CV, Now and Colophon are rooms on one wing (`#E8E2D5`), the case studies on the other (`#E3B4A0`), and the wings split their length between however many pages there are. The visitor stands outside the walls: an ink marker with an orange view cone and the chip "You are here", and an orange dashed way back in, through a gap in the wall and up the corridor to the house.
 - **The hint at tactical shooters:** a grid with lettered columns and numbered rows, a north arrow, the marker with its view cone, a planned route. No game's names, maps or art (the fact base: "No game names, logos, maps or characters").
 - **Two plans:** tall for phones (360 x 650: the house on top, the corridor up the middle) and wide from 760 px (720 x 440: the house on the left, the corridor in from the right). Every room is a real link laid over its room, in the sitemap's order, so names wrap and the focus ring shows; the drawing is hidden from screen readers. Room names are 700 15 px in fixed ink (14 px on the wide plan's work rooms); the house's is Tilt Warp 24 px, above its stops.
-- New copy waiting for Hossein's OK: the heading and lede above, and "N" on the north arrow.
+- Its words, OK'd by Hossein on 2026-12-13: the heading and lede above, and "N" on the north arrow.
 
 ## 11. Performance and fallbacks
 
@@ -740,25 +740,7 @@ measure.mjs, 2026-12-12, board v3, at 390 px on a 4x-slowed CPU in headless Chro
 
 ## 12. Sound
 
-- **Off by default.** Every sound is made on the spot with Web Audio, with no files. The audio context starts on the first sound after a user's gesture, and resumes if the browser has suspended it. Without Web Audio, the control says "Sound isn't available here".
-- **In the world today** (board): with sound on, only the gym's play makes sounds.
-  - The serve: a sine thump at 190 Hz, falling to 55% of that over 0.12 s (peak 0.5), with a short click of noise above 1.8 kHz.
-  - Sneaker squeaks while he runs: a triangle wave at 2.3 to 2.9 kHz, rising to 3.4 kHz in 0.07 s (peak 0.05). At most one every seventh of a second, 35% of the time.
-  - The dig: 150 Hz for 0.14 s (peak 0.55), with noise above 900 Hz.
-  - The ball on the floor: 95 Hz for 0.18 s (peak 0.35), with noise above 600 Hz.
-- **One quiet voice per place,** about 3 s each. On the board they play only from the spec sheet's Play buttons.
-  - Home, morning: soft room tone (noise under 700 Hz) that swells to 0.05 over 1.2 s and fades by 3 s, with five short high chirps (2.9 to 4.1 kHz) from outside the window.
-  - Desk, day: a low 58 Hz hum (0.02) under 16 filtered key clicks at a typing rhythm.
-  - Gym, evening: the serve, a squeak, the dig and the ball on the floor, in a big room's echo (a 1.6 s reverb, 35% wet).
-  - Door, night: low wind (noise under 380 Hz) that comes and goes, and far crickets (4.3 kHz; nine chirps of four pulses).
-- WORLD.md asks for a visible toggle and one sound per place.
-- **Built in Phase 4.5** (`src/sound/bus.ts`, `src/sound/synth.ts`), the board's recipes as they are:
-  - **When:** a place's voice plays once each time the camera comes to rest at a new place (also in poster mode), and turning sound on while resting at a place plays its voice. A new voice fades the last one out over about 150 ms instead of piling on it. The play's sounds follow the board: the serve on release, a squeak on each seventh of a second while he runs (35% of them), the dig, and the ball's first landing (none for the net). With reduced motion, the outcome's sound comes 0.2 s after the serve.
-  - **Levels:** the board's, so the voices stay well under the play.
-  - **Remembered** on this device (`localStorage` "sound"). A visit that remembered it shows the switch on, and the sound starts at the first tap or key.
-  - **Starting the audio:** the first audio context starts the audio device, which holds the page for about 120 ms (measured in Chrome). It's made 50 ms after the switch's click, so the switch paints first (INP); WebKit carries a gesture into a timer for up to a second, which is what iOS needs. A silent sound plays as it starts, the iOS unlock. Turning sound off suspends the context.
-  - The synth is its own chunk, loaded only once sound is on.
-  - The colophon says it: "Off by default. Every sound is made on the spot with Web Audio, so there are no recordings to credit. Each place has one quiet voice." New copy waiting for Hossein's OK.
+- **None.** Phase 4.5 built it from the board's recipes: off by default, a switch beside Lite mode, one quiet voice per place on arrival and the gym's play, all synthesized with Web Audio. Hossein had it taken out on 2026-12-13 ("get rid of the sound entirely!"). Its code, its words, the colophon's section and its tests went with it (CONSTRAINTS.md, exception W2). The board's spec sheet still holds the recipes; don't port them.
 
 ## 13. Open items
 
@@ -770,7 +752,7 @@ measure.mjs, 2026-12-12, board v3, at 390 px on a 4x-slowed CPU in headless Chro
    - "Serve the ball at me": the court button's accessible name. It's also how the hint's first sentence starts.
    - "Email: ": the hidden prefix that names the letterbox plate's link.
    - Joined names built from content strings with ": " or " · ". Settled (2026-12-13, "the rest are totally fine"): "Map: Open the map", "Envelope with my CV: CV (PDF)" and the plate's "Email: contact@hosseinhp.com". Still to confirm: "Padova, Italy · Remote preferred" and the course line "{issuer}, {date} · Verify".
-   - If these controls ship, none of their words is in content yet: the theme ("UI scheme", "Auto", "Light", "Dark"); the tiers ("Try a tier (remembered on this device)", "Auto", "High", "Low", "Poster"); the sound ("Sound in the gym's play (off by default)", "Play home", "Play desk", "Play gym", "Play door", "Sound isn't available here"). Phase 4.5 put "Sound" and "Sound isn't available here" in content; the Play buttons stay on the board.
+   - If these controls ship, none of their words is in content yet: the theme ("UI scheme", "Auto", "Light", "Dark"); the tiers ("Try a tier (remembered on this device)", "Auto", "High", "Low", "Poster"). The sound's words ("Sound in the gym's play (off by default)", the four Play buttons, "Sound isn't available here") won't ship: the sound came out (section 12).
 2. **Props drawn but not registered** in `src/content/props.ts`: the office desk, the gym's six hanging lights, the porch lamp, the hall behind the open door, the three teammates, and the ball with its aim ring. Settled: they're neutral, and WORLD.md allows teammates nobody could recognise. Done in Phase 3: each has an entry with `neutral` as its source (30 props in all).
 3. **The mark.** He turned the board's mark down at the gate (2026-12-12) and asked for creative alternatives (`.private/concepts/phase2/marks/`). Settled on 2026-12-13: the four dots, in a row (section 4).
 4. **Pins and the UI scheme.** Settled: fixed light pins in both schemes (section 2). On the board, pins use the scheme's tokens and turn dark in the dark scheme, while their stems and dots, the scene labels and the scoreboard keep fixed colours. The spec sheet's contrast table already lists pins as fixed.
@@ -778,8 +760,8 @@ measure.mjs, 2026-12-12, board v3, at 390 px on a 4x-slowed CPU in headless Chro
 
 **To decide in the build**
 
-6. **Where things live.** Decided in the Phase 3 spike, for the home page: the bar, the intro, then `section#world` (the sticky stage and a track of four articles, `#world-home` to `#world-door`, with h3 headings under a hidden h2), then the plain document (`#facts`) with its ids unchanged (`#home` to `#door`). Without JavaScript, and in Lite mode, the world is hidden and the document is the page: a script before the first paint sets `js`, then `world-on` or `lite` on `<html>`, so the world's space is there from the start. With the world running, links to `#home` to `#door` land on the world's places. The Lite switch sits under the intro (its label, "Lite mode", OK'd on 2026-12-13). The inner pages, the document past About and the theme switch (in the footer) were designed in Phase 4.1 (section 10, "Pages and the document"). Phase 4.5 built what WORLD.md plans and the board didn't draw: the sound switch beside Lite mode, the Quick menu (Ctrl K or ⌘K) with sound and Lite mode, and the 404 map (section 10), for Hossein's OK. The tier switch stays in the board's spec sheet, which doesn't ship. Also open: what the world area shows without JavaScript (the board shows an empty stage with the words over it; posters would fit).
-7. **Sound per place.** Decided in Phase 4.5, for Hossein's OK: once on each arrival at a new place, at the board's levels, remembered on the device (section 12).
+6. **Where things live.** Decided in the Phase 3 spike, for the home page: the bar, the intro, then `section#world` (the sticky stage and a track of four articles, `#world-home` to `#world-door`, with h3 headings under a hidden h2), then the plain document (`#facts`) with its ids unchanged (`#home` to `#door`). Without JavaScript, and in Lite mode, the world is hidden and the document is the page: a script before the first paint sets `js`, then `world-on` or `lite` on `<html>`, so the world's space is there from the start. With the world running, links to `#home` to `#door` land on the world's places. The Lite switch sits under the intro (its label, "Lite mode", OK'd on 2026-12-13). The inner pages, the document past About and the theme switch (in the footer) were designed in Phase 4.1 (section 10, "Pages and the document"). Phase 4.5 built what WORLD.md plans and the board didn't draw: the Quick menu (Ctrl K or ⌘K) with Lite mode and the 404 map (section 10), which Hossein OK'd on 2026-12-13, and the sound, which he had taken out (section 12). The tier switch stays in the board's spec sheet, which doesn't ship. Also open: what the world area shows without JavaScript (the board shows an empty stage with the words over it; posters would fit).
+7. **Sound per place.** Settled on 2026-12-13: no sound at all. Phase 4.5 played each place's voice on arrival, and Hossein had the sound taken out (section 12).
 8. **The DOM order of pins.** Decided in Phase 4.2: the pins live in the stage, in their place's overlay group, like the gym's court button. Tab goes through the bar, then the resting place's pins, then its words (section 7), and groups that aren't resting are `inert`. After a deep link the browser starts Tab at the place's article, so Shift+Tab reaches its pins.
 9. **Posters.** Settled in Phase 4.4: rendered from the final scene by `scripts/render-posters.mjs` (section 11). Without the world the gym's play stays hidden; the board showed a serve's outcome. He agreed (2026-12-13).
 10. **The banner's font.** Settled in Phase 3: the world loads the display face for the canvas on its own (`document.fonts.load`, with next/font's generated family name) before it draws the banner.

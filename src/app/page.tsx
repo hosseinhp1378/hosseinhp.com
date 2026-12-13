@@ -4,7 +4,6 @@ import { DayDots } from "@/components/DayDots";
 import { NowLineAfterNav } from "@/components/NowLineAfterNav";
 import { SkimBar } from "@/components/SkimBar";
 import { ProfileJsonLd } from "@/components/seo/JsonLd";
-import { SoundToggle } from "@/components/world/SoundToggle";
 import { WORLD_FLAGS, WorldLoader } from "@/components/world/WorldLoader";
 import { ExplodedList } from "@/components/work/ExplodedList";
 import { getContent } from "@/content";
@@ -316,7 +315,6 @@ export default function Home() {
           <p className="tour">{world.intro}</p>
           <p className="lite-row">
             <WorldLoader label={ui.liteMode} />
-            <SoundToggle label={ui.sound} unavailable={ui.soundUnavailable} />
           </p>
         </section>
 

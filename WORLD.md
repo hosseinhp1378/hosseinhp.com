@@ -113,7 +113,7 @@ LinkedIn and GitHub sit next to them as plain links, not drawn props (PF:14-15).
 
 ## The map
 
-- A "Map" button in the always-visible bar opens a small overview of the day: the four stops in order, each with its time of day.
+- A "Map" button in the always-visible bar opens a small overview of the day: the time in Padova now, and the four stops in order. (Each stop showed its time of day at first. Next to "I'm usually here now" those read as the wrong time, so they came off at Hossein's review, 2026-12-13.)
 - It marks where the visitor is ("You are here") and where Hossein usually is right now ("I'm usually here now").
 - Every stop is a link, so the map doubles as the table of contents for the keyboard and screen readers (a `nav` landmark).
 
@@ -156,9 +156,9 @@ Plain HTML sections, in journey order. They're also the no-JS page, Lite mode an
 
 ## Extras, and where they live
 
-- **Quick menu (Ctrl K or ⌘K):** jump to any place or page, copy the email, turn sound or Lite mode on or off. A plain name, replacing the first build's "callouts".
+- **Quick menu (Ctrl K or ⌘K):** jump to any place or page, copy the email, turn Lite mode on or off. A plain name, replacing the first build's "callouts".
 - **404:** "You walked off the map", a top-down tactical map of the site that hints at tactical shooters with no game names or art. It returns a real 404 status.
-- **Sound:** off by default, with a visible toggle. Each place has its own quiet sound: morning at home, keys at the desk, ball and sneakers in the gym, a quiet night at the door. It's synthesized with Web Audio.
+- **Sound:** none. Phase 4.5 built a quiet sound per place, off by default; Hossein had it taken out on 2026-12-13 ("get rid of the sound entirely!").
 - **Lite mode:** the same content without the drawings and the game. It's remembered.
 
 ## Decided later

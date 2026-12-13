@@ -6,9 +6,9 @@ import type { QuickMenuData } from "./QuickMenuDialog";
 
 // The Quick menu (WORLD.md, "Extras"): Ctrl K or ⌘K anywhere, or this button
 // in the footer, opens a menu to jump to any place or page, copy the email,
-// and turn sound or Lite mode on or off. The menu's code loads when the
-// browser is idle, so the first open is instant. Until the page runs, the
-// button stays hidden and disabled, so nobody meets a button that does nothing.
+// and turn Lite mode on or off. The menu's code loads when the browser is
+// idle, so the first open is instant. Until the page runs, the button stays
+// hidden and disabled, so nobody meets a button that does nothing.
 
 type Dialog = ComponentType<QuickMenuData & { home: boolean; onClose: () => void }>;
 const load = () => import("./QuickMenuDialog").then((m) => m.QuickMenuDialog);

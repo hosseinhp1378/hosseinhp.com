@@ -28,7 +28,7 @@ export const nowPage: NowPageUi = {
   openTo: "Open to",
 };
 
-// Only what the site is made of today. Sound joins when it lands.
+// Only what the site is made of today.
 export const colophon: ColophonPage = {
   meta: {
     title: "Colophon | Hossein Hosseinpour",
@@ -73,10 +73,6 @@ export const colophon: ColophonPage = {
       },
     ],
     note: "Both are under the SIL Open Font License 1.1. They're cut down to the letters this site uses and served from this site.",
-  },
-  sound: {
-    heading: "Sound",
-    text: "Off by default. Every sound is made on the spot with Web Audio, so there are no recordings to credit. Each place has one quiet voice.",
   },
   design: {
     heading: "Design",

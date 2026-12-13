@@ -363,19 +363,7 @@ button {
   display: none;
 }
 .js .lite-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-/* Sound plays only in the world, so Lite mode hides its switch. */
-.lite .sound-toggle,
-.lite .sound-none {
-  display: none;
-}
-.sound-none {
-  font-size: 0.9375rem;
-  color: var(--ink-2);
+  display: block;
 }
 @media (min-width: 1000px) {
   .intro {

@@ -56,8 +56,6 @@ export interface ColophonPage {
   code: { heading: string; items: ColophonItem[] };
   /** Arrives with the world's type, once DESIGN.md picks it. */
   type?: { heading: string; faces: Typeface[]; note: string };
-  /** Arrives with the world's sound. */
-  sound?: { heading: string; text: string };
   design: { heading: string; paragraphs: string[]; rules: Link };
 }
 

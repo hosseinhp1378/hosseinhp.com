@@ -237,9 +237,6 @@ export interface HomeUi {
   emailPrefix: string;
   /** The switch for Lite mode: the same content without the world and its play. */
   liteMode: string;
-  /** The sound switch beside it (off by default), and what it says where the browser has no Web Audio. */
-  sound: string;
-  soundUnavailable: string;
   /** The theme switch in the footer: its label, then Auto (follows the device), Light and Dark. */
   theme: string;
   themeAuto: string;
@@ -340,8 +337,6 @@ export interface QuickMenuUi {
   places: string;
   pages: string;
   actions: string;
-  soundOn: string;
-  soundOff: string;
   liteOn: string;
   liteOff: string;
   /** Shown when nothing matches the search. */

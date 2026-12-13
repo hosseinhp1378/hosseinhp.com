@@ -41,13 +41,19 @@ function webglWorks() {
 /** The world, or its posters where the world can't run (src/world/posters.ts). */
 function load(): Promise<World | null> {
   if (!webglWorks()) return import("@/world/posters").then((m) => ({ resume: () => {}, stop: m.startPosters() }));
-  return import("@/world").then(async (m) => {
-    const w = await m.startWorld();
-    if (w) return w;
-    // the renderer failed after all: the posters instead
-    const p = await import("@/world/posters");
-    return { resume: () => {}, stop: p.startPosters() };
-  });
+  // In two steps: three.js's core with the model, then the renderer and the
+  // rest. In one, its scripts held the page for 80 ms at 4x CPU, and a tap
+  // waited behind them.
+  return import("@/world/model")
+    .then(() => new Promise((done) => setTimeout(done, 0)))
+    .then(() => import("@/world"))
+    .then(async (m) => {
+      const w = await m.startWorld();
+      if (w) return w;
+      // the renderer failed after all: the posters instead
+      const p = await import("@/world/posters");
+      return { resume: () => {}, stop: p.startPosters() };
+    });
 }
 
 function whenIdle(run: () => void) {

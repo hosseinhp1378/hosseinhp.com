@@ -13,7 +13,6 @@ import { buildModel } from "./model";
 import { makePins } from "./pins";
 import { autoTier, makeRenderer, TIERS, type TierName } from "./render";
 import type { SceneWords } from "./scenes";
-import { arrive, cue } from "@/sound/bus";
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -117,6 +116,7 @@ export async function startWorld(): Promise<World | null> {
     }
   };
 
+  await pause();
   const gym = makeGym({
     scene: model.scene,
     solid: model.mat.solid,
@@ -139,7 +139,6 @@ export async function startWorld(): Promise<World | null> {
       loop.anim.add(step);
       request();
     },
-    sound: cue,
   });
 
   const pins = makePins(groupAt, lines, model.marks);
@@ -301,8 +300,6 @@ export async function startWorld(): Promise<World | null> {
       loop.settled = at;
       places.forEach((p, i) => p.toggleAttribute("data-on", i === at));
       root.dataset.place = at >= 0 ? (["home", "desk", "gym", "door"] as const)[at] : "";
-      // with sound on, the place's voice plays on arrival
-      arrive(at);
     }
     probe.settled = at;
   };
@@ -549,7 +546,6 @@ export async function startWorld(): Promise<World | null> {
     seen.disconnect();
     grown.disconnect();
     renderer.dispose();
-    arrive(-1);
     delete root.dataset.world;
     delete root.dataset.place;
     delete (window as unknown as { __world?: Probe }).__world;
@@ -566,6 +562,7 @@ export async function startWorld(): Promise<World | null> {
     posters = null;
   };
 
+  await pause();
   try {
     await document.fonts.ready;
   } catch {
@@ -586,13 +583,12 @@ export async function startWorld(): Promise<World | null> {
   resize(true);
   rig.cut(rig.state.uTarget);
   await pause();
-  // Compile the shaders before the first frame, without blocking where the
-  // browser can compile them in parallel.
+  // Compile the shaders before the first frame (src/world/render.ts).
   lights.at(lightU(rig.state.u), TIERS[renderer.tier].lights);
   rig.poseAt(rig.state.u);
   rig.apply(camera, view.W, view.H);
   try {
-    await renderer.gl.compileAsync(model.scene, camera);
+    await renderer.compile(model.scene, camera);
   } catch {
     // compiling ahead is an optimisation; the first frame compiles anyway
   }

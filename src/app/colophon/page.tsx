@@ -8,10 +8,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/colophon" },
 };
 
-// The colophon: what the site is made of. Sections without content yet (sound)
-// don't render.
+// The colophon: what the site is made of.
 export default function ColophonPage() {
-  const { code, type, sound, design } = colophon;
+  const { code, type, design } = colophon;
 
   return (
     <PageFrame skipTo="colophon" skipLabel={colophon.skipLink} turn={-8}>
@@ -43,12 +42,6 @@ export default function ColophonPage() {
             ))}
           </ul>
           <p>{type.note}</p>
-        </PageSection>
-      )}
-
-      {sound && (
-        <PageSection id="sound" heading={sound.heading}>
-          <p>{sound.text}</p>
         </PageSection>
       )}
 

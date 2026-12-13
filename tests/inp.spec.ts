@@ -4,9 +4,9 @@ import { getContent } from "../src/content";
 // CONSTRAINTS.md "INP": ≤ 100 ms at 4x CPU slowdown, read from the Event
 // Timing API, measured alone (the "inp" project runs after the rest). The
 // interactions: the copy button, serves in the gym (a press held on the court,
-// and the keyboard's), the sound switch, the Quick menu (the shortcut, typing,
-// the arrows and Escape), the Lite switch, and page links through the client
-// router, out of the home page and back.
+// and the keyboard's), the Quick menu (the shortcut, typing, the arrows and
+// Escape), the Lite switch, and page links through the client router, out of
+// the home page and back.
 test("interactions stay under 100 ms at 4x CPU", async ({ page, context }) => {
   const c = getContent();
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -60,13 +60,6 @@ test("interactions stay under 100 ms at 4x CPU", async ({ page, context }) => {
   await page.waitForTimeout(300);
   await page.keyboard.up(" ");
   await page.waitForTimeout(500);
-  // The sound switch: the audio context starts inside its click, as iOS needs.
-  await page.getByRole("button", { name: c.homeUi.sound, exact: true }).click();
-  await expect(page.locator("html")).toHaveClass(/\bsound\b/);
-  // The audio device starts once, after the switch's paint, and holds the
-  // page for about 120 ms. A person's next key comes after that; Playwright's
-  // would land inside it and measure the device, not the menu.
-  await page.waitForTimeout(400);
   // The Quick menu: the shortcut, a search, the arrows, and Escape.
   await page.keyboard.press("Control+k");
   const quickMenu = page.getByRole("dialog", { name: c.quickMenu.label });

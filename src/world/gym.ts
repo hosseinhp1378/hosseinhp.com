@@ -24,7 +24,6 @@ import { col, P } from "./kit";
 import { GYM, POSES, applyPose, ground, type Figure } from "./model";
 import type { Pose } from "./camera";
 import { LIBERO, R, contactPoint, playServe, previewToNet, servePlan, type OutcomeKind, type Rally, type Vec3 } from "./play/physics";
-import type { Cue } from "@/sound/bus";
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -60,12 +59,7 @@ export type GymContext = {
   reduced: () => boolean;
   /** Adds a step to the frame loop; it runs until it returns false. */
   animate: (step: (dt: number) => boolean) => void;
-  /** A sound from the play, when sound is on (src/sound/bus.ts). */
-  sound: (kind: Cue, delay?: number) => void;
 };
-
-/** The sound an outcome makes as it's decided: the dig, or the ball on the floor (the net has none, as on the board). */
-const outcomeCue = (kind: OutcomeKind): Cue | null => (kind === "dig" ? "dig" : kind === "net" ? null : "floor");
 
 /** Court coordinates (./play/physics) to the model's. */
 const toWorld = (p: Vec3, out = new Vector3()) => out.set(GYM.cx + p.x, FLOOR_Y + (p.y - R) + BALL_R, GYM.nb - p.z);
@@ -213,14 +207,9 @@ export function makeGym(ctx: GymContext) {
     ball.rotation.x -= dt * 9;
     placeShadow();
     liberoAt(r, play.t);
-    // his sneakers, on each seventh of a second while he runs for it
-    const running = (r.outcome === "dig" || r.outcome === "ace") && play.t > r.run.start && play.t < r.run.end;
-    if (running && Math.floor(play.t * 7) !== Math.floor((play.t - dt) * 7)) ctx.sound("squeak");
     if (!play.shown && play.t >= r.decidedAt) {
       play.shown = true;
       say(r.outcome, r.by);
-      const kind = outcomeCue(r.outcome);
-      if (kind) ctx.sound(kind);
     }
     // a little rest after the ball stops, then back to the start
     if (play.t > r.frames.length / 240 + 1.2) {
@@ -239,7 +228,6 @@ export function makeGym(ctx: GymContext) {
     }
     play.lastServeAt = performance.now();
     const rally = playServe(servePlan(power, yaw, side));
-    ctx.sound("serve");
     play.rally = rally;
     play.t = 0;
     play.shown = false;
@@ -253,8 +241,6 @@ export function makeGym(ctx: GymContext) {
       liberoAt(rally, rally.run.end + 1);
       play.shown = true;
       say(rally.outcome, rally.by);
-      const kind = outcomeCue(rally.outcome);
-      if (kind) ctx.sound(kind, 0.2);
       play.rally = null;
       ctx.animate(() => false);
       return;

@@ -1047,3 +1047,19 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - **New copy for his OK:** the switch's two lines, the Quick menu's words, the 404 heading and lede, "N", and the colophon's sound line (`.private/PHASE4.md`).
 - **Tests added:** the Quick menu (five tests, axe on the open dialog), sound (four), and the sound switch and the Quick menu in the INP run.
 - **Checks:** `npm run check:task` passes (84 browser tests, 15 unit tests, INP 48 ms), and `npm run test:cls` passes on all 16 runs. Scripts loaded later total 189.8 KB of 200; our initial code is 11.2 KB (W1 allows 15).
+
+### 2026-12-13 · Phase 4.5 shown: the sound comes out, and the world starts in shorter steps
+
+- **His verdict** over Wi-Fi: "get rid of the sound entirely!" and "the rest are amazing!". The rest covers the Map without its times of day, the Quick menu and its words, and the 404 map and its words.
+- **The sound came out, all of it:** `src/sound/`, the switch, the world's calls into it (each place's arrival, the gym's play), its words, the colophon's Sound section and its CSS. The Quick menu's actions are now the email and, on the home page, Lite mode. The keyboard test starts from the Lite switch again.
+- **Its tests went with it:** `tests/sound.spec.ts`, and the sound's steps in the Quick menu and INP tests. The floor guard flagged all five, as it should: the deleted file and four assertions on the sound. CONSTRAINTS.md records them as exception W2, with his words. The Quick menu's test now also checks that the home page's actions are only the email and Lite mode.
+- **INP failed on the first full run:** 104 ms, on the copy button pressed just after the page loads. Eight more runs read 40 to 104 ms. The sound wasn't the cause: earlier phases had logged 80 and 112 ms on the same click.
+  - Long animation frames showed the click waiting behind the world's start-up. At 4x CPU, three tasks ran about 80 to 99 ms each: three.js's script, the set-up from the renderer to the banner, and the first frame.
+  - A CPU profile of the first frame found two causes. three.js read every shader's log (`getProgramInfoLog`, 67 ms at 4x). And it compiled the scene's shaders again: the warm-up compile had built them for drawing to the screen, but at the high and mid tiers the scene draws into the blur pass's target, and three.js builds other variants for a target.
+  - **The fixes:** the shader log check is off in production builds, as three.js's docs suggest (development keeps it). The warm-up compiles the variants a frame uses, plus the blur pass's shader (`compile` in `src/world/render.ts`). The set-up yields twice more. And the world loads in two steps, three.js's core with the model first. The first frame went from 90 to 99 ms to 30 to 33 ms, and the longest start-up task from 99 to 54 ms.
+  - Three load steps would have brought the longest task under 40 ms, but the scripts loaded later grew by 8.6 KB, to 196.3 of 200 KB. I kept two.
+  - One idea didn't help and came out: letting a frame paint before the compile. Chrome's CPU throttling isn't to blame either: its pauses are under 2 ms.
+  - A mouse click still costs more than a key or a tap at 4x CPU. In some runs Chrome spends 40 to 60 ms at the start of the next frame, with nothing in the trace. A bare page with one button does the same, so that part is the lab, not the site.
+  - INP after the fixes: 32 to 64 ms in six full runs.
+- **A flaky test, fixed:** two Quick menu tests on /cv pressed Ctrl K before the page's script ran, and one run failed. They now wait for the menu's button to be enabled.
+- **Checks:** six full browser runs pass (80 tests each, INP 32 to 64 ms); 15 unit tests pass; `npm run test:cls` passes on all 16 runs; JSON-LD and copy are clean. Until this commit the guard flags exception W2 and the five removals it covers, as designed. Scripts loaded later total 187.7 KB of 200; our initial code is 10.7 KB (W1 allows 15).

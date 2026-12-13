@@ -47,6 +47,9 @@ export function makeRenderer(canvas: HTMLCanvasElement, tier: TierName) {
     return null;
   }
   gl.info.autoReset = false;
+  // Reading each shader's log makes the first frame wait for every program to
+  // link (67 ms of it at 4x CPU). Development builds keep the check.
+  gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
 
   type Post = { rt: WebGLRenderTarget; mat: ShaderMaterial; scene: Scene; cam: OrthographicCamera };
   let post: Post | null = null;
@@ -146,6 +149,18 @@ export function makeRenderer(canvas: HTMLCanvasElement, tier: TierName) {
     setup,
     resize,
     frame,
+    /**
+     * Compiles the shaders a frame uses without blocking, where the browser can
+     * compile in parallel. With the blur pass, the scene draws into its target,
+     * and three.js builds other shaders for a target than for the screen.
+     */
+    compile(scene: Scene, camera: Camera) {
+      if (!post) return gl.compileAsync(scene, camera);
+      gl.setRenderTarget(post.rt);
+      const drawn = gl.compileAsync(scene, camera);
+      gl.setRenderTarget(null);
+      return Promise.all([drawn, gl.compileAsync(post.scene, post.cam)]);
+    },
     /** Frees the GPU: the blur pass's target, the renderer, and the context itself. */
     dispose() {
       post?.rt.dispose();

@@ -22,6 +22,8 @@ const restsAt = (page: Page, at: number) =>
   );
 const menu = (page: Page) => page.getByRole("dialog", { name: qm.label });
 const marked = (page: Page) => menu(page).locator('[role="option"][aria-selected="true"]');
+// The shortcut works once the page's script runs; the footer's button shows it.
+const running = (page: Page) => expect(page.locator("footer").getByRole("button", { name: new RegExp(`^${qm.label}`) })).toBeEnabled();
 
 test("Ctrl K opens it, a search finds a place, and Enter goes there", async ({ page }) => {
   await page.goto("/");
@@ -42,6 +44,7 @@ test("Ctrl K opens it, a search finds a place, and Enter goes there", async ({ p
 
 test("⌘K opens it too, the arrows move the mark, and Escape gives the focus back", async ({ page }) => {
   await page.goto("/cv");
+  await running(page);
   const back = page.locator("main a.back");
   await back.focus();
   await page.keyboard.press("Meta+k");
@@ -63,9 +66,10 @@ test("⌘K opens it too, the arrows move the mark, and Escape gives the focus ba
 test("on another page it lists places and pages and copies the email, and a place opens the home page there", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/cv");
+  await running(page);
   await page.keyboard.press("Control+k");
   const actions = menu(page).getByRole("group", { name: qm.actions }).getByRole("option");
-  // sound and Lite mode belong to the world, on the home page
+  // Lite mode belongs to the world, on the home page
   await expect(actions).toHaveText([c.skimBar.copyLabel]);
   await expect(menu(page).getByRole("group", { name: qm.pages }).getByRole("option")).toHaveText([
     "CV",
@@ -85,7 +89,7 @@ test("on another page it lists places and pages and copies the email, and a plac
   await restsAt(page, 2);
 });
 
-test("on the home page it turns sound and Lite mode on and off", async ({ page }) => {
+test("on the home page it turns Lite mode on and off", async ({ page }) => {
   await page.goto("/");
   await ready(page);
   const run = async (label: string) => {
@@ -94,15 +98,14 @@ test("on the home page it turns sound and Lite mode on and off", async ({ page }
     await menu(page).getByRole("option", { name: label, exact: true }).click();
     await expect(menu(page)).toBeHidden();
   };
-  await run(qm.soundOn);
-  await expect(page.locator("html")).toHaveClass(/\bsound\b/);
-  await expect(page.getByRole("button", { name: c.homeUi.sound, exact: true })).toHaveAttribute("aria-pressed", "true");
-  await run(qm.soundOff);
-  await expect(page.locator("html")).not.toHaveClass(/\bsound\b/);
+  // the email, then the Lite switch
+  await page.keyboard.press("Control+k");
+  await expect(menu(page).getByRole("group", { name: qm.actions }).getByRole("option")).toHaveText([c.skimBar.copyLabel, qm.liteOn]);
+  await page.keyboard.press("Escape");
   await run(qm.liteOn);
   await expect(page.locator("html")).toHaveClass(/\blite\b/);
   await expect(page.getByRole("button", { name: c.homeUi.liteMode })).toHaveAttribute("aria-pressed", "true");
-  // in Lite mode there's no world to make sounds
+  // in Lite mode the switch turns it off
   await page.keyboard.press("Control+k");
   await expect(menu(page).getByRole("group", { name: qm.actions }).getByRole("option")).toHaveText([c.skimBar.copyLabel, qm.liteOff]);
   await page.keyboard.press("Escape");
