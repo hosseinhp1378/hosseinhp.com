@@ -70,4 +70,6 @@ export interface NotFoundPage {
   planLabel: string;
   /** Names for the pages that aren't case studies; those use their own names. */
   rooms: { home: string; cv: string; now: string; colophon: string };
+  /** The letter on the map's north arrow. */
+  north: string;
 }

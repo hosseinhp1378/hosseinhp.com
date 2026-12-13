@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import type { PlaceId } from "@/content/types";
+import { jumpTo } from "@/lib/jump";
 
 // The Map (DESIGN.md, section 10): the bar's Map opens a small overview of the
 // day, the four places in order, with where the visitor is and where Hossein
@@ -60,12 +61,7 @@ export function MapControl({ labels, places }: Props) {
   const go = (e: MouseEvent<HTMLAnchorElement>, id: PlaceId) => {
     e.preventDefault();
     dialog.current?.close();
-    const root = document.documentElement;
-    const target = document.getElementById(root.classList.contains("world-on") ? `world-${id}` : id);
-    history.replaceState(null, "", `#${id}`);
-    // the world reads a jump from a hash change, and cuts to a far place with a short dim
-    dispatchEvent(new HashChangeEvent("hashchange"));
-    target?.scrollIntoView({ block: "start" });
+    jumpTo(id);
     button.current?.focus({ preventScroll: true });
   };
 

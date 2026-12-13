@@ -8,6 +8,7 @@
 import type { Rect } from "./camera";
 import { makeCards } from "./cards";
 import { drawPins, layoutPins } from "./pin-layout";
+import { arrive } from "@/sound/bus";
 import data from "./posters.json";
 
 type Shape = { src: string; w: number; h: number; background: string; anchors: Record<string, number[]> };
@@ -93,6 +94,7 @@ export function startPosters(): () => void {
       if (at === 1) deskCards.close(false);
       at = now;
       probe.settled = now;
+      arrive(now);
       for (const [i, g] of groupAt.entries()) {
         if (!g) continue;
         // the gym's play needs the world, so its group stays off
@@ -138,6 +140,7 @@ export function startPosters(): () => void {
 
   return () => {
     ac.abort();
+    arrive(-1);
     layer.remove();
     stage.style.removeProperty("background-color");
     root.classList.remove("posters");

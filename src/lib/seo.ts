@@ -1,4 +1,5 @@
 import { getContent } from "@/content";
+import { notFound } from "@/content/en/pages";
 import { seo } from "@/content/en/seo";
 import type { CaseStudy, Link } from "@/content/types";
 import { SITE_URL } from "./site-url";
@@ -13,6 +14,19 @@ export function absoluteUrl(path: string): string {
 /** Every indexable page. /cv, /now and /colophon have their own routes. */
 export function sitePaths(): string[] {
   return ["/", "/cv", "/now", "/colophon", ...getContent().caseStudies.map((c) => `/work/${c.slug}`)];
+}
+
+/** Every page in the sitemap with its name, in the sitemap's order: the 404 page's map and the Quick menu list them. */
+export function sitePages(): { href: string; label: string }[] {
+  const { rooms } = notFound;
+  const names: Record<string, string> = {
+    "/": rooms.home,
+    "/cv": rooms.cv,
+    "/now": rooms.now,
+    "/colophon": rooms.colophon,
+    ...Object.fromEntries(getContent().caseStudies.map((c) => [`/work/${c.slug}`, c.name])),
+  };
+  return sitePaths().map((href) => ({ href, label: names[href] }));
 }
 
 /**

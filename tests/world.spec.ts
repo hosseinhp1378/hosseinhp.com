@@ -61,8 +61,9 @@ test("the keyboard plays the gym: Tab reaches the court, arrows aim, Space serve
   await open(page);
   await goTo(page, "gym");
   const court = page.getByRole("button", { name: c.world.play.serve });
-  // From the control just before the court in the page's order, without scrolling away.
-  await page.evaluate(() => document.querySelector<HTMLElement>(".lite-toggle")?.focus({ preventScroll: true }));
+  // From the control just before the court in the page's order (the sound
+  // switch, after Lite mode), without scrolling away.
+  await page.evaluate(() => document.querySelector<HTMLElement>(".sound-toggle")?.focus({ preventScroll: true }));
   await page.keyboard.press("Tab");
   await expect(court).toBeFocused();
   await page.keyboard.press("ArrowRight");

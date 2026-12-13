@@ -13,6 +13,7 @@ import { buildModel } from "./model";
 import { makePins } from "./pins";
 import { autoTier, makeRenderer, TIERS, type TierName } from "./render";
 import type { SceneWords } from "./scenes";
+import { arrive, cue } from "@/sound/bus";
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -138,6 +139,7 @@ export async function startWorld(): Promise<World | null> {
       loop.anim.add(step);
       request();
     },
+    sound: cue,
   });
 
   const pins = makePins(groupAt, lines, model.marks);
@@ -299,6 +301,8 @@ export async function startWorld(): Promise<World | null> {
       loop.settled = at;
       places.forEach((p, i) => p.toggleAttribute("data-on", i === at));
       root.dataset.place = at >= 0 ? (["home", "desk", "gym", "door"] as const)[at] : "";
+      // with sound on, the place's voice plays on arrival
+      arrive(at);
     }
     probe.settled = at;
   };
@@ -545,6 +549,7 @@ export async function startWorld(): Promise<World | null> {
     seen.disconnect();
     grown.disconnect();
     renderer.dispose();
+    arrive(-1);
     delete root.dataset.world;
     delete root.dataset.place;
     delete (window as unknown as { __world?: Probe }).__world;

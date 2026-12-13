@@ -1026,3 +1026,24 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - The built page's inline script still fills the line on its own, checked with every Next.js chunk blocked.
 - **Tests added:** the map's sentence and no times in its rows; his case, a Sunday at 20:52; the now line after the client router; the script run twice keeps one clock.
 - **Checks:** `npm run check:task` passes (75 browser tests, 15 unit tests). INP measured 80 ms in that run, on the copy button clicked just after the page loads (the interaction I'm watching); three runs after it measured 40 ms. Our initial code on home is 10.0 KB (W1 allows 15).
+
+### 2026-12-13 · Phase 4.5: the Quick menu, sound and the 404 map
+
+- **Sound** (`src/sound/bus.ts`, `src/sound/synth.ts`): off by default, with a "Sound" switch beside "Lite mode" under the intro, remembered on the device.
+  - The sounds are the board's recipes, ported as they were: one quiet voice per place, played once on each arrival (also in poster mode), and the play's sounds (the serve, his squeaks while he runs, the dig, the ball's first landing). All synthesized with Web Audio; the synth is its own chunk, loaded only once sound is on.
+  - Lite mode hides the switch, since the sounds belong to the world. Without Web Audio it says "Sound isn't available here".
+  - The colophon got its Sound section.
+- **The Quick menu** (`src/components/QuickMenu.tsx`, `QuickMenuDialog.tsx`): Ctrl K or ⌘K, or a button in the footer, on every page. A search field over Places, Pages and Actions (copy the email; on the home page, sound and Lite mode). The focus stays in the field; the arrows move the mark and Enter runs it. Its code loads when the browser is idle.
+  - A place jumps there like the Map; the jump is now one helper (`src/lib/jump.ts`) both use. From another page it opens the home page at that place.
+  - Lite mode's switch listens for the menu's toggle (`src/lib/lite.ts`), so both switches stay in step.
+- **The 404 page** (`src/components/page/TacticalMap.tsx`): "You walked off the map", and the site from above as a tactical map. The home page is the house; the other pages are rooms on two wings; the visitor stands outside the walls with a dashed way back in. A coordinate grid, a north arrow and a view cone hint at tactical shooters, with no game's names, maps or art. A tall plan for phones and a wide one from 760 px; every room is a real link. The pages' names now come from one helper (`sitePages`), which the menu uses too.
+- **What failed, and how it was fixed:**
+  - The Sound switch measured 152 ms INP. The first audio context starts the audio device, which held the page for about 120 ms in Chrome, at any CPU speed (a second context took 8 ms). It's now made 50 ms after the click, so the switch paints first; WebKit carries a gesture into a timer for up to a second, which iOS needs. INP went back to 48 to 56 ms.
+  - The INP test then pressed its next key inside that 120 ms. I added a 400 ms wait after the switch, with the reason in a comment: a person's next key comes later than that.
+  - The Quick menu's search field overflowed the dialog: the site has no border-box rule, so its padding and edge added to its 100% width, and focusing it scrolled the dialog 13 px sideways. The field is border-box now.
+  - Lint flagged the menu's actions for reading a React ref during render (through the dialog ref and the copy timer), and `location.assign` for internal pages. The menu now closes through its parent, the copy timer is an effect, and pages open through the router.
+  - A quick Ctrl K right after Escape found the menu still open: the dialog's close event comes a moment after Escape. Escape now closes it through the `cancel` event, at once.
+  - The keyboard test starts from "the control just before the court", which it selected as the Lite switch; the Sound switch now comes between them. I pointed that starting line at the Sound switch; the test's assertions are unchanged.
+- **New copy for his OK:** the switch's two lines, the Quick menu's words, the 404 heading and lede, "N", and the colophon's sound line (`.private/PHASE4.md`).
+- **Tests added:** the Quick menu (five tests, axe on the open dialog), sound (four), and the sound switch and the Quick menu in the INP run.
+- **Checks:** `npm run check:task` passes (84 browser tests, 15 unit tests, INP 48 ms), and `npm run test:cls` passes on all 16 runs. Scripts loaded later total 189.8 KB of 200; our initial code is 11.2 KB (W1 allows 15).

@@ -237,6 +237,9 @@ export interface HomeUi {
   emailPrefix: string;
   /** The switch for Lite mode: the same content without the world and its play. */
   liteMode: string;
+  /** The sound switch beside it (off by default), and what it says where the browser has no Web Audio. */
+  sound: string;
+  soundUnavailable: string;
   /** The theme switch in the footer: its label, then Auto (follows the device), Light and Dark. */
   theme: string;
   themeAuto: string;
@@ -319,6 +322,30 @@ export interface RhythmSlot {
   to: number;
   place: PlaceId;
   line: string;
+}
+
+/**
+ * The Quick menu (WORLD.md, "Extras"): Ctrl K or ⌘K, or its button in the
+ * footer. Its places and pages use their own names; copying the email uses the
+ * bar's words.
+ */
+export interface QuickMenuUi {
+  /** The button's label and the menu's heading. */
+  label: string;
+  /** The shortcut as the button shows it: on a Mac, and everywhere else. */
+  keysMac: string;
+  keysOther: string;
+  /** The search field's label and placeholder. */
+  search: string;
+  places: string;
+  pages: string;
+  actions: string;
+  soundOn: string;
+  soundOff: string;
+  liteOn: string;
+  liteOff: string;
+  /** Shown when nothing matches the search. */
+  empty: string;
 }
 
 /** "Where I usually am right now". */

@@ -74,6 +74,10 @@ export const colophon: ColophonPage = {
     ],
     note: "Both are under the SIL Open Font License 1.1. They're cut down to the letters this site uses and served from this site.",
   },
+  sound: {
+    heading: "Sound",
+    text: "Off by default. Every sound is made on the spot with Web Audio, so there are no recordings to credit. Each place has one quiet voice.",
+  },
   design: {
     heading: "Design",
     paragraphs: [
@@ -89,8 +93,9 @@ export const notFound: NotFoundPage = {
     description: "There's no page at this address. The plan of the site links to every page.",
   },
   skipLink: "Skip to the site plan",
-  heading: "Off the map",
-  intro: "Error 404: there's no page at this address. Every page on the site is on the plan below.",
+  heading: "You walked off the map",
+  intro: "Error 404: there's no page at this address. Every page on the site is on the map below.",
   planLabel: "Site plan",
   rooms: { home: "Home", cv: "CV", now: "Now", colophon: "Colophon" },
+  north: "N",
 };

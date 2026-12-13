@@ -363,7 +363,19 @@ button {
   display: none;
 }
 .js .lite-row {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+/* Sound plays only in the world, so Lite mode hides its switch. */
+.lite .sound-toggle,
+.lite .sound-none {
+  display: none;
+}
+.sound-none {
+  font-size: 0.9375rem;
+  color: var(--ink-2);
 }
 @media (min-width: 1000px) {
   .intro {
@@ -1099,6 +1111,100 @@ dialog.map::backdrop {
   color: var(--paper);
   background: var(--ink);
   border-color: var(--ink);
+}
+
+/* The Quick menu: one search over the places, the pages and a few actions.
+   It sits high, where the eye already is after the shortcut, and keeps the
+   Map dialog's paper, edge and thickness. */
+.qm-open kbd {
+  padding: 2px 6px;
+  font: 700 0.8125rem/1.2 var(--f-text);
+  background: var(--paper-2);
+  border: 1px solid var(--hair);
+  border-radius: 4px;
+}
+/* Touch screens have no shortcut to show. */
+@media (hover: none) {
+  .qm-open kbd {
+    display: none;
+  }
+}
+dialog.qm {
+  width: min(560px, calc(100vw - 24px));
+  max-width: none;
+  margin: 10vh auto auto;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-m);
+  box-shadow: 0 5px 0 var(--depth);
+}
+dialog.qm::backdrop {
+  background: rgba(15, 21, 34, 0.55);
+}
+.qm-in {
+  padding: 14px 16px 16px;
+}
+.qm-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.qm-top h2 {
+  margin: 0;
+  font: 400 1.75rem/1.05 var(--f-display);
+}
+/* 16 px text, so phones don't zoom in on the field. Its padding and edge
+   count inside its width, or it would overflow the dialog. */
+.qm-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 12px 0 0;
+  padding: 0 14px;
+  font: 400 1rem/1 var(--f-text);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-s);
+}
+.qm-search::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+.qm-list {
+  max-height: min(52vh, 440px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.qm-g {
+  margin: 12px 4px 4px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.qm-o {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-weight: 700;
+  border-radius: var(--r-s);
+  cursor: pointer;
+}
+/* The marked item: the focus stays in the field, so this is its focus mark. */
+.qm-o[aria-selected="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.qm-empty {
+  margin: 12px 4px 0;
+  color: var(--ink-2);
+}
+.qm-empty:empty {
+  display: none;
 }
 
 /* ---------- The document under the world ----------
@@ -1890,6 +1996,91 @@ dialog.map::backdrop {
 }
 
 /* The 404's plan of the site: one block per page. */
+/* The 404 page's tactical map: the drawing, with each room's link laid over
+   its room. Phones get the tall plan; from 760 px the frame is about the
+   drawing's own size, so the wide plan's narrow rooms keep their names whole. */
+.tmap {
+  margin: 24px 0 0;
+}
+.tmap-frame {
+  position: relative;
+  aspect-ratio: 360 / 650;
+  overflow: hidden;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-s);
+  box-shadow: 0 3px 0 var(--depth);
+}
+.tmap-frame svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--f-text);
+}
+.tmap-wide {
+  visibility: hidden;
+}
+.tmap ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tmap li {
+  position: absolute;
+  left: var(--tx);
+  top: var(--ty);
+  width: var(--tw);
+  height: var(--th);
+}
+/* Fixed ink: the map is a drawing on paper in both schemes. */
+.tmap a {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  font: 700 0.9375rem/1.2 var(--f-text);
+  color: #1b2333;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.tmap a:hover {
+  background: rgba(251, 250, 246, 0.45);
+}
+.tmap a:focus-visible {
+  outline-color: #1b2333;
+}
+/* The house's name sits above the day's four stops drawn in it. */
+.tmap-home a {
+  align-items: flex-start;
+  padding-top: 10px;
+  font: 400 1.5rem/1 var(--f-display);
+}
+@media (min-width: 760px) {
+  .tmap-frame {
+    aspect-ratio: 720 / 440;
+  }
+  .tmap-wide {
+    visibility: visible;
+  }
+  .tmap-tall {
+    visibility: hidden;
+  }
+  .tmap li {
+    left: var(--wx);
+    top: var(--wy);
+    width: var(--ww);
+    height: var(--wh);
+  }
+  .tmap-work a {
+    font-size: 0.875rem;
+  }
+}
+
 .plan ul {
   list-style: none;
   display: grid;

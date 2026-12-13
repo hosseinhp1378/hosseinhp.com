@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { isLite, LITE_TOGGLE } from "@/lib/lite";
 import type { World } from "@/world";
 
 // Loads the world after the page's content (CONSTRAINTS.md: the world loads
@@ -61,7 +62,6 @@ const subscribe = (onChange: () => void) => {
   o.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   return () => o.disconnect();
 };
-const isLite = () => document.documentElement.classList.contains("lite");
 
 export function WorldLoader({ label }: { label: string }) {
   const lite = useSyncExternalStore(subscribe, isLite, () => false);
@@ -94,7 +94,7 @@ export function WorldLoader({ label }: { label: string }) {
 
   const toggle = () => {
     const root = document.documentElement;
-    const next = !lite;
+    const next = !isLite();
     try {
       localStorage.setItem(LITE_KEY, next ? "1" : "0");
     } catch {
@@ -107,6 +107,12 @@ export function WorldLoader({ label }: { label: string }) {
       void world.current.then((w) => w?.resume());
     }
   };
+
+  // The Quick menu's switch asks for the same toggle.
+  useEffect(() => {
+    addEventListener(LITE_TOGGLE, toggle);
+    return () => removeEventListener(LITE_TOGGLE, toggle);
+  });
 
   return (
     <button type="button" className="btn lite-toggle" aria-pressed={lite} onClick={toggle}>

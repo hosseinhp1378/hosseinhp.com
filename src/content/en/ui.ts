@@ -1,4 +1,4 @@
-import type { CaseStudyUi, HomeUi } from "../types";
+import type { CaseStudyUi, HomeUi, QuickMenuUi } from "../types";
 
 export const homeUi: HomeUi = {
   about: "About",
@@ -17,10 +17,27 @@ export const homeUi: HomeUi = {
   close: "Close",
   emailPrefix: "Email: ",
   liteMode: "Lite mode",
+  sound: "Sound",
+  soundUnavailable: "Sound isn't available here",
   theme: "Theme",
   themeAuto: "Auto",
   themeLight: "Light",
   themeDark: "Dark",
+};
+
+export const quickMenu: QuickMenuUi = {
+  label: "Quick menu",
+  keysMac: "⌘K",
+  keysOther: "Ctrl K",
+  search: "Find a place, a page or an action",
+  places: "Places",
+  pages: "Pages",
+  actions: "Actions",
+  soundOn: "Turn sound on",
+  soundOff: "Turn sound off",
+  liteOn: "Turn Lite mode on",
+  liteOff: "Turn Lite mode off",
+  empty: "Nothing matches",
 };
 
 // The volleyball touches stay, each with plain words, so anyone can follow.
