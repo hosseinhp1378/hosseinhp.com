@@ -949,3 +949,9 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - the nudge, and no nudge with reduced motion;
   - axe with a card open.
 - **Checks:** `npm run check:task` passes, with 59 browser tests. INP 64 ms at 4x CPU; world chunks 164.5 KB of 200.
+
+### 2026-12-13 · Home and the pages, shown
+
+- **Wi-Fi:** "yes". The build is served on the home network from a frozen copy of `out/` (`.private/phase4/preview`), so a rebuild during the desk's work never reaches his phone half-done. `serve-wifi.py` now takes the folder to serve.
+- **New copy:** "yes ok": the theme switch's words ("Theme", "Auto", "Light", "Dark") and the Colophon's three.js line and Type section.
+- **Home and the pages:** "I think it is fine!" No changes asked.
