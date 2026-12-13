@@ -873,3 +873,9 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - **Lighthouse,** mobile at 360 px, 3 runs: 98, 100, 100, 100. The favicon's 404 is gone. LCP 0.91 s, TBT 162 to 179 ms, CLS 0.
 - **Checks:** `npm run check:task` passes (39 browser tests, INP 48 ms). The libero stands 65 px tall at 390x844.
 - **Not done in Phase 3, and asked about:** the dots, cards and exploded views at home and the desk. They're Phase 4's, built one place at a time.
+
+### 2026-12-13 · The Phase 3 gate: go
+
+- **His verdict** after playing the build over the home Wi-Fi: "go! that is nice!". Phase 3 is done, and Phase 4 starts.
+- **The "None yet" placeholder** in CONSTRAINTS.md's "Measured, not yet enforced" table: he chose to leave it. It stays above the three baselines, and the floor guard is unchanged.
+- **The Wi-Fi server** is stopped, by its PID.
