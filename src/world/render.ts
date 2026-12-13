@@ -146,5 +146,12 @@ export function makeRenderer(canvas: HTMLCanvasElement, tier: TierName) {
     setup,
     resize,
     frame,
+    /** Frees the GPU: the blur pass's target, the renderer, and the context itself. */
+    dispose() {
+      post?.rt.dispose();
+      post?.mat.dispose();
+      gl.dispose();
+      gl.forceContextLoss();
+    },
   };
 }

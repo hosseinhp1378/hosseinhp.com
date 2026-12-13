@@ -8,22 +8,22 @@ export const metadata: Metadata = {
   alternates: { canonical: "/colophon" },
 };
 
-// The colophon: what the site is made of. Sections without content yet (type,
-// sound) don't render.
+// The colophon: what the site is made of. Sections without content yet (sound)
+// don't render.
 export default function ColophonPage() {
   const { code, type, sound, design } = colophon;
 
   return (
-    <PageFrame skipTo="colophon" skipLabel={colophon.skipLink}>
-      <header>
+    <PageFrame skipTo="colophon" skipLabel={colophon.skipLink} turn={-8}>
+      <header className="page-head">
         <h1>{colophon.heading}</h1>
-        <p id="colophon" tabIndex={-1}>
+        <p className="lede" id="colophon" tabIndex={-1}>
           {colophon.lede}
         </p>
       </header>
 
       <PageSection id="code" heading={code.heading}>
-        <dl>
+        <dl className="pairs">
           {code.items.map((item) => (
             <div key={item.name}>
               <dt>{item.name}</dt>
@@ -35,10 +35,10 @@ export default function ColophonPage() {
 
       {type && (
         <PageSection id="type" heading={type.heading}>
-          <ul>
+          <ul className="faces">
             {type.faces.map((face) => (
               <li key={face.name}>
-                {face.name}, {face.foundry}: {face.use}
+                <b className={`face-${face.family}`}>{face.name}</b>, {face.foundry}: {face.use}
               </li>
             ))}
           </ul>
@@ -56,9 +56,11 @@ export default function ColophonPage() {
         {design.paragraphs.map((p) => (
           <p key={p}>{p}</p>
         ))}
-        <a href={design.rules.href} rel="noopener">
-          {design.rules.label}
-        </a>
+        <p>
+          <a className="text-link" href={design.rules.href} rel="noopener">
+            {design.rules.label}
+          </a>
+        </p>
       </PageSection>
     </PageFrame>
   );

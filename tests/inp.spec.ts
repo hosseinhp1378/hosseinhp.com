@@ -4,7 +4,8 @@ import { getContent } from "../src/content";
 // CONSTRAINTS.md "INP": ≤ 100 ms at 4x CPU slowdown, read from the Event
 // Timing API, measured alone (the "inp" project runs after the rest). The
 // interactions: the copy button, serves in the gym (a press held on the court,
-// and the keyboard's), the Lite switch, and a page link.
+// and the keyboard's), the Lite switch, and page links through the client
+// router, out of the home page and back.
 test("interactions stay under 100 ms at 4x CPU", async ({ page, context }) => {
   const c = getContent();
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -24,6 +25,8 @@ test("interactions stay under 100 ms at 4x CPU", async ({ page, context }) => {
         const el = (e as EventEntry & { target?: Element | null }).target;
         const target = el ? `${el.tagName.toLowerCase()} "${(el.textContent ?? "").trim().slice(0, 24)}"` : "?";
         w.inp.push({ name: e.name, duration: e.duration, target });
+        // kept for the tab too, since the last link loads a new document
+        sessionStorage.setItem("inp", JSON.stringify(w.inp));
       }
     }).observe({ type: "event", buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
   });
@@ -58,7 +61,17 @@ test("interactions stay under 100 ms at 4x CPU", async ({ page, context }) => {
   await page.waitForTimeout(500);
   await page.getByRole("button", { name: c.homeUi.liteMode }).click();
   await expect(page.locator("#world")).toBeHidden();
-  // A client-side navigation keeps the document, and with it the observer.
+  // A page link through the client router keeps the document, and with it the
+  // observer: the footer's Colophon link, and back. The world stops on the way
+  // out and starts again on the way in.
+  const colophon = page.locator("footer").getByRole("link", { name: c.homeUi.footerColophon });
+  await colophon.scrollIntoViewIfNeeded();
+  await colophon.click();
+  await page.waitForURL("**/colophon");
+  await page.goBack();
+  await page.waitForURL((u) => u.pathname === "/");
+  // A case-study link loads a new document on purpose, so the home page stays
+  // in the back/forward cache; the readings so far are kept for the tab.
   const study = c.caseStudies[0];
   // Chrome puts a space before the visually hidden ": <name>" suffix, so the
   // pattern allows whitespace there.
@@ -69,7 +82,9 @@ test("interactions stay under 100 ms at 4x CPU", async ({ page, context }) => {
   await page.waitForTimeout(500);
 
   const events = await page.evaluate(
-    () => (window as unknown as { inp: { name: string; duration: number; target: string }[] }).inp,
+    () =>
+      (window as unknown as { inp?: { name: string; duration: number; target: string }[] }).inp ??
+      (JSON.parse(sessionStorage.getItem("inp") ?? "[]") as { name: string; duration: number; target: string }[]),
   );
   // Interactions under the 16 ms reporting threshold leave no entry, so an
   // empty list means every interaction was faster than that.

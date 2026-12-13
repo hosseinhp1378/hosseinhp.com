@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import type { World } from "@/world";
 
 // Loads the world after the page's content (CONSTRAINTS.md: the world loads
@@ -12,6 +12,18 @@ const LITE_KEY = "lite";
 
 /** Runs before the first paint: `js` always, then `world-on`, or `lite` when chosen. */
 export const WORLD_FLAGS = `(function(){var d=document.documentElement;d.classList.add("js");var l=false;try{l=localStorage.getItem("${LITE_KEY}")==="1"}catch(e){l=false}d.classList.add(l?"lite":"world-on")})();`;
+
+/** The same as WORLD_FLAGS, for a home page the client router rendered, where the inline script never ran. */
+function setFlags() {
+  const root = document.documentElement;
+  let lite = false;
+  try {
+    lite = localStorage.getItem(LITE_KEY) === "1";
+  } catch {
+    lite = false;
+  }
+  root.classList.add("js", lite ? "lite" : "world-on");
+}
 
 function whenIdle(run: () => void) {
   const go = () => ("requestIdleCallback" in window ? requestIdleCallback(run, { timeout: 2500 }) : setTimeout(run, 200));
@@ -31,11 +43,29 @@ export function WorldLoader({ label }: { label: string }) {
   const lite = useSyncExternalStore(subscribe, isLite, () => false);
   const world = useRef<Promise<World | null> | null>(null);
 
+  // Before the first paint: the classes, if the inline script didn't set them.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (!root.classList.contains("world-on") && !root.classList.contains("lite")) setFlags();
+  }, []);
+
   useEffect(() => {
-    if (!document.documentElement.classList.contains("world-on")) return;
-    whenIdle(() => {
-      world.current ??= import("@/world").then((m) => m.startWorld());
-    });
+    const root = document.documentElement;
+    let alive = true;
+    if (root.classList.contains("world-on")) {
+      whenIdle(() => {
+        if (alive) world.current ??= import("@/world").then((m) => m.startWorld());
+      });
+    }
+    // Leaving the page through the client router: the world stops, and its
+    // classes go, since they belong to the home page.
+    return () => {
+      alive = false;
+      const started = world.current;
+      world.current = null;
+      void started?.then((w) => w?.stop());
+      root.classList.remove("world-on", "lite", "no-gl");
+    };
   }, []);
 
   const toggle = () => {

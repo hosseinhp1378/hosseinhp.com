@@ -28,13 +28,12 @@ export const nowPage: NowPageUi = {
   openTo: "Open to",
 };
 
-// Only what the site is made of today. Type, sound and the design direction
-// join as they land.
+// Only what the site is made of today. Sound joins when it lands.
 export const colophon: ColophonPage = {
   meta: {
     title: "Colophon | Hossein Hosseinpour",
     description:
-      "What hosseinhp.com is made of: Next.js 16.5.1 and React 19.3.1 as a static export, TypeScript, and Claude Code.",
+      "What hosseinhp.com is made of: Next.js 16.5.1 and React 19.3.1 as a static export, TypeScript, three.js for the world, two open fonts, and Claude Code.",
   },
   heading: "Colophon",
   skipLink: "Skip to the colophon",
@@ -51,7 +50,29 @@ export const colophon: ColophonPage = {
         detail: "Server components for the pages.",
       },
       { name: "TypeScript", detail: "In strict mode." },
+      {
+        name: "three.js 0.187.0",
+        detail: "Draws the world on the home page: a small model of my day. It loads after the words, and every word is also plain HTML.",
+      },
     ],
+  },
+  type: {
+    heading: "Type",
+    faces: [
+      {
+        name: "Tilt Warp",
+        family: "display",
+        foundry: "by the Tilt Project Authors",
+        use: "the headings. Its letters can turn in 3D, so each place's heading leans the way the camera looks at that place.",
+      },
+      {
+        name: "Atkinson Hyperlegible Next",
+        family: "text",
+        foundry: "by the Atkinson Hyperlegible Next Project Authors",
+        use: "everything else. It was drawn to be easy to read: a capital I, a small l and the number one all look different, and so do a capital O and a zero.",
+      },
+    ],
+    note: "Both are under the SIL Open Font License 1.1. They're cut down to the letters this site uses and served from this site.",
   },
   design: {
     heading: "Design",

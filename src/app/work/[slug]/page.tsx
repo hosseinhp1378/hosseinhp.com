@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageFrame } from "@/components/page/PageFrame";
 import { ExplodedList } from "@/components/work/ExplodedList";
 import { Screens } from "@/components/work/Screens";
 import { getContent } from "@/content";
+import { HEADING_TURN, PLACES, placeOfProject } from "@/lib/places";
 import { openGraphBase } from "@/lib/seo";
 
 // Static export: every case study is generated at build time, nothing else.
@@ -33,13 +34,17 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   };
 }
 
-// Dig, Set, Spike, then what I'd do differently. Until the drawing exists, the
-// exploded view is its list of layers, top to bottom.
+// The case study (brief, section 3.6): the short version first, then Dig, Set
+// (with how it's built, drawn as a stack of layers), Spike and what I'd do
+// differently, then the stack and the links. The page belongs to the place
+// whose prop opens the project, so the mark's dot and the headings' turn
+// match that place.
 export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
   const { caseStudies, caseStudyUi: ui } = getContent();
   const study = caseStudies.find((c) => c.slug === slug);
   if (!study) notFound();
+  const place = placeOfProject(study.slug);
 
   const sections = [
     { id: "dig", label: ui.dig, prose: study.dig },
@@ -50,72 +55,77 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
   ].filter((s) => !(s.id === "hindsight" && study.hindsight.proposed));
 
   return (
-    <>
-      <a className="skip-link" href="#case-content">
-        {ui.skipLink}
-      </a>
-      <main>
-        <Link href="/">{ui.backHome}</Link>
-        <header>
-          <h1>{study.name}</h1>
-          <p>{study.kicker}</p>
-          <p>
-            {study.context} · {study.period} · {study.role} · {study.status}
-          </p>
-        </header>
+    <PageFrame skipTo="case-content" skipLabel={ui.skipLink} at={PLACES.indexOf(place)} turn={HEADING_TURN[place]}>
+      <header className="page-head">
+        <h1>{study.name}</h1>
+        <p className="lede">{study.kicker}</p>
+        <p className="meta">
+          {study.context} · {study.period} · {study.role} · {study.status}
+        </p>
+      </header>
 
-        <dl id="case-content" tabIndex={-1} aria-label={ui.tldr}>
-          <dt>{ui.problem}</dt>
-          <dd>{study.tldr.problem}</dd>
-          <dt>{ui.role}</dt>
-          <dd>{study.tldr.role}</dd>
-          <dt>{ui.outcome}</dt>
-          <dd>{study.tldr.outcome}</dd>
+      <section className="tldr" id="case-content" tabIndex={-1} aria-labelledby="tldr-heading">
+        <h2 id="tldr-heading" className="tag">
+          {ui.tldr}
+        </h2>
+        <dl>
+          <div>
+            <dt>{ui.problem}</dt>
+            <dd>{study.tldr.problem}</dd>
+          </div>
+          <div>
+            <dt>{ui.role}</dt>
+            <dd>{study.tldr.role}</dd>
+          </div>
+          <div>
+            <dt>{ui.outcome}</dt>
+            <dd>{study.tldr.outcome}</dd>
+          </div>
         </dl>
+      </section>
 
-        {sections.map((s) => (
-          <section key={s.id} id={s.id} aria-labelledby={`${s.id}-heading`}>
-            <h2 id={`${s.id}-heading`}>{s.label}</h2>
-            {s.prose.paragraphs.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-            {s.prose.points && (
-              <ul>
-                {s.prose.points.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            )}
-            {s.id === "set" && (
-              <>
-                <h3>{ui.drawing}</h3>
-                <ExplodedList view={study.exploded} />
-              </>
-            )}
-            {s.id === "spike" && study.screens && <Screens screens={study.screens} />}
-          </section>
-        ))}
-
-        <section id="stack" aria-labelledby="stack-heading">
-          <h2 id="stack-heading">{ui.stack}</h2>
-          <ul>
-            {study.stack.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
-          {study.links.length > 0 && (
-            <ul aria-label={ui.links}>
-              {study.links.map((l) => (
-                <li key={l.href}>
-                  <a href={l.href} rel="noopener">
-                    {l.label}
-                  </a>
-                </li>
+      {sections.map((s) => (
+        <section key={s.id} id={s.id} className="beat" aria-labelledby={`${s.id}-heading`}>
+          <h2 id={`${s.id}-heading`}>{s.label}</h2>
+          {s.prose.paragraphs.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+          {s.prose.points && (
+            <ul className="points">
+              {s.prose.points.map((p) => (
+                <li key={p}>{p}</li>
               ))}
             </ul>
           )}
+          {s.id === "set" && (
+            <div className="built">
+              <h3>{ui.drawing}</h3>
+              <ExplodedList view={study.exploded} />
+            </div>
+          )}
+          {s.id === "spike" && study.screens && <Screens screens={study.screens} />}
         </section>
-      </main>
-    </>
+      ))}
+
+      <section id="stack" className="beat" aria-labelledby="stack-heading">
+        <h2 id="stack-heading">{ui.stack}</h2>
+        <ul className="chips">
+          {study.stack.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+        {study.links.length > 0 && (
+          <ul className="link-row" aria-label={ui.links}>
+            {study.links.map((l) => (
+              <li key={l.href}>
+                <a className="btn" href={l.href} rel="noopener">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </PageFrame>
   );
 }

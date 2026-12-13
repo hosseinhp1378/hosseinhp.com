@@ -41,6 +41,8 @@ export interface ColophonItem {
 
 export interface Typeface {
   name: string;
+  /** Which of the site's two families it is, so its name can show in its own face. */
+  family: "display" | "text";
   foundry: string;
   /** What the site sets in it. */
   use: string;

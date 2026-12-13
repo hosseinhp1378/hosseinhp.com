@@ -17,6 +17,10 @@ export const homeUi: HomeUi = {
   close: "Close",
   emailPrefix: "Email: ",
   liteMode: "Lite mode",
+  theme: "Theme",
+  themeAuto: "Auto",
+  themeLight: "Light",
+  themeDark: "Dark",
 };
 
 // The volleyball touches stay, each with plain words, so anyone can follow.
@@ -32,7 +36,6 @@ export const caseStudyUi: CaseStudyUi = {
   stack: "Stack",
   links: "Links",
   drawing: "How it's built",
-  backHome: "Home",
   skipLink: "Skip to the case study",
   readCaseStudy: "Read the case study",
 };

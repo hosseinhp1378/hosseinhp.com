@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Footer } from "@/components/Footer";
+import { THEME_FLAG } from "@/components/ThemeSwitch";
 import { getContent } from "@/content";
 import { SITE_URL, openGraphBase } from "@/lib/seo";
 import "./globals.css";
@@ -39,9 +40,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // The inline script in the home page adds the world's classes before hydration.
+    // Inline scripts set <html>'s theme (every page) and the world's classes
+    // (the home page) before the first paint, so React must not fight them.
     <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: THEME_FLAG }} />
         {children}
         <Footer />
       </body>

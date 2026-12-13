@@ -18,4 +18,13 @@ for (const path of [...routes(), "/no-such-page"]) {
     await page.goto(path);
     expect(await seriousViolations(page)).toEqual([]);
   });
+
+  // The dark theme has its own contrast.
+  test(`${path} has no serious axe violations in the dark theme`, async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: "dark", viewport: { width: 360, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto(path);
+    expect(await seriousViolations(page)).toEqual([]);
+    await ctx.close();
+  });
 }

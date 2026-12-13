@@ -14,7 +14,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export type WorldCopy = { banner: string; outcomes: GymCopy };
-export type World = { resume: () => void };
+export type World = { resume: () => void; stop: () => void };
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => {
   const el = root.querySelector<T>(sel);
@@ -42,7 +42,10 @@ export async function startWorld(): Promise<World | null> {
   let reduced = rmq.matches;
 
   const probe: Probe = { frames: 0, u: 0, settled: -1, running: false, tier: autoTier(), calls: 0, tris: 0, triangles: 0, liberoPx: 0, ready: false };
-  (window as unknown as { __world: Probe }).__world = probe;
+  (window as unknown as { __world?: Probe }).__world = probe;
+  // Every listener the world adds goes with it when it stops.
+  const ac = new AbortController();
+  const { signal } = ac;
 
   // The world gets ready in short steps, yielding between them, so a tap or a
   // scroll during start-up is never stuck behind one long task.
@@ -346,22 +349,36 @@ export async function startWorld(): Promise<World | null> {
   addEventListener("scroll", () => {
     rig.state.uTarget = uForScroll(scrollY);
     request();
-  }, { passive: true });
-  addEventListener("resize", () => resize());
-  document.fonts.addEventListener("loadingdone", () => resize(true));
+  }, { passive: true, signal });
+  addEventListener("resize", () => resize(), { signal });
+  document.fonts.addEventListener("loadingdone", () => resize(true), { signal });
   addEventListener("hashchange", () => {
     loop.jumpUntil = performance.now() + 600;
-  });
-  new IntersectionObserver((es) => {
+  }, { signal });
+  const seen = new IntersectionObserver((es) => {
     // several quick jumps can queue several entries: the last one is the current state
     loop.visible = es[es.length - 1].isIntersecting;
     if (loop.visible) request();
     else positionOverlays();
-  }).observe(world);
+  });
+  seen.observe(world);
   rmq.addEventListener("change", (e) => {
     reduced = e.matches;
     request();
-  });
+  }, { signal });
+
+  // Stopping (the page leaves through the client router) ends the loop, drops
+  // every listener and frees the GPU, so nothing keeps the old page alive.
+  const stop = () => {
+    loop.live = false;
+    loop.gen++;
+    ac.abort();
+    seen.disconnect();
+    renderer.dispose();
+    delete root.dataset.world;
+    delete root.dataset.place;
+    delete (window as unknown as { __world?: Probe }).__world;
+  };
 
   try {
     await document.fonts.ready;
@@ -398,5 +415,5 @@ export async function startWorld(): Promise<World | null> {
   draw();
   probe.ready = true;
   root.dataset.world = "ready";
-  return { resume: () => resize(true) };
+  return { resume: () => resize(true), stop };
 }

@@ -1,6 +1,5 @@
-/* hosseinhp.com, direction C (DESIGN.md). Phase 3 styles the bar, the intro,
-   the world and its gym; the document under the world gets its full design in
-   Phase 4, and for now is plain and readable. */
+/* hosseinhp.com, direction C (DESIGN.md): the bar, the intro, the world, the
+   document under it, and the pages (case studies, CV, Now, Colophon, 404). */
 
 /* Tokens (DESIGN.md, section 2). The world's light never follows the scheme:
    it follows the time of day. */
@@ -25,8 +24,29 @@
   --f-text: var(--f-text-face, "Atkinson Hyperlegible Next"), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+/* The theme (data-theme on <html>): Auto follows the device, Light and Dark
+   are chosen in the footer. The dark tokens appear twice, once for a chosen
+   Dark and once for a dark device without a choice. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0f1522;
+  --paper: #182032;
+  --paper-2: #1f2940;
+  --ink: #f2ede3;
+  --ink-2: #aeb7c8;
+  --hair: rgba(242, 237, 227, 0.2);
+  --edge: #6e7b96;
+  --depth: #05080f;
+  --accent: #f47b36;
+  --on-accent: #12182a;
+  --focus: #f2ede3;
+  --focus-2: #f47b36;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --ground: #0f1522;
     --paper: #182032;
     --paper-2: #1f2940;
@@ -39,6 +59,18 @@
     --on-accent: #12182a;
     --focus: #f2ede3;
     --focus-2: #f47b36;
+  }
+}
+/* The bar's height until the world measures it: anchors on every page land
+   below the sticky bar. */
+@media (max-width: 999px) {
+  :root {
+    --bar-h: 120px;
+  }
+}
+@media (min-width: 1000px) {
+  :root {
+    --bar-h: 80px;
   }
 }
 
@@ -236,20 +268,9 @@ button {
 .bar .meta p {
   margin: 0;
 }
+/* The availability's green dot marks a real state: open to new roles. */
 .bar .avail {
   color: var(--ink);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.bar .avail::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #2e8b57;
-  border: 1.5px solid var(--edge);
 }
 .bar .act {
   grid-area: act;
@@ -669,7 +690,11 @@ button {
   filter: drop-shadow(0 3px 0 rgba(5, 8, 15, 0.45));
 }
 
-/* ---------- The document under the world ---------- */
+/* ---------- The document under the world ----------
+   The page without JavaScript, Lite mode and what search engines read: About,
+   the day's places as a contents list, then each place's section in journey
+   order. Text sits on the ground; projects, results and the contents rows are
+   paper blocks. */
 .after {
   scroll-snap-align: start;
 }
@@ -680,22 +705,36 @@ button {
   scroll-margin-top: var(--bar-h);
 }
 .doc {
-  max-width: 760px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 48px 16px 40px;
+}
+.doc [id] {
+  scroll-margin-top: calc(var(--bar-h) + 12px);
 }
 .doc h2 {
+  margin: 0 0 12px;
   font: 400 clamp(1.9rem, 6vw, 3rem) / 1.02 var(--f-display);
-  margin: 40px 0 12px;
 }
 .doc h3 {
-  font-size: 1.125rem;
-  line-height: 1.3;
-  margin: 24px 0 8px;
+  margin: 0 0 10px;
+  font: 400 1.5rem/1.1 var(--f-display);
+}
+.doc p {
+  margin: 0 0 12px;
 }
 .doc p,
 .doc li {
   max-width: 68ch;
+}
+.doc .meta {
+  color: var(--ink-2);
+}
+.doc-about {
+  max-width: 760px;
+}
+.doc-about h3 {
+  margin-top: 28px;
 }
 /* The full headline: the bar shows it on wide screens, the document on narrow ones. */
 .doc .headline-narrow {
@@ -706,11 +745,761 @@ button {
     display: none;
   }
 }
-footer {
-  scroll-snap-align: end;
-  padding: 16px;
-  text-align: center;
+
+/* The day as a contents list: four blocks, one per place. */
+.day-nav {
+  margin-top: 56px;
+}
+.day-nav ol {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.day-nav li {
+  max-width: none;
+}
+.day-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  text-decoration: none;
+  background: var(--paper);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-s);
+  box-shadow: 0 3px 0 var(--depth);
+}
+.day-nav a:hover {
+  background: var(--paper-2);
+}
+.day-nav .n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font: 800 0.875rem/1 var(--f-text);
+}
+.day-nav .pl {
+  font: 400 1.25rem/1.05 var(--f-display);
+}
+.day-nav .t {
+  margin-left: auto;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+@media (min-width: 760px) {
+  .day-nav ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* A place's section opens like its panel: the time, the day's dots, the heading. */
+.doc-place {
+  margin-top: 88px;
+}
+.place-head {
+  max-width: 760px;
+}
+.place-head h2 {
+  font-variation-settings: "YROT" var(--yr, 0);
+}
+.when {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.day-dots {
+  flex: none;
+}
+.day-dots circle {
+  fill: var(--ink);
+}
+.day-dots .him {
+  fill: #f47b36;
+}
+.part {
+  margin-top: 44px;
+}
+.doc .note {
   font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+
+/* Projects: one block each, two to a row on wide screens. */
+.projects {
+  list-style: none;
+  display: grid;
+  gap: 18px;
+  align-items: start;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.doc .projects > li {
+  max-width: none;
+}
+@media (min-width: 900px) {
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.project {
+  padding: 16px 16px 8px;
+}
+.project h4 {
+  margin: 0;
+  font: 400 1.375rem/1.1 var(--f-display);
+}
+.project .kicker {
+  margin: 6px 0 0;
+  font-weight: 700;
+}
+.project .meta {
+  margin: 4px 0 10px;
+  font-size: 0.875rem;
+}
+.metric {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.metric b {
+  font: 400 1.5rem/1 var(--f-display);
+}
+/* How it's built, folded away until asked for. */
+.how {
+  margin: 2px 0;
+}
+.how summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.how summary::-webkit-details-marker {
+  display: none;
+}
+.how summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 120ms var(--ease-out);
+}
+.how[open] summary::before {
+  transform: rotate(45deg);
+}
+.how .plates {
+  margin-top: 4px;
+}
+.links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+/* Jobs, courses, hard problems and lessons: rows with a hairline. */
+.role h4 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+.role .meta {
+  margin: 2px 0 10px;
+  font-size: 0.9375rem;
+}
+.courses li {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+.courses .meta {
+  font-size: 0.875rem;
+}
+.problems li {
+  padding: 12px 0;
+}
+
+/* The headline results: three numbers, the scoreboard's in plain HTML. */
+.results {
+  list-style: none;
+  display: grid;
+  gap: 14px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.results li.block {
+  display: grid;
+  gap: 6px;
+  max-width: none;
+  padding: 14px 16px 16px;
+}
+.results b {
+  font: 400 2.25rem/1 var(--f-display);
+}
+.results span {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+@media (min-width: 760px) {
+  .results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* From Tehran to Padova: one dashed line, a stop per step. */
+.timeline {
+  position: relative;
+  list-style: none;
+  max-width: 760px;
+  margin: 20px 0 0;
+  padding: 0 0 0 26px;
+}
+.timeline li {
+  position: relative;
+  padding-bottom: 22px;
+}
+/* each stop draws the line on to the next one, so it ends at the last stop */
+.timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 16px;
+  bottom: -4px;
+  border-left: 2px dashed var(--ink-2);
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: -26px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--edge);
+}
+.timeline .meta {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.timeline .what {
+  margin: 2px 0 4px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+/* ---------- The footer: who built it, the colophon and the theme ---------- */
+.foot {
+  scroll-snap-align: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 18px;
+  padding: 10px 16px 20px;
+  background: var(--ground);
+  border-top: 1.5px solid var(--edge);
+  font-size: 0.9375rem;
+}
+.foot p {
+  margin: 0;
+  line-height: 44px;
+}
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.theme {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* A segmented control: one edge round the group, the pressed one inverted. */
+.seg {
+  display: inline-flex;
+  background: var(--paper);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-s);
+  box-shadow: 0 3px 0 var(--depth);
+}
+.seg button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  font: 700 0.875rem/1 var(--f-text);
+}
+.seg button + button {
+  border-left: 1.5px solid var(--edge);
+}
+.seg button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.seg button:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.seg button:hover {
+  background: var(--paper-2);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------- Pages: case studies, CV, Now, Colophon, 404 ----------
+   Text sits on the ground; the blocks that hold something (the short version,
+   the layers, a CV sheet, a Now item) are paper with an edge and a thickness,
+   like the model's parts. Only the page title turns with its place. */
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 16px 64px;
+}
+.page [id] {
+  scroll-margin-top: calc(var(--bar-h) + 12px);
+}
+.page > .back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.page-head {
+  padding: 16px 0 4px;
+}
+.page h1 {
+  margin: 0;
+  font: 400 clamp(2.25rem, 8vw, 4rem) / 1 var(--f-display);
+  letter-spacing: -0.01em;
+  font-variation-settings: "YROT" var(--yr, 0);
+  max-width: 16ch;
+}
+.page h2 {
+  margin: 0 0 12px;
+  font: 400 clamp(1.625rem, 5vw, 2.25rem) / 1.05 var(--f-display);
+}
+.page h3 {
+  margin: 28px 0 8px;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+.page p {
+  margin: 0 0 12px;
+}
+.page p,
+.page li {
+  max-width: 68ch;
+}
+.page .lede {
+  margin: 12px 0 0;
+  font-size: clamp(1.0625rem, 2.6vw, 1.25rem);
+  line-height: 1.45;
+  max-width: 46ch;
+}
+.page .meta {
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+.page .tag {
+  margin: 0 0 2px;
+  font: 700 0.8125rem/1.3 var(--f-text);
+  color: var(--ink-2);
+}
+.beat {
+  margin-top: 52px;
+}
+.points {
+  margin: 0 0 12px;
+  padding-left: 1.2em;
+}
+.points li + li {
+  margin-top: 6px;
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+.link-row {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+/* Blocks: paper, an edge and a thickness. */
+.tldr,
+.block,
+.sheet {
+  background: var(--paper);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-m);
+  box-shadow: 0 4px 0 var(--depth);
+}
+
+/* The short version: problem, role, outcome. */
+.tldr {
+  margin-top: 28px;
+  padding: 14px 16px 4px;
+}
+.tldr dl {
+  margin: 0;
+}
+.tldr dl > div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 2px 14px;
+  padding: 10px 0 11px;
+  border-top: 1px solid var(--hair);
+}
+.tldr dl > div:first-child {
+  border-top: 0;
+}
+.tldr dt {
+  font-weight: 700;
+}
+.tldr dd {
+  margin: 0;
+}
+@media (max-width: 479px) {
+  .tldr dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* How it's built: the layers as plates on one dashed axis, top to bottom. The
+   marked layer is inverted, and a wider gap is the hop off the device. */
+.built {
+  margin-top: 32px;
+}
+.built h3 {
+  margin-top: 0;
+}
+.plates {
+  position: relative;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+.plates::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 24px;
+  border-left: 2px dashed var(--ink-2);
+}
+.plate {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px 12px;
+  background: var(--paper);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-s);
+  box-shadow: 0 3px 0 var(--depth);
+}
+.plate b {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.plate span {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.plate[data-focus] {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.plate[data-focus] b,
+.plate[data-focus] span {
+  color: var(--paper);
+}
+.plate[data-hop] {
+  margin-top: 26px;
+}
+/* A "board" is a sequence, so its plates are numbered steps. */
+.steps {
+  counter-reset: step;
+}
+.steps .plate {
+  counter-increment: step;
+  padding-left: 52px;
+}
+.steps .plate::before {
+  content: counter(step);
+  position: absolute;
+  left: 12px;
+  top: 9px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font: 800 0.8125rem/1 var(--f-text);
+}
+.steps .plate[data-focus]::before {
+  background: var(--paper);
+  color: var(--ink);
+}
+.steps::before {
+  left: 24px;
+}
+.callout {
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  font-weight: 700;
+  background: var(--paper-2);
+  border-radius: var(--r-s);
+}
+.page .callout {
+  max-width: none;
+}
+
+/* Screenshots: phone shots side by side, web shots full width. */
+.screens {
+  margin: 28px 0 0;
+}
+.screens ul {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+.screens-phone ul {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.screens img {
+  width: 100%;
+  background: var(--paper);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-s);
+  box-shadow: 0 3px 0 var(--depth);
+}
+.screens figcaption {
+  margin-top: 12px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+/* Stack chips are flat: they're labels, not buttons. */
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+.chips li {
+  padding: 5px 10px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  background: var(--paper-2);
+  border-radius: var(--r-s);
+}
+
+/* The CV: one sheet of paper. */
+.sheet {
+  margin-top: 8px;
+  padding: 22px 16px 26px;
+  box-shadow: 0 5px 0 var(--depth);
+}
+.sheet h1 {
+  font-size: clamp(2rem, 7vw, 3.25rem);
+}
+.sheet .lede {
+  margin-top: 8px;
+}
+.sheet h2 {
+  margin-top: 40px;
+  padding-bottom: 6px;
+  font-size: clamp(1.5rem, 4.5vw, 1.875rem);
+  border-bottom: 1.5px solid var(--edge);
+}
+.contact {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.contact li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.avail::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2e8b57;
+  border: 1.5px solid var(--edge);
+}
+.sheet-head .avail {
+  margin: 4px 0 14px;
+}
+.entries {
+  list-style: none;
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+}
+.entries h3 {
+  margin: 0;
+}
+.entries .meta {
+  margin: 2px 0 8px;
+}
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rows li {
+  padding: 9px 0;
+  border-top: 1px solid var(--hair);
+}
+.pairs {
+  margin: 0 0 12px;
+}
+.pairs > div {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 2px 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--hair);
+}
+.pairs dt {
+  font-weight: 700;
+}
+.pairs dd {
+  margin: 0;
+}
+@media (max-width: 479px) {
+  .pairs > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 700px) {
+  .sheet {
+    padding: 36px 40px 40px;
+  }
+}
+
+/* Now: each item a block; work in progress carries an inverted chip. */
+.now-list {
+  list-style: none;
+  display: grid;
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+}
+.block {
+  padding: 14px 16px 4px;
+}
+.now-list h2 {
+  margin-bottom: 8px;
+  font-size: 1.375rem;
+  line-height: 1.15;
+}
+.status {
+  display: inline-block;
+  padding: 3px 9px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 999px;
+}
+.page .status {
+  margin-bottom: 8px;
+}
+
+/* The colophon names each face in its own type. */
+.faces {
+  margin: 0 0 12px;
+  padding-left: 1.2em;
+}
+.faces li + li {
+  margin-top: 10px;
+}
+.face-display {
+  font: 400 1.125em/1 var(--f-display);
+}
+
+/* The 404's plan of the site: one block per page. */
+.plan ul {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 0;
+  padding: 0;
+}
+.plan a {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 14px;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--paper);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--r-s);
+  box-shadow: 0 3px 0 var(--depth);
+}
+.plan a:hover {
+  background: var(--paper-2);
 }
 
 @media (prefers-reduced-motion: reduce) {

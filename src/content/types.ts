@@ -231,6 +231,11 @@ export interface HomeUi {
   emailPrefix: string;
   /** The switch for Lite mode: the same content without the world and its play. */
   liteMode: string;
+  /** The theme switch in the footer: its label, then Auto (follows the device), Light and Dark. */
+  theme: string;
+  themeAuto: string;
+  themeLight: string;
+  themeDark: string;
 }
 
 /** Labels for the case-study pages. */
@@ -246,7 +251,6 @@ export interface CaseStudyUi {
   stack: string;
   links: string;
   drawing: string;
-  backHome: string;
   skipLink: string;
   readCaseStudy: string;
 }

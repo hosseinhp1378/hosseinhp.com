@@ -4,9 +4,10 @@ type Props = { screens: NonNullable<CaseStudy["screens"]> };
 
 // What shipped, as screenshots: AVIF with a WebP fallback, real dimensions so
 // nothing shifts, and lazy loading, since the Spike section sits below the fold.
+// Phone shots sit side by side; web shots take the full width.
 export function Screens({ screens }: Props) {
   return (
-    <figure>
+    <figure className={`screens screens-${screens.kind}`}>
       <ul>
         {screens.items.map((s) => (
           <li key={s.src}>

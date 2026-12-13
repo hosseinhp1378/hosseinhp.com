@@ -114,5 +114,7 @@ export const facts: Fact[] = [
   { id: "site.next", forms: ["Next.js 16.5.1"], claim: "The site runs on Next.js 16.5.1", source: "package.json", status: "owner" },
   { id: "site.react", forms: ["React 19.3.1"], claim: "The site runs on React 19.3.1", source: "package.json", status: "owner" },
   { id: "site.model", forms: ["Claude Opus 5.5"], claim: "The site is built with Claude Code running Claude Opus 5.5", source: "BUILD_LOG.md, Phase 0", status: "owner" },
+  { id: "site.three", forms: ["three.js 0.187.0"], claim: "The world is drawn with three.js 0.187.0", source: "package.json", status: "log" },
+  { id: "site.ofl", forms: ["Open Font License 1.1"], claim: "Both fonts are under the SIL Open Font License 1.1", source: "scripts/subset-fonts.py (the Google Fonts sources, OFL 1.1); the fonts' copyright records", status: "log" },
   { id: "site.404", forms: ["404"], claim: "The HTTP status code for an address with no page", source: "RFC 9110, section 15.5.5", status: "owner" },
 ];

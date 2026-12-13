@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageFrame } from "@/components/page/PageFrame";
 import { getContent } from "@/content";
 import { notFound as copy } from "@/content/en/pages";
 import { openGraphBase, sitePaths } from "@/lib/seo";
@@ -28,23 +29,20 @@ export default function NotFound() {
   };
 
   return (
-    <>
-      <a className="skip-link" href="#site-plan">
-        {copy.skipLink}
-      </a>
-      <main>
+    <PageFrame skipTo="site-plan" skipLabel={copy.skipLink} noBack>
+      <header className="page-head">
         <h1>{copy.heading}</h1>
-        <p>{copy.intro}</p>
-        <nav id="site-plan" aria-label={copy.planLabel} tabIndex={-1}>
-          <ul>
-            {sitePaths().map((path) => (
-              <li key={path}>
-                <Link href={path}>{names[path]}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </main>
-    </>
+        <p className="lede">{copy.intro}</p>
+      </header>
+      <nav id="site-plan" className="plan" aria-label={copy.planLabel} tabIndex={-1}>
+        <ul>
+          {sitePaths().map((path) => (
+            <li key={path}>
+              <Link href={path}>{names[path]}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </PageFrame>
   );
 }
