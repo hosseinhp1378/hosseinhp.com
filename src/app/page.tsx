@@ -123,6 +123,62 @@ export default function Home() {
     </section>
   );
 
+  // A card in the world: a pin at home opens it in place of the words
+  // (DESIGN.md, "Home cards"). The same words are in the document below.
+  const worldCard = (k: Card) => (
+    <section key={k.id} className="card" id={`card-${k.id}`} hidden tabIndex={-1} aria-labelledby={`card-${k.id}-h`}>
+      <div className="card-top">
+        <h4 id={`card-${k.id}-h`}>{k.heading}</h4>
+        <button className="btn btn-quiet close" type="button" aria-label={`${ui.close}: ${k.heading}`}>
+          {ui.close}
+        </button>
+      </div>
+      {k.paragraphs.map((p) => (
+        <p key={p}>{p}</p>
+      ))}
+      {k.courses && (
+        <>
+          <ul className="courses">
+            {c.certifications.map((cert) => (
+              <li key={cert.name}>
+                <b>{cert.name}</b>
+                <span>
+                  {cert.issuer}
+                  {cert.issued ? ` · ${cert.issued}` : ""}
+                </span>
+                {cert.verify && (
+                  <a href={cert.verify.href} rel="noopener">
+                    {ui.verify}
+                    <span className="a11y-only">: {cert.name}</span>
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="note">{ui.coursesNote}</p>
+        </>
+      )}
+      {k.projects && (
+        <div className="boxes">
+          {k.projects.map((slug) => {
+            const name = findName(slug);
+            const p = findProject(slug);
+            return (
+              <div key={slug} className="box">
+                <b>{name}</b>
+                <p>{p.kind === "case-study" ? p.study.kicker : p.entry.kicker}</p>
+                <a href={projectHref(slug)}>
+                  {caseStudyUi.readCaseStudy}
+                  <span className="a11y-only">: {name}</span>
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+
   // A place's section opens like its panel in the world: the time of day, the
   // four dots of the day with this place's in orange (the mark's idea), and
   // the heading, turned like the camera frames the place.
@@ -171,6 +227,25 @@ export default function Home() {
           <div className="stage" id="stage">
             <canvas className="gl" aria-hidden="true" />
             <div className="ov">
+              <svg className="lines" id="lines" aria-hidden="true" />
+              <div className="ovg" data-stop="0" inert>
+                {home.props.map(
+                  (prop) =>
+                    prop.opens &&
+                    "card" in prop.opens && (
+                      <button
+                        key={prop.id}
+                        className="pin live"
+                        type="button"
+                        data-prop={prop.id}
+                        aria-controls={`card-${prop.opens.card}`}
+                        aria-expanded="false"
+                      >
+                        {prop.name}
+                      </button>
+                    ),
+                )}
+              </div>
               <div className="ovg" data-stop="2" inert>
                 <div className="scoreboard live" id="scoreboard" role="group" aria-label={play.scoreboard.label}>
                   <div className="sb-side">
@@ -236,6 +311,7 @@ export default function Home() {
                     {p.paragraphs.map((t) => (
                       <p key={t}>{t}</p>
                     ))}
+                    {p.id === "home" && p.hint && <p className="hint">{p.hint}</p>}
                     {p.id === "gym" && (
                       <>
                         <p className="hint" id="play-hint">
@@ -264,6 +340,7 @@ export default function Home() {
                       </p>
                     )}
                   </div>
+                  {p.id === "home" && p.cards.map(worldCard)}
                 </div>
                 <p className="a11y-only">{p.scene}</p>
               </article>

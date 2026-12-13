@@ -690,6 +690,143 @@ button {
   filter: drop-shadow(0 3px 0 rgba(5, 8, 15, 0.45));
 }
 
+/* Pins: label flags stuck into the model. The flag is the button; a stem and
+   a dot mark the part it belongs to. Their colours are fixed, like the stems:
+   they sit on the model, whose light follows the time of day, not the theme. */
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+.lines.on {
+  opacity: 1;
+}
+.lines line {
+  stroke: #1b2333;
+  stroke-width: 1.5;
+}
+.lines circle {
+  fill: #fbfaf6;
+  stroke: #1b2333;
+  stroke-width: 2;
+}
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 11px;
+  font: 700 0.8125rem/1 var(--f-text);
+  color: #1b2333;
+  white-space: nowrap;
+  background: #fbfaf6;
+  border: 1.5px solid #1b2333;
+  border-radius: 999px;
+  box-shadow: 0 2px 0 #1b2333;
+  transition: background-color 120ms;
+}
+/* an invisible hit area 6 px above and below and 4 px to each side: 44 px tall */
+.pin::before {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
+}
+.pin:hover {
+  background: #f1efe8;
+}
+.pin[aria-expanded="true"] {
+  background: #1b2333;
+  color: #fbfaf6;
+}
+
+/* A card takes the place of the words in the same panel. */
+.card[hidden],
+.words[hidden] {
+  display: none;
+}
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.card h4 {
+  margin: 0;
+  font: 400 1.5rem/1.1 var(--f-display);
+}
+.btn-quiet {
+  box-shadow: none;
+  border-color: var(--hair);
+}
+.btn-quiet:active {
+  transform: none;
+  box-shadow: none;
+}
+.card .close {
+  flex: none;
+  min-width: 44px;
+  padding: 0 12px;
+}
+.card .courses {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.card .courses li {
+  display: grid;
+  justify-items: start;
+  padding-top: 8px;
+  border-top: 1px solid var(--hair);
+}
+.card .courses span {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.card .courses a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+.card .note {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.card .boxes {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.card .box {
+  padding: 10px 12px 4px;
+  border: 1.5px solid var(--hair);
+  border-radius: var(--r-s);
+}
+.card .box b {
+  display: block;
+  font-size: 1.0625rem;
+}
+.card .box p {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+}
+.card .box a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+
 /* ---------- The document under the world ----------
    The page without JavaScript, Lite mode and what search engines read: About,
    the day's places as a contents list, then each place's section in journey
@@ -1505,6 +1642,8 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .ovg,
   .ovg.on,
+  .lines,
+  .pin,
   .fade,
   .btn {
     transition: none;

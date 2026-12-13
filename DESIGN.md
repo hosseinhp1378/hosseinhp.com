@@ -412,6 +412,7 @@ With `prefers-reduced-motion: reduce`, read live so a change applies at once:
 
 - The frame loop runs only while the camera, a ball, a charge, the home nudge or an exploded part moves. It stops as soon as they're still, and when the world is scrolled away (an IntersectionObserver on the world, which reads the newest entry). Checked: 0 frames while idle at each place, after a play, and in About.
 - Only one loop ever draws. Each loop has a generation number, and a loop that hasn't drawn for 500 ms counts as stopped, so a dropped loop restarts.
+- A world that shows less than a pixel counts as scrolled away: the observer's view is a pixel smaller at the top and the bottom. Scrolled to About, the world's bottom edge touches the top of the screen, and an observer counts a touching edge as visible (Phase 4.2).
 
 ### The words
 
@@ -595,6 +596,7 @@ The desk at rest is 17,256 triangles and 47 draw calls, the same at 390x844 and 
 - Opening focuses the card, with no scroll. Close, Escape or the same pin closes it and returns the focus to the pin. Another pin swaps it. Arriving at another place closes it.
 - **The home nudge:** the camera eases towards the chosen prop. The view moves 35% of the way to its marker and dollies 12% closer, easing at a rate of 6 a second. It's off with reduced motion.
 - Course rows have a hairline on top. Project boxes have a 1.5 px `--hair` border and a 6 px radius.
+- **Built in Phase 4.2** (`src/world/pins.ts`, `src/world/home.ts`): the cards sit in the home panel after its words, with h4 headings under the place's h3. The words are measured with no card open, and the scroll is measured again when a card changes the place's height.
 
 ### Exploded-view card
 - One card at the desk, filled from content for the chosen part:
@@ -745,7 +747,7 @@ measure.mjs, 2026-12-12, board v3, at 390 px on a 4x-slowed CPU in headless Chro
 
 6. **Where things live.** Decided in the Phase 3 spike, for the home page: the bar, the intro, then `section#world` (the sticky stage and a track of four articles, `#world-home` to `#world-door`, with h3 headings under a hidden h2), then the plain document (`#facts`) with its ids unchanged (`#home` to `#door`). Without JavaScript, and in Lite mode, the world is hidden and the document is the page: a script before the first paint sets `js`, then `world-on` or `lite` on `<html>`, so the world's space is there from the start. With the world running, links to `#home` to `#door` land on the world's places. The Lite switch sits under the intro (its label, "Lite mode", OK'd on 2026-12-13). The inner pages, the document past About and the theme switch (in the footer) were designed in Phase 4.1 (section 10, "Pages and the document"). Still open: the sound toggle and the tier switch sit in the board's spec sheet, which doesn't ship; WORLD.md plans a Quick menu (Ctrl K or ⌘K) with sound and Lite mode, a visible sound toggle, and a 404 page, none of them drawn on the board. Also open: what the world area shows without JavaScript (the board shows an empty stage with the words over it; posters would fit).
 7. **Sound per place.** The board plays the place voices only from the spec sheet. Decide when a place's voice plays (on arrival, once or looped), its level against the play's sounds, and whether the choice is remembered.
-8. **The DOM order of pins.** The pins live in the stage, which comes before the places in the DOM, so after a deep link Tab moves forward into the words and Shift+Tab reaches the pins. CONSTRAINTS wants every object as a real button in DOM order: decide where each place's pins sit in the DOM.
+8. **The DOM order of pins.** Decided in Phase 4.2: the pins live in the stage, in their place's overlay group, like the gym's court button. Tab goes through the bar, then the resting place's pins, then its words (section 7), and groups that aren't resting are `inert`. After a deep link the browser starts Tab at the place's article, so Shift+Tab reaches its pins.
 9. **Posters.** The board's posters were rendered on 2026-12-10 from version 1. They predate v3's phone framing of the gym and the corrected poses, so they don't match v3. Render them from the final scene at build time.
 10. **The banner's font.** Settled in Phase 3: the world loads the display face for the canvas on its own (`document.fonts.load`, with next/font's generated family name) before it draws the banner.
 11. **The world's budget.** Set from the Phase 3 spike in CONSTRAINTS.md ("World chunks"): at most 200 KB gzip loaded later (162.0 KB measured, three.js 0.187 included), 100 draw calls and 30,000 triangles a frame (40 to 57 and about 18,000 measured).

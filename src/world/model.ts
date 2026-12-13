@@ -268,7 +268,7 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
     for (const sx of [-1.05, 1.05]) for (const sz of [-0.25, 0.5]) f.box(sx, -0.12, sz, 0.08, 0.12, 0.08, P.oakDark);
   }
   // The shelf with three course badges (hexagonal tiles, no logos, no text).
-  propMesh("shelf", (root) => {
+  const shelf = propMesh("shelf", (root) => {
     const f = root.sub(M(SHELF.x, SHELF.y, 0.12));
     f.box(0, 0, 0.17, 2.0, 0.07, 0.34, P.oak);
     for (const bx of [-0.75, 0.75]) f.box(bx, -0.18, 0.09, 0.06, 0.18, 0.16, P.oakDark);
@@ -289,7 +289,7 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
     f.cyl(0, 1.4, 0, 0.28, 0.32, P.cream, 8, 0.16);
   }
   // The gaming setup: a desk with a PC, a monitor, a keyboard, a mouse and a headset.
-  propMesh("gaming", (root) => {
+  const gaming = propMesh("gaming", (root) => {
     const f = root.sub(M(GAMING.x, 0.16, GAMING.z));
     f.box(0, 0.72, 0, 1.6, 0.05, 0.72, P.device);
     for (const sx of [-0.75, 0.75]) f.box(sx, 0, 0, 0.06, 0.72, 0.66, P.device2);
@@ -310,6 +310,9 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
     f.box(1.03, 0.06, 0.281, 0.2, 0.42, 0.01, P.device2);
   });
   G.box(GAMING.x + 1.03, 0.16 + 0.48, GAMING.z + 0.29, 0.03, 0.03, 0.01, "#9EC9E8");
+  // The pins' anchors (DESIGN.md, section 7): the shelf's middle badge, and the gaming monitor's screen.
+  mark("shelf", shelf, SHELF.x, SHELF.y + 0.347, 0.12 + 0.262);
+  mark("gaming", gaming, GAMING.x, 0.16 + 1.28, GAMING.z - 0.126);
 
   await pause();
 
@@ -658,6 +661,8 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
   lapScreen.rotation.x = -0.3;
   lapLaptop.add(lapScreen);
   lapLaptop.userData.prop = "laptop";
+  // the back of the lid, which the camera sees
+  mark("laptop", lapLaptop, 0, 0.1165, -0.1315);
   scene.add(lapLaptop);
   // The envelope (his CV), in his hand at the door, drawn unlit so it reads at night.
   const envelope = part((f) => {

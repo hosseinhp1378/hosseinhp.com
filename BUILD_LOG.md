@@ -926,3 +926,26 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - **Lighthouse,** mobile at 360 px, median of 3:
     - home: 99, 100, 100, 100 (LCP 0.9 s, TBT 130 to 140 ms, CLS 0);
     - Photo Shark's case study and the CV: 100 in all four (LCP 0.8 s, TBT 10 ms).
+
+### 2026-12-13 · Phase 4.2: home
+
+- **The pins** (`src/world/pins.ts`), ported from board v3:
+  - The shelf, the laptop and the gaming setup carry markers at the board's coordinates (the middle badge, the back of the laptop's lid, the gaming monitor's screen).
+  - A place's pins are laid out once per place and screen size from the camera at rest, kept clear of each other and inside the free frame. Every frame after that, each pin follows its marker, and its stem and dot are drawn in one SVG.
+  - Only the resting place's group is live; the others are `inert`.
+- **Home** (`src/world/home.ts`): the three pins open "What I'm learning", "My own projects" and "Games" in place of the place's words.
+  - Opening a card focuses it without scrolling. Close, Escape or the same pin closes it and gives the focus back to the pin; another pin swaps it; arriving at another place closes it.
+  - The home nudge eases the view towards the prop, and stays off with reduced motion.
+  - The words are still measured with no card open, so a card never moves the model. A ResizeObserver measures the scroll again when a card makes the place taller.
+- **Decided:** the pins live in the stage, like the gym's court button (DESIGN.md, item 8).
+- **The ray check** is now a debug hook (`__world.rays()`) and a test: a ray from the camera through each dot hits that pin's own prop first. All three pass at 360 px.
+- **What failed, and how it was fixed:**
+  - The pin test timed out. Playwright retries a click on a moving element by scrolling it into view, and a pin still moving with the nudge sits in the sticky stage, so the page scrolled to the top. The test now waits until the view is still. The probe's `running` now turns on as soon as a frame is requested, so that wait can't end before the nudge starts.
+  - The idle check failed after the change. Scrolled to About, the world's bottom edge touched the top of the screen, and IntersectionObserver counts a touching edge, or a fraction of a pixel, as visible. The camera kept flying to the door off-screen. The observer's view is now a pixel smaller at the top and the bottom.
+- **Tests added** (5, in `tests/world.spec.ts`):
+  - the ray check, each card with its focus and Escape;
+  - empty taps moving neither the page nor the focus;
+  - an open card growing the page instead of trapping the scroll;
+  - the nudge, and no nudge with reduced motion;
+  - axe with a card open.
+- **Checks:** `npm run check:task` passes, with 59 browser tests. INP 64 ms at 4x CPU; world chunks 164.5 KB of 200.

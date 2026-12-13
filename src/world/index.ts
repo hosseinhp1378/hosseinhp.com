@@ -2,11 +2,13 @@
 // filmed by a camera that follows the native scroll. It's loaded after the
 // page's content (components/world/WorldLoader.tsx) and only adds to the HTML:
 // every word here is also in the document under it.
-import { Box3, PerspectiveCamera, Vector3 } from "three";
+import { Box3, Mesh, PerspectiveCamera, Raycaster, Vector2, Vector3, type Material, type Object3D } from "three";
 import { fitPose, makeRig, STOPS, type Pose, type Rect } from "./camera";
 import { makeGym, type GymCopy } from "./gym";
+import { makeHome } from "./home";
 import { makeLights } from "./light";
 import { buildModel } from "./model";
+import { makePins } from "./pins";
 import { autoTier, makeRenderer, TIERS, type TierName } from "./render";
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -23,7 +25,20 @@ const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = docu
 };
 
 /** Debug hooks for the Playwright checks (frames drawn, the camera's place). */
-type Probe = { frames: number; u: number; settled: number; running: boolean; tier: TierName; calls: number; tris: number; triangles: number; liberoPx: number; ready: boolean };
+type Probe = {
+  frames: number;
+  u: number;
+  settled: number;
+  running: boolean;
+  tier: TierName;
+  calls: number;
+  tris: number;
+  triangles: number;
+  liberoPx: number;
+  ready: boolean;
+  /** For each pin's dot: does a ray from the camera through it hit that pin's own object first? (DESIGN.md, section 7) */
+  rays?: () => { id: string; hit: string; ok: boolean }[];
+};
 
 export async function startWorld(): Promise<World | null> {
   const root = document.documentElement;
@@ -33,7 +48,12 @@ export async function startWorld(): Promise<World | null> {
   const bar = $("#bar");
   const places = [...document.querySelectorAll<HTMLElement>(".place")];
   const panels = places.map((p) => $(".panel", p));
-  const gymGroup = $(".ovg[data-stop='2']", stage);
+  // One overlay group per place, by its place's index (the desk and the door join in Phase 4).
+  const groups = [...stage.querySelectorAll<HTMLElement>(".ovg")];
+  const groupAt: HTMLElement[] = [];
+  for (const g of groups) groupAt[Number(g.dataset.stop)] = g;
+  const lines = $<SVGSVGElement>("#lines", stage);
+  const track = $(".track", world);
   const scoreboard = $("#scoreboard");
   const fade = $(".fade", stage);
   const mark = document.querySelector<SVGElement>(".bar .mark");
@@ -83,6 +103,8 @@ export async function startWorld(): Promise<World | null> {
     if (loop.running && performance.now() - loop.last > 500) loop.running = false;
     if (!loop.running && loop.visible) {
       loop.running = true;
+      // the probe says so at once, before the first frame draws
+      probe.running = true;
       loop.last = performance.now();
       const gen = ++loop.gen;
       requestAnimationFrame((t) => tick(t, gen));
@@ -113,6 +135,20 @@ export async function startWorld(): Promise<World | null> {
     },
   });
 
+  const pins = makePins(groupAt, lines, model.marks);
+  const home = makeHome({
+    group: groupAt[0],
+    panel: panels[0],
+    atHome: () => loop.settled === 0,
+    reduced: () => reduced,
+    anchorOf: (id) => pins.anchorOf(id).clone(),
+    animate: (step) => {
+      loop.anim.add(step);
+      request();
+    },
+    signal,
+  });
+
   // The free part of the screen for a place: right of the words on wide
   // screens, above them on phones (DESIGN.md, Framing).
   const barH = () => bar.getBoundingClientRect().height;
@@ -131,11 +167,15 @@ export async function startWorld(): Promise<World | null> {
         p.style.removeProperty("--frame-h");
         return;
       }
-      const result = i === 2 ? $("#result") : null;
-      const had = !!result && !result.hidden;
-      if (result && had) result.hidden = true;
+      // the words are measured with no card or result open, so opening one never moves the model
+      const shown = [...panels[i].querySelectorAll<HTMLElement>(".card:not([hidden]), #result:not([hidden])")];
+      const words = panels[i].querySelector<HTMLElement>(".words");
+      const wordsHidden = !!words?.hidden;
+      for (const el of shown) el.hidden = true;
+      if (words) words.hidden = false;
       const ph = panels[i].offsetHeight;
-      if (result && had) result.hidden = false;
+      for (const el of shown) el.hidden = false;
+      if (words) words.hidden = wordsHidden;
       frameH[i] = Math.round(Math.max(frameTop(i) + MIN_MODEL[i] + 12, view.H - ph - 12));
       p.style.setProperty("--frame-h", `${frameH[i]}px`);
     });
@@ -185,6 +225,7 @@ export async function startWorld(): Promise<World | null> {
     measureFrames();
     measureScroll();
     computePoses();
+    pins.clear();
     rig.state.uTarget = uForScroll(scrollY);
     layoutGym();
     request();
@@ -211,6 +252,8 @@ export async function startWorld(): Promise<World | null> {
     for (let i = 0; i < 4; i++) if (Math.abs(u - (i + 1)) < 0.004 && Math.abs(uTarget - (i + 1)) < 0.004) at = i;
     if (at !== loop.settled) {
       if (loop.settled === 2) gym.leave();
+      // arriving at another place closes an open card
+      if (at >= 1 && home.isOpen) home.close(false);
       loop.settled = at;
       places.forEach((p, i) => p.toggleAttribute("data-on", i === at));
       root.dataset.place = at >= 0 ? (["home", "desk", "gym", "door"] as const)[at] : "";
@@ -255,10 +298,22 @@ export async function startWorld(): Promise<World | null> {
     Object.assign(court.style, { width: `${Math.round(x1 - x0)}px`, height: `${Math.round(y1 - y0)}px`, transform: `translate(${Math.round(x0)}px, ${Math.round(y0)}px)` });
     gym.layout(safe);
   };
+  // Every frame: only the resting place's group is on, and its pins follow the
+  // model. After leaving, the last place's pins keep following while they fade.
   const positionOverlays = () => {
-    const show = loop.visible && rig.poses.length > 0 && loop.settled === 2;
-    gymGroup.classList.toggle("on", show);
-    if (gymGroup.inert === show) gymGroup.inert = !show;
+    const at = loop.settled;
+    const live = loop.visible && rig.poses.length > 0;
+    const show = live && at >= 0;
+    for (const g of groups) {
+      const on = show && Number(g.dataset.stop) === at;
+      g.classList.toggle("on", on);
+      if (g.inert === on) g.inert = !on;
+    }
+    lines.classList.toggle("on", show && at !== 2);
+    if (show && at !== 2 && (pins.layout.stop !== at || pins.layout.W !== view.W || pins.layout.H !== view.H)) pins.place(at, rig.poses[at + 1], view.W, view.H);
+    // the gym has no pins: its court and scoreboard are laid out on their own
+    if (!live || (show && at === 2)) pins.clear();
+    else if (pins.layout.stop >= 0) pins.follow(camera, view.W, view.H);
   };
 
   const lightU = (u: number) => (u <= 1 ? lerp(-0.6, 0, u) : u - 1);
@@ -266,6 +321,7 @@ export async function startWorld(): Promise<World | null> {
     const u = rig.state.u;
     lights.at(lightU(u), TIERS[renderer.tier].lights);
     const live = rig.poseAt(u);
+    home.nudgePose(live, u);
     rig.apply(camera, view.W, view.H);
     model.placeHero(u > 0.5 ? Math.round(clamp(u, 1, 4)) - 1 : 0);
     lights.aim(live.target, rig.lerpStops(u, "shadowR"));
@@ -355,13 +411,49 @@ export async function startWorld(): Promise<World | null> {
   addEventListener("hashchange", () => {
     loop.jumpUntil = performance.now() + 600;
   }, { signal });
-  const seen = new IntersectionObserver((es) => {
-    // several quick jumps can queue several entries: the last one is the current state
-    loop.visible = es[es.length - 1].isIntersecting;
-    if (loop.visible) request();
-    else positionOverlays();
-  });
+  // A world that shows less than a pixel (its edge just touching the screen's,
+  // as when About is scrolled to the top) counts as scrolled away.
+  const seen = new IntersectionObserver(
+    (es) => {
+      // several quick jumps can queue several entries: the last one is the current state
+      loop.visible = es[es.length - 1].isIntersecting;
+      if (loop.visible) request();
+      else positionOverlays();
+    },
+    { rootMargin: "-1px 0px" },
+  );
   seen.observe(world);
+  probe.rays = () => {
+    const rc = new Raycaster();
+    const targets: Object3D[] = [];
+    const shown = (o: Object3D) => {
+      for (let n: Object3D | null = o; n; n = n.parent) if (!n.visible) return false;
+      return true;
+    };
+    model.scene.traverse((o) => {
+      if (!(o instanceof Mesh) || !shown(o)) return;
+      const m = o.material as Material & { isShadowMaterial?: boolean };
+      if (m.colorWrite !== false && !m.isShadowMaterial) targets.push(o);
+    });
+    return [...lines.querySelectorAll("circle")].map((c) => {
+      const x = Number(c.getAttribute("cx"));
+      const y = Number(c.getAttribute("cy"));
+      rc.setFromCamera(new Vector2((x / view.W) * 2 - 1, 1 - (y / view.H) * 2), camera);
+      const hit = rc.intersectObjects(targets, false)[0];
+      let owner = "";
+      for (let n: Object3D | null = hit?.object ?? null; n && !owner; n = n.parent) owner = (n.userData.prop as string | undefined) ?? "";
+      const id = c.getAttribute("data-anchor") ?? "";
+      return { id, hit: owner || (hit ? "the model around it" : "nothing"), ok: owner === id };
+    });
+  };
+  // An open card changes its place's height: measure the scroll again, without moving the page.
+  const grown = new ResizeObserver(() => {
+    if (!rig.poses.length) return;
+    measureScroll();
+    rig.state.uTarget = uForScroll(scrollY);
+    request();
+  });
+  grown.observe(track);
   rmq.addEventListener("change", (e) => {
     reduced = e.matches;
     request();
@@ -374,6 +466,7 @@ export async function startWorld(): Promise<World | null> {
     loop.gen++;
     ac.abort();
     seen.disconnect();
+    grown.disconnect();
     renderer.dispose();
     delete root.dataset.world;
     delete root.dataset.place;

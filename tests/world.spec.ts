@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { getContent } from "../src/content";
 
@@ -143,4 +144,112 @@ test("the play is labelled: the court, the scoreboard, the live outcome and each
   await expect(page.getByRole("group", { name: c.world.play.scoreboard.label })).toBeVisible();
   await expect(page.locator("#outcome")).toHaveAttribute("role", "status");
   for (const p of c.world.places) await expect(page.locator(`#world-${p.id}`)).toContainText(p.scene);
+});
+
+// Home (DESIGN.md, sections 7 and 10): pins stuck into the model open the
+// three home cards.
+test.describe("home", () => {
+  const homePins = c.world.places[0].props.filter((p) => p.opens && "card" in p.opens);
+  const dots = (page: Page) =>
+    page.evaluate(() => [...document.querySelectorAll("#lines circle")].map((d) => [Number(d.getAttribute("cx")), Number(d.getAttribute("cy"))]));
+
+  test("each pin's dot sits on its own prop, and each pin opens its card", async ({ page }) => {
+    await open(page);
+    await goTo(page, "home");
+    const rays = await page.evaluate(() => (window as unknown as { __world: { rays: () => { id: string; hit: string; ok: boolean }[] } }).__world.rays());
+    expect(rays.map((r) => r.id).sort()).toEqual(homePins.map((p) => p.id).sort());
+    for (const r of rays) expect(r.ok, `the ray through ${r.id}'s dot hits ${r.hit}`).toBe(true);
+
+    const y = await page.evaluate(() => scrollY);
+    for (const prop of homePins) {
+      // Wait for the nudge to end: Playwright retries a click on a moving
+      // element by scrolling it into view, and a pin in the sticky stage
+      // would scroll the page away from home.
+      await page.waitForFunction(() => !(window as unknown as { __world: Probe }).__world.running, null, { timeout: 5_000 });
+      const pin = page.getByRole("button", { name: prop.name, exact: true });
+      await pin.click();
+      const card = page.locator(`#card-${(prop.opens as { card: string }).card}`);
+      await expect(card).toBeVisible();
+      await expect(card).toBeFocused();
+      await expect(pin).toHaveAttribute("aria-expanded", "true");
+      // opening a card never moves the page
+      expect(await page.evaluate(() => scrollY)).toBe(y);
+    }
+    // Escape closes the card and gives the focus back to its pin
+    await page.keyboard.press("Escape");
+    const last = page.getByRole("button", { name: homePins[homePins.length - 1].name, exact: true });
+    await expect(last).toBeFocused();
+    await expect(last).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator(".panel .card:not([hidden])")).toHaveCount(0);
+    // once the nudge has eased back, nothing draws
+    await page.waitForFunction(() => !(window as unknown as { __world: Probe }).__world.running, null, { timeout: 5_000 });
+    expect(await framesOver(page, 600)).toBe(0);
+  });
+
+  test("a tap that misses every pin moves neither the page nor the focus", async ({ page }) => {
+    await open(page);
+    await goTo(page, "home");
+    const before = await page.evaluate(() => ({ y: scrollY, focus: document.activeElement?.tagName }));
+    const boxes = await page.evaluate(() =>
+      [...document.querySelectorAll(".ovg[data-stop='0'] .pin, #world-home .panel, #bar")].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { x0: r.left - 12, y0: r.top - 12, x1: r.right + 12, y1: r.bottom + 12 };
+      }),
+    );
+    const size = page.viewportSize() ?? { width: 360, height: 800 };
+    let taps = 0;
+    for (const fx of [0.15, 0.5, 0.85]) {
+      for (const fy of [0.25, 0.45, 0.6]) {
+        const x = size.width * fx;
+        const yy = size.height * fy;
+        if (boxes.some((b) => x >= b.x0 && x <= b.x1 && yy >= b.y0 && yy <= b.y1)) continue;
+        await page.mouse.click(x, yy);
+        taps++;
+      }
+    }
+    expect(taps).toBeGreaterThan(3);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => ({ y: scrollY, focus: document.activeElement?.tagName }))).toEqual(before);
+  });
+
+  test("an open card grows the page instead of trapping the scroll", async ({ page }) => {
+    await open(page);
+    await goTo(page, "home");
+    await page.getByRole("button", { name: homePins[0].name, exact: true }).click();
+    const card = page.locator(`#card-${(homePins[0].opens as { card: string }).card}`);
+    await expect(card).toBeVisible();
+    const box = await card.boundingBox();
+    if (!box) throw new Error("the card has no box");
+    const y = await page.evaluate(() => scrollY);
+    await page.mouse.move(box.x + box.width / 2, box.y + 20);
+    await page.mouse.wheel(0, 240);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y);
+  });
+
+  test("the home nudge eases the view towards the prop, and stays off with reduced motion", async ({ browser }) => {
+    for (const reducedMotion of ["no-preference", "reduce"] as const) {
+      const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, reducedMotion });
+      const page = await ctx.newPage();
+      await open(page);
+      await goTo(page, "home");
+      const before = await dots(page);
+      await page.getByRole("button", { name: homePins[0].name, exact: true }).click();
+      await page.waitForTimeout(1200);
+      const after = await dots(page);
+      const moved = Math.max(...after.map((d, i) => Math.hypot(d[0] - before[i][0], d[1] - before[i][1])));
+      if (reducedMotion === "reduce") expect(moved, "the dots stay put").toBeLessThan(0.5);
+      else expect(moved, "the dots follow the nudged view").toBeGreaterThan(4);
+      await ctx.close();
+    }
+  });
+
+  test("home has no serious axe violations with a card open", async ({ page }) => {
+    await open(page);
+    await goTo(page, "home");
+    await page.getByRole("button", { name: homePins[1].name, exact: true }).click();
+    await expect(page.locator(".panel .card:not([hidden])")).toHaveCount(1);
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    const serious = violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+    expect(serious).toEqual([]);
+  });
 });
