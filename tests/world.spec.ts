@@ -366,6 +366,9 @@ test.describe("door, map and now line", () => {
     await expect(places.first()).toBeFocused();
     await expect(places.nth(3)).toContainText(c.world.map.youAreHere);
     await expect(places.nth(1)).toContainText(c.world.map.usuallyHere);
+    // the map says the time it goes by, and its rows leave out the story's times of day
+    await expect(dialog.locator(".map-now")).toHaveText(`It's Wednesday, 15:10 in Padova. ${c.world.rhythm.slots[0].line}`);
+    for (const place of c.world.places) await expect(dialog.getByRole("navigation")).not.toContainText(place.time);
     // Escape closes it, and the focus goes back to the Map button
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
@@ -377,6 +380,18 @@ test.describe("door, map and now line", () => {
     await page.waitForFunction(() => (window as unknown as { __world: Probe }).__world.settled === 1, null, { timeout: 15_000 });
     await expect(mapButton).toBeFocused();
     expect(await page.evaluate(() => location.hash)).toBe("#desk");
+  });
+
+  test("on a Sunday night the map says the time, and that he's usually at home", async ({ page }) => {
+    // 19:52 UTC on Sunday 13 December 2026 is 20:52 in Padova
+    await page.clock.setFixedTime(new Date("2026-12-13T19:52:00Z"));
+    await open(page);
+    await page.getByRole("button", { name: `${c.world.map.label}: ${c.world.map.open}` }).click();
+    const dialog = page.getByRole("dialog", { name: c.world.name });
+    await expect(dialog).toHaveAccessibleDescription(`It's Sunday, 20:52 in Padova. ${c.world.rhythm.otherwise.line}`);
+    const home = dialog.getByRole("navigation").getByRole("link").first();
+    await expect(home).toContainText(c.world.map.usuallyHere);
+    await expect(home).not.toContainText(c.world.places[0].time);
   });
 });
 

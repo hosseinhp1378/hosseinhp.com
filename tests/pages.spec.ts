@@ -50,6 +50,19 @@ test("the client router into the home page starts the world", async ({ page }) =
   await page.waitForFunction(() => (window as unknown as { __world?: { frames: number } }).__world?.frames, null, { timeout: 15_000 });
 });
 
+test("the client router into the home page fills the now line", async ({ page }) => {
+  // 14:10 UTC on Wednesday 16 December 2026 is 15:10 in Padova: the office
+  await page.clock.setFixedTime(new Date("2026-12-16T14:10:00Z"));
+  await page.goto("/cv");
+  await page.evaluate(() => ((window as unknown as { stayed: boolean }).stayed = true));
+  await page.locator("main").getByRole("link", { name: pageFrame.backHome, exact: true }).click();
+  await page.waitForURL((u) => u.pathname === "/");
+  expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
+  const office = c.world.rhythm.slots[0];
+  await expect(page.locator("#now-line")).toHaveText(`It's Wednesday, 15:10 in Padova. ${office.line}`);
+  await expect(page.locator("html")).toHaveAttribute("data-usually", office.place);
+});
+
 test("leaving the home page through the client router stops the world", async ({ page }) => {
   await page.goto("/");
   await page.waitForFunction(() => (window as unknown as { __world?: { ready: boolean } }).__world?.ready, null, { timeout: 15_000 });

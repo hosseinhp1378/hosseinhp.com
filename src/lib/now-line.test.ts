@@ -75,3 +75,29 @@ test("just after midnight reads 00, not 24", () => {
   const r = at("2026-12-15T23:05:00Z");
   assert.match(r.text, /^It's Wednesday, 00:05 in Padova\. /);
 });
+
+test("run again, as when the client router brings the home page back, it fills the line and keeps one clock", () => {
+  let clocks = 0;
+  let text = "";
+  const line = {
+    replaceChildren: (...nodes: (string | { textContent: string })[]) => {
+      text = nodes.map((n) => (typeof n === "string" ? n : n.textContent)).join("");
+    },
+  };
+  const fixed = Date.parse("2026-12-16T14:10:00Z");
+  class FixedDate extends Date {
+    constructor() {
+      super(fixed);
+    }
+  }
+  const context = {
+    document: { getElementById: () => line, createElement: () => ({ textContent: "" }), documentElement: { setAttribute: () => {} } },
+    Date: FixedDate,
+    setInterval: () => ++clocks,
+  };
+  runInNewContext(nowLineScript(world.rhythm), context);
+  text = "";
+  runInNewContext(nowLineScript(world.rhythm), context);
+  assert.equal(text, `It's Wednesday, 15:10 in Padova. ${office.line}`);
+  assert.equal(clocks, 1);
+});

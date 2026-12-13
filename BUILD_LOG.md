@@ -1015,3 +1015,14 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - **Tests:** the existing no-WebGL test still passes unchanged. A new one checks the poster at home and at the desk, a pin opening its card, and the desk's layer list.
 - **Checks:** `npm run check:task` passes (73 browser tests, 14 unit tests, INP 48 ms), and `npm run test:cls` passes on all 16 runs.
   - Scripts loaded later total 186.0 KB of 200, with the posters' small chunk counted, though a visitor loads either it or the world.
+
+### 2026-12-13 · The door, the Map, the now line and the posters, shown
+
+- **His verdict** over Wi-Fi: "the door is fine"; "the map si fine but for some reason the time is totally wrong! for example now is night but it shows that I am in home now! (next to home is written morning)"; "apart from those the rest are totally fine! so you can go next". The rest covers the three joined accessible names and the gym without its play in poster mode.
+- **What was wrong:** the clock was right. At 20:52 on a Sunday in Padova his week says he's usually at home, so the map's "I'm usually here now" chip sat on Home. But that row also showed the story's time of day for Home, "Morning", so the chip read as the wrong time.
+- **The fix** (`src/components/world/MapControl.tsx`): the rows lose their times of day, and the map shows the now line's sentence between the plan and the list ("It's Sunday, 20:52 in Padova. I'm usually at home, or spending time with my wife."), as the dialog's description.
+- **Found on the way:** when the client router brought the home page back (an inner page's Back link, or the name in the bar), the now line stayed empty and the map lost where he usually is. React doesn't run an inline script it renders itself.
+  - `src/lib/now-line.ts` now keeps the line's code as one function. The page inlines it from its source text, and `NowLineAfterNav` runs it when the client router renders the page. One clock serves the document.
+  - The built page's inline script still fills the line on its own, checked with every Next.js chunk blocked.
+- **Tests added:** the map's sentence and no times in its rows; his case, a Sunday at 20:52; the now line after the client router; the script run twice keeps one clock.
+- **Checks:** `npm run check:task` passes (75 browser tests, 15 unit tests). INP measured 80 ms in that run, on the copy button clicked just after the page loads (the interaction I'm watching); three runs after it measured 40 ms. Our initial code on home is 10.0 KB (W1 allows 15).

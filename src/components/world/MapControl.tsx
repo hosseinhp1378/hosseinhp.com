@@ -8,8 +8,11 @@ import type { PlaceId } from "@/content/types";
 // usually is right now. Every place is a link, so the map doubles as the
 // contents for the keyboard and screen readers. Without JavaScript the control
 // stays a link to the contents list in the document.
+// "Right now" is the real clock, so the map says the time it goes by (the now
+// line's sentence) and the rows leave out the story's times of day: at night
+// he's usually at home, which the story visits in the morning.
 
-type Place = { id: PlaceId; heading: string; time: string };
+type Place = { id: PlaceId; heading: string };
 type Labels = { label: string; open: string; close: string; title: string; youAreHere: string; usuallyHere: string; closeShort: string };
 type Props = { labels: Labels; places: Place[] };
 
@@ -34,7 +37,7 @@ export function MapControl({ labels, places }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const [marks, setMarks] = useState({ here: -1, usual: -1 });
+  const [marks, setMarks] = useState({ here: -1, usual: -1, when: "", where: "" });
 
   // Once open, the first place takes the focus.
   useEffect(() => {
@@ -45,7 +48,11 @@ export function MapControl({ labels, places }: Props) {
     const root = document.documentElement;
     // where the camera is: the place the mark's orange dot sits on, when the world runs
     const at = root.classList.contains("world-on") ? Number(document.querySelector<SVGElement>(".bar .mark")?.dataset.at ?? -1) : -1;
-    setMarks({ here: at, usual: ORDER.indexOf((root.dataset.usually ?? "") as PlaceId) });
+    // the now line as the intro says it: the day and the time in bold, then where he usually is
+    const line = document.getElementById("now-line");
+    const when = line?.querySelector("b")?.textContent ?? "";
+    const where = (line?.textContent ?? "").slice(when.length).trim();
+    setMarks({ here: at, usual: ORDER.indexOf((root.dataset.usually ?? "") as PlaceId), when, where });
     dialog.current?.showModal();
     setOpen(true);
   };
@@ -89,6 +96,7 @@ export function MapControl({ labels, places }: Props) {
         className="map"
         id="map-dialog"
         aria-labelledby="map-dialog-h"
+        aria-describedby={marks.when ? "map-dialog-now" : undefined}
         onClose={() => setOpen(false)}
         onClick={(e) => {
           // a click on the backdrop closes it
@@ -122,6 +130,11 @@ export function MapControl({ labels, places }: Props) {
               );
             })}
           </svg>
+          {marks.when && (
+            <p className="map-now" id="map-dialog-now">
+              <b>{marks.when}</b> {marks.where}
+            </p>
+          )}
           <nav aria-label={labels.label}>
             <ol>
               {places.map((place, i) => (
@@ -132,7 +145,6 @@ export function MapControl({ labels, places }: Props) {
                     </span>
                     <span className="t">
                       <b>{place.heading}</b>
-                      <span>{place.time}</span>
                       {i === marks.here && <em className="here">{labels.youAreHere}</em>}
                       {i === marks.usual && <em>{labels.usuallyHere}</em>}
                     </span>

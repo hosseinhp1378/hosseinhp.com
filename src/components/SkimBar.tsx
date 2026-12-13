@@ -66,7 +66,7 @@ export function SkimBar({ home = false, at = 0 }: Props) {
                 youAreHere: world.map.youAreHere,
                 usuallyHere: world.map.usuallyHere,
               }}
-              places={world.places.map((p) => ({ id: p.id, heading: p.heading, time: p.time }))}
+              places={world.places.map((p) => ({ id: p.id, heading: p.heading }))}
             />
           ) : (
             <Link className="btn" href="/#map">

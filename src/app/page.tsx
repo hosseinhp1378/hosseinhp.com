@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { CopyEmail } from "@/components/CopyEmail";
 import { DayDots } from "@/components/DayDots";
+import { NowLineAfterNav } from "@/components/NowLineAfterNav";
 import { SkimBar } from "@/components/SkimBar";
 import { ProfileJsonLd } from "@/components/seo/JsonLd";
 import { WORLD_FLAGS, WorldLoader } from "@/components/world/WorldLoader";
@@ -8,7 +9,7 @@ import { ExplodedList } from "@/components/work/ExplodedList";
 import { getContent } from "@/content";
 import type { Card, Place, PlaceId, ProjectSlug, Prop, Stat } from "@/content/types";
 import { hashRedirect } from "@/lib/hash-redirect";
-import { nowLineScript } from "@/lib/now-line";
+import { nowData, nowLineScript } from "@/lib/now-line";
 import { HEADING_TURN, PLACES } from "@/lib/places";
 import { findProject, projectHref } from "@/lib/projects";
 
@@ -310,6 +311,7 @@ export default function Home() {
           {/* Filled before the first paint by the script after it; React leaves its children alone. */}
           <p className="now-line" id="now-line" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
           <script dangerouslySetInnerHTML={{ __html: nowLineScript(world.rhythm) }} />
+          <NowLineAfterNav data={nowData(world.rhythm)} />
           <p className="tour">{world.intro}</p>
           <p className="lite-row">
             <WorldLoader label={ui.liteMode} />

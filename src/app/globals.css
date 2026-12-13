@@ -1030,6 +1030,16 @@ dialog.map::backdrop {
   border-radius: var(--r-s);
   font-family: var(--f-text);
 }
+/* The now line's sentence: the time the "I'm usually here now" chip goes by. */
+.map-now {
+  margin: 10px 2px 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.map-now b {
+  color: var(--ink);
+}
 .map ol {
   list-style: none;
   display: grid;
@@ -1075,10 +1085,6 @@ dialog.map::backdrop {
 }
 .map .t b {
   font: 400 1.25rem/1.1 var(--f-display);
-}
-.map .t span {
-  font-size: 0.875rem;
-  color: var(--ink-2);
 }
 .map .t em {
   padding: 2px 6px;
