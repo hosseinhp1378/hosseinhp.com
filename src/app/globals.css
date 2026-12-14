@@ -189,13 +189,24 @@ button {
 .btn[aria-pressed="true"] {
   background: var(--paper-2);
 }
-.btn-accent,
-.btn-accent:hover {
+.btn-accent {
   background: var(--accent);
   color: var(--on-accent);
 }
+/* lighter on hover: the ink text gains contrast */
+.btn-accent:hover {
+  background: color-mix(in srgb, var(--accent), white 12%);
+}
+/* Hover and pressed states that aren't colour alone: a link's underline
+   thickens, and the other controls sink like the buttons. */
+a:hover {
+  text-decoration-thickness: 2px;
+}
+a:active {
+  text-decoration-thickness: 3px;
+}
 
-/* ---------- The skim bar ---------- */
+/* The skim bar */
 .bar {
   position: sticky;
   top: 0;
@@ -332,13 +343,18 @@ button {
   }
 }
 
-/* ---------- The intro ---------- */
+/* The intro */
 .intro {
   max-width: 1440px;
   margin: 0 auto;
   padding: 28px 16px 20px;
   display: grid;
   gap: 10px;
+}
+/* Without the world the document follows right under the intro, so they
+   share its column. */
+html:not(.world-on) .intro {
+  max-width: 1120px;
 }
 .intro h1 {
   margin: 0;
@@ -388,7 +404,7 @@ button {
   }
 }
 
-/* ---------- The world ----------
+/* The world
    It shows only when the pre-paint script turned it on (JavaScript on, Lite
    off), so its space is there from the first paint. Without it, the document
    is the page. */
@@ -807,6 +823,14 @@ button {
 .pin:hover {
   background: #f1efe8;
 }
+/* `translate` adds to the position the script sets in `transform` */
+.pin:active {
+  translate: 0 2px;
+  box-shadow: 0 0 0 #1b2333;
+}
+.pin.tab:active {
+  translate: 0 1px;
+}
 a.pin {
   text-decoration: none;
 }
@@ -822,6 +846,9 @@ a.pin {
 }
 .pin.plate:hover {
   background: #efdfb3;
+}
+.pin.plate:active {
+  box-shadow: 0 1px 0 #6b5420;
 }
 .lines line.plate {
   stroke: #6b5420;
@@ -937,6 +964,7 @@ a.pin {
 .btn-quiet:active {
   transform: none;
   box-shadow: none;
+  background: var(--hair);
 }
 .card .close {
   flex: none;
@@ -1251,7 +1279,7 @@ dialog.qm::backdrop {
   display: none;
 }
 
-/* ---------- The document under the world ----------
+/* The document under the world
    The page without JavaScript, Lite mode and what search engines read: About,
    the day's places as a contents list, then each place's section in journey
    order. Text sits on the ground; projects, results and the contents rows are
@@ -1335,6 +1363,10 @@ dialog.qm::backdrop {
   border: 1.5px solid var(--edge);
   border-radius: var(--r-s);
   box-shadow: 0 3px 0 var(--depth);
+}
+.day-nav a:active {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 var(--depth);
 }
 .day-nav a:hover {
   background: var(--paper-2);
@@ -1454,6 +1486,13 @@ dialog.qm::backdrop {
   font-weight: 700;
   cursor: pointer;
   list-style: none;
+}
+.how summary:hover {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.18em;
+}
+.how summary:active {
+  translate: 0 1px;
 }
 .how summary::-webkit-details-marker {
   display: none;
@@ -1575,7 +1614,7 @@ dialog.qm::backdrop {
   font-weight: 700;
 }
 
-/* ---------- The footer: who built it, the colophon and the theme ---------- */
+/* The footer: who built it, the colophon and the theme */
 .foot {
   scroll-snap-align: end;
   display: flex;
@@ -1629,12 +1668,15 @@ dialog.qm::backdrop {
 .seg button:hover {
   background: var(--paper-2);
 }
+.seg button:active {
+  translate: 0 1px;
+}
 .seg button[aria-pressed="true"] {
   background: var(--ink);
   color: var(--paper);
 }
 
-/* ---------- Pages: case studies, CV, Now, Colophon, 404 ----------
+/* Pages: case studies, CV, Now, Colophon, 404
    Text sits on the ground; the blocks that hold something (the short version,
    the layers, a CV sheet, a Now item) are paper with an edge and a thickness,
    like the model's parts. Only the page title turns with its place. */
@@ -2040,7 +2082,6 @@ dialog.qm::backdrop {
   font: 400 1.125em/1 var(--f-display);
 }
 
-/* The 404's plan of the site: one block per page. */
 /* The 404 page's tactical map: the drawing, with each room's link laid over
    its room. Phones get the tall plan; from 760 px the frame is about the
    drawing's own size, so the wide plan's narrow rooms keep their names whole. */
@@ -2096,6 +2137,9 @@ dialog.qm::backdrop {
 .tmap a:hover {
   background: rgba(251, 250, 246, 0.45);
 }
+.tmap a:active {
+  translate: 0 1px;
+}
 .tmap a:focus-visible {
   outline-color: #1b2333;
 }
@@ -2126,28 +2170,6 @@ dialog.qm::backdrop {
   }
 }
 
-.plan ul {
-  list-style: none;
-  display: grid;
-  gap: 10px;
-  margin: 24px 0 0;
-  padding: 0;
-}
-.plan a {
-  display: flex;
-  align-items: center;
-  min-height: 52px;
-  padding: 0 14px;
-  font-weight: 700;
-  text-decoration: none;
-  background: var(--paper);
-  border: 1.5px solid var(--edge);
-  border-radius: var(--r-s);
-  box-shadow: 0 3px 0 var(--depth);
-}
-.plan a:hover {
-  background: var(--paper-2);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .ovg,

@@ -2,11 +2,11 @@
 
 The home page is one weekday in Hossein's life. Scrolling walks through it: home in the morning, the desk during the day, the gym in the evening, and the front door at night. Each place shows one side of him and holds the real content for that side. Everything here traces to the owner's answers of 2026-12-10 (`.private/NOTES.md`) or to the fact base.
 
-Status: written in Phase 1 from the interview, waiting for Hossein's approval. Phase 2 picks the art direction, and Phase 3 builds the gym first.
+Status: approved by Hossein on 2026-12-10 and built in Phases 3 and 4. DESIGN.md holds how it's drawn; changes he made since are noted where they apply.
 
 ## Rules every place follows
 
-- **Every prop is a claim.** A prop is drawn only when it's true (the owner confirmed it) or neutral (a window, a lamp, a chair). Each place's table below lists every prop with its source. `src/content/en/world.ts` keeps the same list, and the fact-trace audit checks it.
+- **Every prop is a claim.** A prop is drawn only when it's true (the owner confirmed it) or neutral (a window, a lamp, a chair). Each place's table below lists every prop with its source. `src/content/props.ts` keeps each prop's claim and source, and the fact-trace audit checks it.
 - **Simple English.** Short sentences and plain words that anyone can follow. No football anywhere, and no sports idioms outside the gym.
 - **Play never gates content.** Each place's content is also a plain HTML section, in the same order, under the world.
 - **One character, never a likeness.** A graphic character stands for Hossein in every place. It's drawn in code, it's never a photo, and it has no likeness to his face. Later it can become his GitHub avatar, LinkedIn banner and share images.
@@ -68,7 +68,7 @@ Status: written in Phase 1 from the interview, waiting for Hossein's approval. P
 
 **What it says:** "Twice a week I play libero for Trip2Islanda, a team in Padova that plays in a UISP league. I've played volleyball since 2025. The libero is the team's defender: the player who receives serves and keeps hard-hit balls off the floor."
 
-**Interaction: serve at him.** The visitor serves with their own hand: a drag or a flick (the control is decided in Phase 3, after Hossein plays it). The ball flies by real physics: gravity, air drag and spin, at a fixed step. The libero reads the ball and moves to it, with a human reaction time and reach, so the result comes from the serve, not from chance. The only randomness is a float serve's wobble.
+**Interaction: serve at him.** The visitor serves with their own hand: touch and hold the court, then let go, or flick the ball up (Hossein's pick after he played it in Phase 3). The ball flies by real physics: gravity, air drag and spin, at a fixed step. The libero reads the ball and moves to it, with a human reaction time and reach, so the result comes from the serve, not from chance. The only randomness is a float serve's wobble.
 
 | Outcome | When | Opens |
 |---|---|---|
@@ -163,6 +163,7 @@ Plain HTML sections, in journey order. They're also the no-JS page, Lite mode an
 
 ## Decided later
 
-- **The serve control:** a drag, a flick or both, once Hossein plays the gym in Phase 3.
-- **The art direction:** how places are drawn, the palette, type and the character's look, in Phase 2.
-- **Before launch:** the CV PDF's work-authorization line, and whether the Flutter Cortex repository is public.
+- **The serve control:** settled in Phase 3, after he played it: touch and hold the court, then let go, or flick the ball up; plus the keyboard.
+- **The art direction:** settled in Phase 2 (DESIGN.md).
+- **The CV PDF's header:** settled on 2026-12-10: the site serves its own copy of the CV, whose header reads "Padova, Italy | Remote preferred".
+- **Before launch:** whether the Flutter Cortex repository is public.

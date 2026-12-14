@@ -53,7 +53,8 @@ test("every tab stop on the home page shows a focus indicator", async ({ page })
           break;
         }
       }
-      const ring = (outline && !clipped) || s.boxShadow !== "none";
+      // Only an outline counts: buttons carry a box-shadow for their thickness anyway.
+      const ring = outline && !clipped;
       const label = `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}"`;
       return { id: w.walk.get(el)!, label, ring };
     });

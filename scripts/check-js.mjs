@@ -17,7 +17,7 @@ const BUDGET_KB = 100;
 // counted whole, read from the client-reference manifests in .next/. That
 // errs strict: framework code Turbopack puts in the same chunk counts as ours.
 const OWN_CODE_KB = 15;
-// The world chunks, set from the Phase 3 spike (158.8 KB measured): every chunk
+// The world chunks, set from the Phase 3 spike (162.0 KB measured): every chunk
 // that no page loads up front, counted together. That errs strict too.
 const WORLD_KB = 200;
 const MANIFESTS = join(".next", "server", "app");

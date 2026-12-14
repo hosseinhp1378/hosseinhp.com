@@ -8,7 +8,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/colophon" },
 };
 
-// The colophon: what the site is made of.
 export default function ColophonPage() {
   const { code, type, design } = colophon;
 

@@ -53,7 +53,7 @@ export async function startWorld(leaving?: AbortSignal): Promise<World | null> {
   const bar = $("#bar");
   const places = [...document.querySelectorAll<HTMLElement>(".place")];
   const panels = places.map((p) => $(".panel", p));
-  // One overlay group per place, by its place's index (the desk and the door join in Phase 4).
+  // One overlay group per place, by its place's index.
   const groups = [...stage.querySelectorAll<HTMLElement>(".ovg")];
   const groupAt: HTMLElement[] = [];
   for (const g of groups) groupAt[Number(g.dataset.stop)] = g;

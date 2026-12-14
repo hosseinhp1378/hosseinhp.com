@@ -1098,3 +1098,13 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - **What didn't work:** preloading the fonts on the 404 page through a shared fonts module. Next's font manifest lists them for that route, but the export leaves them off, so the HTML step adds them.
 - **Waiting on Hossein:** the keyboard order, a layout for phones held sideways, the bar with large text, share images, footer links to `/cv` and `/now`, the Play listings in `sameAs`, his GitHub profile, VasetKala's spelling, the iPhone's lenses, "offline-first", and a secrets check in the floor guard. Then the word fixes and the case study.
 - **Checks:** the browser suite passes under the policy (89 tests, 9 of them new; INP 56 ms); 15 unit tests pass; types, lint, the floor guard and the copy check are clean; `check:twins` is clean (220 lines) and `check:jsonld` too (60 values). Scripts loaded later total 188.8 KB of 200; our initial code is 10.8 KB.
+
+### 2026-12-14 · Phase 5, part 2: states, comments and the last fixes that need no decision
+
+- **Hover and pressed states** that aren't colour alone: the Email button mixes in 12% white on hover, as DESIGN.md says; a link's underline thickens on hover and more when pressed; pins, the day's contents rows, the theme options, the "How it's built" summaries and the 404's rooms sink when pressed. A pin sinks through the `translate` property, which adds to the position its script sets in `transform`.
+- **Comments:** the dash banners are plain labels; seven stale comments are fixed or gone; the 404's old block list and its CSS (`.plan`), dead since the tactical map, are removed.
+- **WORLD.md** says it's approved and built, records the settled serve control and the CV header without the banned phrase, and points at `src/content/props.ts` for the props' sources.
+- **The intro** shares the document's column when the world is off, so in Lite mode and without JavaScript the page reads as one column.
+- **The keyboard test** counts only a real outline as a focus ring. It used to accept any box-shadow, and every button has one for its thickness. Every stop still passes.
+- **Tried and dropped:** the phones' half-court framing for the gym on wide screens under 850 px tall. It would lift the libero over the 45 px floor at 1024x768 (37 px) and 1280x800 (42 px), but it made him 99 to 156 px, out of step with 1440x900 (48 px). DESIGN.md now records the smaller size on those screens, where a CSS pixel is physically larger than on a phone.
+- **Checks:** the browser suite passes (89 tests, INP 48 ms); types, lint, the guard and the copy check are clean.

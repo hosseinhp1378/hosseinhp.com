@@ -187,7 +187,6 @@ export const yard: SceneSpec = {
       root.scale.setScalar(Math.max(0.001, smoother(seg(t, 0.38, 0.54))));
       for (const [m, t0] of parts) m.scale.setScalar(Math.max(0.001, smoother(seg(t, t0, t0 + 0.16))));
       for (const m of provs) m.scale.x = m.scale.z = Math.max(0.001, smoother(seg(t, 0.6, 0.76)));
-      // the car
       const x = keyed(KX, t);
       car.visible = t >= 0.6;
       car.position.set(x, 0.016, RZ);

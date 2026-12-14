@@ -227,7 +227,7 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
     Wn.box(x, y0 + 0.06, zm, 0.03, h - 0.12, wd - 0.1, P.white);
   };
 
-  /* ----- Home: a small house. The living room (south half) is cut open. ----- */
+  /* Home: a small house. The living room (south half) is cut open. */
   {
     const { x0, x1, z0, z1 } = HOME;
     const FL = 0.14;
@@ -318,7 +318,7 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
 
   await pause();
 
-  /* ----- The office: the desk room is cut open to the south. ----- */
+  /* The office: the desk room is cut open to the south. */
   {
     const { x0, x1, z0, z1 } = OFFICE;
     const FL = 0.14;
@@ -463,7 +463,7 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
 
   await pause();
 
-  /* ----- The gym: a school hall with the roof lifted off. ----- */
+  /* The gym: a school hall with the roof lifted off. */
   {
     const { x0, x1, z0, z1, cx, H } = GYM;
     const T = 0.3;
@@ -527,7 +527,7 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
 
   await pause();
 
-  /* ----- The door: the house's north side, at night. ----- */
+  /* The door: the house's north side, at night. */
   {
     const z = DOOR.z;
     S.box(DOOR.x, 0, z - 0.45, 1.9, 0.14, 0.7, P.stone);
@@ -570,7 +570,7 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
     scene.add(leaf);
   }
 
-  /* ----- The banner: the team's name in its colours, drawn as text. ----- */
+  /* The banner: the team's name in its colours, drawn as text. */
   const makeBanner = (name: string, family: string) => {
     const c = document.createElement("canvas");
     c.width = 1024;
@@ -601,7 +601,7 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
 
   await pause();
 
-  /* ---------- The character: a painted miniature, never a likeness ---------- */
+  /* The character: a painted miniature, never a likeness */
   type Outfit = { top: string; sleeve: string; fore: string; bottom: string; shin: string; shoe: string; pad: string | null; skin?: string; hair?: string };
   const OUTFITS: Record<"day" | "kit" | "team", Outfit> = {
     day: { top: P.orange, sleeve: P.orange, fore: P.orange, bottom: P.trousers, shin: P.trousers, shoe: P.cream, pad: null },
@@ -751,7 +751,7 @@ export async function buildModel(pause: () => Promise<void>): Promise<Model> {
 
   await pause();
 
-  /* ---------- Static meshes ---------- */
+  /* Static meshes */
   const solid = new Mesh(K.solid.geometry(), mat.solid);
   solid.castShadow = true;
   solid.receiveShadow = true;

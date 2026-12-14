@@ -3,7 +3,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { routes } from "./helpers";
 
 // CONSTRAINTS.md "Accessibility": zero critical or serious axe violations.
-// The day, night and Lite modes join this loop when the world brings them.
+// Every page in both themes here; the world's places have their own checks in
+// tests/world.spec.ts.
 const TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
 async function seriousViolations(page: Page) {

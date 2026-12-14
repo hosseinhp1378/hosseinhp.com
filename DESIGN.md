@@ -496,7 +496,7 @@ const POSES = {
 - **The lean was checked from the side:** in ready, dig and reach he leans forward, with his head up and his hands low in front.
 - **In the play** (board values; Phase 3 sets the real ones): he reads the ball after 0.32 s, runs at 4.2 m/s, reaches 0.95 m, and meets the ball at 0.78 m on its way down.
 
-**The size rule.** The libero is at least 45 px tall on a 390 px wide phone, measured over his whole silhouette (every vertex). Measured: 67 px at 390x844, 47 px at 360x640, 50 px at 1440x900.
+**The size rule.** The libero is at least 45 px tall on a 390 px wide phone, measured over his whole silhouette (every vertex). Measured: 67 px at 390x844, 47 px at 360x640, 50 px at 1440x900. On wide screens shorter than about 850 px the whole court still fits, so he's smaller: 37 px at 1024x768 and 42 px at 1280x800 (Phase 5). That's kept: a CSS pixel is physically larger there than on a phone, and the phones' half-court framing would triple him (99 to 156 px), out of step with 1440x900.
 
 How the phone gym framing gets there:
 - On a tall screen the gym frames his half of the court, from the net to the far baseline, with its own key points: the far baseline's corners (x 8.4 plus or minus 4.6, z -13.8), the net at x 8.4 plus or minus 3.4, and his head (8.4, 1.9, -11.2).

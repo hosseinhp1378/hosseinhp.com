@@ -54,7 +54,7 @@ export interface ColophonPage {
   skipLink: string;
   lede: string;
   code: { heading: string; items: ColophonItem[] };
-  /** Arrives with the world's type, once DESIGN.md picks it. */
+  /** The two typefaces and what each one sets. */
   type?: { heading: string; faces: Typeface[]; note: string };
   design: { heading: string; paragraphs: string[]; rules: Link };
 }
