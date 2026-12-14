@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DateText, PageFrame, PageSection } from "@/components/page/PageFrame";
 import { getContent } from "@/content";
-import { cvPage as ui } from "@/content/en/pages";
+import { cvPage as ui, notFound } from "@/content/en/pages";
 import { HEADING_TURN, PLACES } from "@/lib/places";
+import { openGraphBase, shareImage } from "@/lib/seo";
 
 const { cv: cvMeta } = getContent();
 
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
   description: cvMeta.meta.description,
   // The Markdown twin is written after the build by scripts/write-twins.mjs.
   alternates: { canonical: "/cv", types: { "text/markdown": "/cv.md" } },
+  openGraph: { ...openGraphBase(), type: "website", url: "/cv", images: shareImage("cv", notFound.rooms.cv, "door") },
 };
 
 // The HTML CV: indexable, and complete without the PDF. Experience and courses

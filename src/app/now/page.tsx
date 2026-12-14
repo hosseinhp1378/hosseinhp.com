@@ -3,6 +3,7 @@ import { DateText, PageFrame } from "@/components/page/PageFrame";
 import { getContent } from "@/content";
 import { nowPage as ui } from "@/content/en/pages";
 import { HEADING_TURN, PLACES } from "@/lib/places";
+import { openGraphBase, shareImage } from "@/lib/seo";
 
 const { now: nowMeta } = getContent();
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   description: nowMeta.meta.description,
   // The Markdown twin is written after the build by scripts/write-twins.mjs.
   alternates: { canonical: "/now", types: { "text/markdown": "/now.md" } },
+  openGraph: { ...openGraphBase(), type: "website", url: "/now", images: shareImage("now", ui.heading, "home") },
 };
 
 // /now: what I'm working on outside the day job, dated, with the work in

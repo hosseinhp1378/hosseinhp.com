@@ -1108,3 +1108,12 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - **The keyboard test** counts only a real outline as a focus ring. It used to accept any box-shadow, and every button has one for its thickness. Every stop still passes.
 - **Tried and dropped:** the phones' half-court framing for the gym on wide screens under 850 px tall. It would lift the libero over the 45 px floor at 1024x768 (37 px) and 1280x800 (42 px), but it made him 99 to 156 px, out of step with 1440x900 (48 px). DESIGN.md now records the smaller size on those screens, where a CSS pixel is physically larger than on a phone.
 - **Checks:** the browser suite passes (89 tests, INP 48 ms); types, lint, the guard and the copy check are clean.
+
+### 2026-12-14 · Phase 5, part 3: share images
+
+- **The SEO audit's first finding:** no page had a share image, so a link on LinkedIn or in Gmail showed no picture. The brief asks for one per route, in the new identity.
+- **`scripts/render-og.mjs`** draws one 1200x630 JPEG per page into `public/og/`, 46 to 63 KB each. A card is the page's place from the world's stills (`public/posters`) under a paper card like the world's panels: the mark with the orange dot on that place, the page's title in Tilt Warp, its line, and the address. Every word comes from the content layer, and a project's place follows the same rule as its mark's dot. The home page's card shows the desk.
+  - The still sits at its own size with its middle right of the card. Centred, the card hid the character at home and at the desk.
+- **Wired in:** each page's `og:image`, with a text alternative made of its title and the place's own scene description, and the large Twitter card. The Person's `image` is the home card (the character at his desk), and each case study's Article has its card. `check-jsonld` is clean with them (65 values).
+- **Waiting on Hossein:** the design. The images are on the Wi-Fi preview under `/og/`.
+- **Checks:** the browser suite passes (89 tests, INP 48 ms); types, lint, the guard and the copy check are clean.

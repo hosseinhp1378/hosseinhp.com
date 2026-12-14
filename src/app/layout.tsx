@@ -3,7 +3,7 @@ import { Footer } from "@/components/Footer";
 import { fontVariables } from "./fonts";
 import { THEME_FLAG } from "@/lib/flags";
 import { getContent } from "@/content";
-import { SITE_URL, openGraphBase } from "@/lib/seo";
+import { SITE_URL, openGraphBase, shareImage } from "@/lib/seo";
 import "./globals.css";
 
 const { site } = getContent();
@@ -18,8 +18,8 @@ export const metadata: Metadata = {
   title: site.meta.title,
   description: site.meta.description,
   alternates: { canonical: "./" },
-  openGraph: { ...openGraphBase(), type: "website", url: "./" },
-  twitter: { card: "summary" },
+  openGraph: { ...openGraphBase(), type: "website", url: "./", images: shareImage("home", site.name, "desk") },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

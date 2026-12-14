@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { PageFrame, PageSection } from "@/components/page/PageFrame";
 import { colophon } from "@/content/en/pages";
+import { openGraphBase, shareImage } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: colophon.meta.title,
   description: colophon.meta.description,
   alternates: { canonical: "/colophon" },
+  openGraph: { ...openGraphBase(), type: "website", url: "/colophon", images: shareImage("colophon", colophon.heading, "home") },
 };
 
 export default function ColophonPage() {

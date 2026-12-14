@@ -1,7 +1,7 @@
 import { getContent } from "@/content";
 import { notFound } from "@/content/en/pages";
 import { seo } from "@/content/en/seo";
-import type { CaseStudy, Link } from "@/content/types";
+import type { CaseStudy, Link, PlaceId } from "@/content/types";
 import { SITE_URL } from "./site-url";
 
 export { SITE_URL };
@@ -32,10 +32,18 @@ export function sitePages(): { href: string; label: string }[] {
 /**
  * Open Graph fields every page shares. Metadata merges shallowly, so a page
  * that sets openGraph replaces the layout's whole object and spreads these in.
- * Share images come with the world's identity: none ship until DESIGN.md exists.
  */
 export function openGraphBase() {
   return { siteName: getContent().site.name, locale: "en_US" };
+}
+
+/**
+ * A page's share image, drawn by scripts/render-og.mjs from its place's still:
+ * 1200x630, described by the page's title and the place's own text alternative.
+ */
+export function shareImage(name: string, title: string, place: PlaceId) {
+  const scene = getContent().world.places.find((p) => p.id === place)?.scene ?? "";
+  return [{ url: `/og/${name}.jpg`, width: 1200, height: 630, alt: `${title}. ${scene}` }];
 }
 
 // Structured data. CONSTRAINTS.md floor: the JSON-LD states only what the page
@@ -89,7 +97,7 @@ export function websiteJsonLd(): JsonObject {
   };
 }
 
-/** The home page: a ProfilePage about the owner. Person.image waits for the character. */
+/** The home page: a ProfilePage about the owner, his image the home page's share image (the character at his desk). */
 export function profilePageJsonLd(): JsonObject {
   const { site, cv, experience, caseStudies, entries } = getContent();
   const [locality] = site.location.split(", ");
@@ -112,6 +120,7 @@ export function profilePageJsonLd(): JsonObject {
       "@id": PERSON_ID,
       name: site.name,
       url: SITE_URL,
+      image: absoluteUrl("/og/home.jpg"),
       jobTitle: site.role,
       description: site.meta.description,
       email: `mailto:${site.email}`,
@@ -144,6 +153,7 @@ export function caseStudyJsonLd(study: CaseStudy): JsonObject {
     description: study.meta.description,
     url,
     mainEntityOfPage: url,
+    image: absoluteUrl(`/og/work-${study.slug}.jpg`),
     author: { "@type": "Person", "@id": PERSON_ID, name: site.name, url: SITE_URL },
     about: listing
       ? {

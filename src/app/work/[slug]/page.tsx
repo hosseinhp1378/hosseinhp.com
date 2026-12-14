@@ -5,7 +5,7 @@ import { ExplodedList } from "@/components/work/ExplodedList";
 import { Screens } from "@/components/work/Screens";
 import { getContent } from "@/content";
 import { HEADING_TURN, PLACES, placeOfProject } from "@/lib/places";
-import { openGraphBase } from "@/lib/seo";
+import { openGraphBase, shareImage } from "@/lib/seo";
 
 // Static export: every case study is generated at build time, nothing else.
 export const dynamicParams = false;
@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
       url: path,
       title: study.meta.title,
       description: study.meta.description,
+      images: shareImage(`work-${slug}`, study.name, placeOfProject(study.slug)),
     },
   };
 }
