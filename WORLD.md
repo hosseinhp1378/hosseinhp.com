@@ -77,7 +77,7 @@ Status: approved by Hossein on 2026-12-10 and built in Phases 3 and 4. DESIGN.md
 | Fault | Into the net, or out | One line that says why ("Out, long by 0.8 m."), and the next ball is ready |
 
 - No outcome is a dead end. A new serve can start while the last ball is still rolling.
-- **The scoreboard** keeps this visit's score, "Your aces" against "My digs", with his three headline results on its side panels.
+- **The scoreboard** keeps this visit's score, "Your aces" against "My digs", with his three headline results on its side panels, each with its project.
 - **Keyboard:** the arrows aim, and holding Space powers up the serve; letting go serves. The same physics apply.
 - **Captions:** a live region says each outcome ("Dug!", "Ace!", "Into the net.").
 

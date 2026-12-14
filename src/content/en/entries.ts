@@ -79,9 +79,9 @@ export const entries: Entry[] = [
       hop: "backend",
       // the sheet that unrolls in the world's scene (OK'd by Hossein on 2026-12-12)
       words: { sheet: "CLAUDE.md" },
-      callout: "The business logic stays out of the screens, and a 741-line CLAUDE.md writes the rules down.",
+      callout: "The business logic stays out of the screens, and a 741-line CLAUDE.md holds the rules.",
       caption:
-        "How Yard Manager is built: screens, the scanner, survey forms, providers, repositories, services with sign-in, and the backend API. The repositories are marked: the business logic stays out of the screens, and a 741-line CLAUDE.md writes the rules down.",
+        "How Yard Manager is built: screens, the scanner, survey forms, providers, repositories, services with sign-in, and the backend API. The repositories are marked: the business logic stays out of the screens, and a 741-line CLAUDE.md holds the rules.",
     },
   },
   {

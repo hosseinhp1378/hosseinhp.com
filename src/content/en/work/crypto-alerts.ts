@@ -11,7 +11,7 @@ export const cryptoAlerts: CaseStudy = {
   meta: {
     title: "Crypto Alerts & Alarms: price alerts that ring | Hossein Hosseinpour",
     description:
-      "How I built Crypto Alerts & Alarms, a Flutter app with about 1K monthly active users on Google Play: full-screen alarms, a native Kotlin alarm engine, PostHog and RevenueCat.",
+      "How I built Crypto Alerts & Alarms, a Flutter app with about 1K monthly active users on Google Play: full-screen alarms and a native Kotlin alarm engine.",
   },
   tldr: {
     problem: "A price alert you sleep through is useless. This one has to ring like an alarm.",
@@ -105,6 +105,6 @@ export const cryptoAlerts: CaseStudy = {
     hop: "push",
     callout: "The alarm rings before Flutter wakes up.",
     caption:
-      "Exploded view of Crypto Alerts & Alarms: on the phone, the composer and dashboard, Riverpod state, a Drift database and the native Kotlin alarm engine; off the phone, push delivery, the Rust backend and the analytics layer. The alarm engine is circled, because it starts from the push message before Flutter is running.",
+      "Exploded view of Crypto Alerts & Alarms: on the phone, the composer and dashboard, Riverpod state, a Drift database and the native Kotlin alarm engine; off the phone, push delivery, the Rust backend and the analytics layer. The alarm engine is marked, because it starts from the push message before Flutter is running.",
   },
 };

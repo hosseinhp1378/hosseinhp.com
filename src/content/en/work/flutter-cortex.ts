@@ -9,7 +9,7 @@ export const flutterCortex: CaseStudy = {
   role: "Sole author",
   status: "The repository isn't public yet.",
   meta: {
-    title: "Flutter Cortex: a knowledge base for AI coding agents | Hossein Hosseinpour",
+    title: "Flutter Cortex: a knowledge base for AI agents | Hossein Hosseinpour",
     description:
       "Flutter Cortex is my framework for AI coding agents on Flutter projects: 48 architecture pattern docs, 8 agent commands and a Plan, Build, Review loop.",
   },
@@ -68,6 +68,6 @@ export const flutterCortex: CaseStudy = {
     kind: "board",
     callout: "The Judge checks the code against the fixed rules.",
     caption:
-      "How a spec moves through Flutter Cortex: from Plan to Approve, Build, Review and Done. The Review step is circled: the Judge checks the code against the fixed rules and the breaking-change guards.",
+      "How a spec moves through Flutter Cortex: from Plan to Approve, Build, Review and Done. The Review step is marked: the Judge checks the code against the fixed rules and the breaking-change guards.",
   },
 };

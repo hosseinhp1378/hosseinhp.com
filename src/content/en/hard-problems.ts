@@ -67,7 +67,7 @@ export const hardProblems: HardProblem[] = [
     id: "ym-rtl",
     problem: "7 languages, one of them right to left",
     project: "yard-manager",
-    fix: "The app ships in 7 languages, with Arabic laid out right to left.",
+    fix: "Each language has its own file, the layout mirrors for Arabic, and the app remembers the language you pick.",
   },
   {
     id: "fc-drift",
@@ -85,7 +85,7 @@ export const hardProblems: HardProblem[] = [
     id: "vk-rerender",
     problem: "Extra re-renders slow down the app's start-up",
     project: "vasetkala",
-    fix: "I reworked the Redux state to cut the re-renders. Start-up got 20% faster.",
+    fix: "I reworked the Redux state to cut the re-renders. Start-up time improved by 20%.",
   },
 ];
 
@@ -105,6 +105,6 @@ export const lessons: Lesson[] = [
     problem: "A push failure the server logs never showed",
     project: "crypto-alerts",
     lesson:
-      "The cause was in the app, before any request went out: a call with no time limit, a Keychain read error and leaked push subscriptions. I fixed them.",
+      "The cause was in the app, before any request went out. Among the causes: a call with no time limit, a Keychain read error and leaked push subscriptions. I fixed them.",
   },
 ];

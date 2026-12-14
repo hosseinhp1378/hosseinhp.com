@@ -22,7 +22,7 @@ export const world: World = {
       time: "Morning",
       heading: "Home",
       paragraphs: ["Home is where my free time goes: my side projects, what I'm learning, and games."],
-      hint: "Choose something in the room to see more.",
+      hint: "Choose the shelf, the laptop or the gaming setup.",
       props: [
         {
           id: "shelf",
@@ -219,7 +219,7 @@ export const world: World = {
     hint: "Serve the ball at me. If I dig it, you'll see a hard problem from my work. If your serve beats me, you'll see a lesson.",
     serve: "Serve the ball at me",
     touch: "Touch the court and hold to power up, then let go. Or flick the ball up.",
-    keyboard: "Keyboard: the arrow keys aim. Hold Space to power up, and let go to serve.",
+    keyboard: "Keyboard: the left and right arrow keys aim. Hold Space to power up, and let go to serve. Enter serves at once.",
     outcomes: {
       dig: "Dug! I got to it.",
       ace: "Ace! It landed out of my reach.",
@@ -238,6 +238,6 @@ export const world: World = {
       heading: "Lessons",
       intro: "Each ace in the gym opens one: a problem that got through, and what I changed.",
     },
-    results: "Results",
+    results: "Results from my work",
   },
 };

@@ -31,7 +31,7 @@ export const howIBuiltThis: CaseStudy = {
   },
   set: {
     paragraphs: [
-      "The quality bar came first, and the restart kept it. CONSTRAINTS.md lists the floor, the rules that are always enforced, and every budget with the command that checks it. A floor guard reads every task's changes and fails if a check is silenced or a budget loosens. Bending a rule takes a written exception, with an owner and an end date.",
+      "The quality bar came first, and the restart kept it. CONSTRAINTS.md lists the floor, the rules that are always enforced, and every budget with the command that checks it. A floor guard reads every task's changes and fails if a check is silenced or a budget loosens. Bending a rule takes a written exception, with an owner and an end date. When Claude Code tried to make the floor guard skip a placeholder row, its permission system blocked the edit, and the decision came to me.",
       "The words live in typed TypeScript files. Every number written in digits needs an entry in a fact registry that names its source, and a copy check fails on a digit without one.",
       "The work ran in phases, with a gate after each where I approved the plan, the copy, the design and a playable prototype. In the first build, I didn't play the site until it was finished. This time I tried three art directions as working prototypes, played the gym before the rest was built out, and saw each place on my phone as it landed.",
       "Agents took the parallel work: the three art directions at once, research on 13 portfolio sites built as worlds you explore, fresh-eyes fact audits, and before launch six audits side by side: anti-slop, accessibility, search, phone layouts, facts and security.",

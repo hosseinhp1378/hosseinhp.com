@@ -9,12 +9,12 @@ export const partsCreator: CaseStudy = {
   role: "Sole developer of the app",
   status: "Used by Italian car-recycling yards",
   meta: {
-    title: "Parts Creator: cataloging spare parts in Flutter Web | Hossein Hosseinpour",
+    title: "Parts Creator: spare parts in Flutter Web | Hossein Hosseinpour",
     description:
       "How I built Parts Creator, a Flutter Web app inside Odoo 16 for cataloging parts from end-of-life vehicles. It cut cataloging time by 40%.",
   },
   tldr: {
-    problem: "Recycling yards catalog the reusable parts of every end-of-life vehicle, and each part type needs its own data.",
+    problem: "Recycling yards catalog the reusable parts of end-of-life vehicles, and each part type needs its own data.",
     role: "Sole developer of the app since July 2024.",
     outcome: "Cataloging takes 40% less time.",
   },
@@ -40,7 +40,6 @@ export const partsCreator: CaseStudy = {
   },
   spike: {
     paragraphs: [
-      "Italian car-recycling yards use it, and I've been its sole developer since July 2024.",
       "The parts tree, the streaming resolver, PDF generation and the 3D bridge all run in the browser, inside Odoo.",
     ],
   },
@@ -96,6 +95,6 @@ export const partsCreator: CaseStudy = {
     focus: "forms",
     callout: "The backend defines the forms.",
     caption:
-      "Exploded view of Parts Creator: the Odoo host page, the Flutter Web app, dynamic forms, the parts tree, the streaming resolver, PDF and label output, and the 3D viewer bridge. The forms layer is circled, because its fields come from backend definitions per part type.",
+      "Exploded view of Parts Creator: the Odoo host page, the Flutter Web app, dynamic forms, the parts tree, the streaming resolver, PDF and label output, and the 3D viewer bridge. The forms layer is marked, because its fields come from backend definitions per part type.",
   },
 };

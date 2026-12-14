@@ -14,14 +14,14 @@ export const photoShark: CaseStudy = {
       "How I led Photo Shark, an offline-first Flutter app: 10,000+ images in yards with a weak signal, and 100% of the data intact when the connection returns.",
   },
   tldr: {
-    problem: "Dismantlers photograph every vehicle and part, often where the signal is weak or gone.",
+    problem: "Dismantlers photograph vehicles and their parts, often where the signal is weak or gone.",
     role: "Lead developer. I took a prototype my colleagues started and brought it to production.",
     outcome: "It handles 10,000+ images where the signal is weak, and 100% of the data arrives intact when the connection comes back.",
   },
   dig: {
     paragraphs: [
       "Photo Shark is an Android app for car dismantlers. It guides them through a photo recipe for each vehicle and for the parts that come off it. The photos end up on an Odoo server: Odoo is the business software CodeBeeX builds its PartsCoder suite on.",
-      "The yards make it hard. The signal is weak or missing, and every Android phone handles its cameras differently. A photo that exists only on a phone must never be lost.",
+      "The yards make it hard. The signal is weak or missing, and Android phones handle their cameras differently. A photo that exists only on a phone must never be lost.",
     ],
   },
   set: {
@@ -35,8 +35,7 @@ export const photoShark: CaseStudy = {
   },
   spike: {
     paragraphs: [
-      "Photo Shark is live on Google Play.",
-      "I cut most of its git tags (each one marks a version).",
+      "I made most of its git tags (each one marks a version).",
       "I also built its companion web dashboard in Vue 3 and TypeScript, as sole developer, in about four weeks.",
     ],
   },
@@ -99,8 +98,8 @@ export const photoShark: CaseStudy = {
     ],
     focus: "queue",
     hop: "server",
-    callout: "Watch the queue: it outlives the app.",
+    callout: "The queue outlives the app.",
     caption:
-      "Exploded view of Photo Shark: the camera screen, app state, a SQLite database, a persistent sync queue, a background isolate, the upload pipeline and the Odoo server. The queue is circled, because it survives the app being killed.",
+      "Exploded view of Photo Shark: the camera screen, app state, a SQLite database, a persistent sync queue, a background isolate, the upload pipeline and the Odoo server. The queue is marked, because it survives the app being killed.",
   },
 };

@@ -1125,3 +1125,20 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - **The speed audit**, run alone (`.private/phase5/lighthouse.mjs`): Lighthouse mobile at 360 px, median of 3, gives all 9 sitemap pages 100 in all four categories. LCP is 0.76 to 1.06 s (budget 1.8 s), CLS 0, TBT 7 to 22 ms, with no failing audit. `npm run test:cls` passes on all 18 throttled first visits.
 - **DESIGN.md** records the gym's result on phones, the hints that wait for the drawing, the stage's two-colour focus ring, the footer's link, the Quick menu's label and touch focus, and the share images.
 - **Checks:** `npm run check:task` passes (94 browser tests, 15 unit tests, INP 56 ms; JSON-LD 72 values in 7 blocks; twins 257 lines). Scripts loaded later total 188.8 KB of 200; our initial code is 10.8 KB.
+
+### 2026-12-14 · Phase 5, part 5: the word fixes and the case studies, approved
+
+- **His answers:** "words ok and the case studies are all ok". That approves the 14 word fixes I sent, from the audits' copy findings, and answers the meta case study's questions: the "Try" step stands (he tried it on his phone), its length stays, the four lessons stay as they are, and the permission-block line goes in.
+- **The word fixes**, none adding a fact:
+  - the gym's results name their projects, on the scoreboard and under "Results from my work", where each name links to its case study;
+  - "circled" becomes "marked" in the four drawing captions;
+  - three claims drop "every"; "Among the causes" opens the push-failure lesson's list; VasetKala's start-up "time improved by 20%"; "I made most of its git tags";
+  - two Spike sections lose the sentence that repeats the header;
+  - Yard Manager's right-to-left problem says what the app does; "The queue outlives the app."; "a 741-line CLAUDE.md holds the rules";
+  - home's hint names the three things in the room, and the gym's keyboard line says only left and right aim, and that Enter serves at once;
+  - the home page no longer prints a case study's number twice (outcome, then metric), or the day's intro twice;
+  - shorter titles for Flutter Cortex and Parts Creator, and a shorter description for Crypto Alerts & Alarms.
+- **The meta case study** gains one sentence, at the end of Set's first paragraph: "When Claude Code tried to make the floor guard skip a placeholder row, its permission system blocked the edit, and the decision came to me." (the Phase 3 entry above).
+- **What failed first:** the project names widened the scoreboard's side panels to their 150 px limit. On wide screens the board covered more of the Trip2Islanda banner, and names broke across lines. The panels now stop at 130 px, as wide as the board was, and there a name moves down whole. On phones, moving names down whole made the board 142 px tall, so there they wrap like any word: 129 px from 360 to 390 px wide (103 before).
+- **Measured** (`.private/phase5/probe-gym-board.mjs` and the mobile audit's `play.mjs`): on phones the libero stays at its 45 px floor or above (45 px from 320 to 360 wide, 46 px at 390x844, where it was 53), and on wide screens it's 37 to 48 px, as before. The board stays under the bar and clear of the words at all 10 sizes. A result after a serve shows 114 px at 360x640 (140 before) and as before from 375 px up. At 320x568 it now opens just below the screen (38 px showed before); the outcome line still shows on the board and in the words.
+- **Checks:** `npm run check:task` passes (94 browser tests, 15 unit tests, INP 40 ms; JSON-LD 72 values in 7 blocks; twins 255 lines). Scripts loaded later total 188.8 KB of 200; our initial code is 10.8 KB.

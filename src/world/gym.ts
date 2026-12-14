@@ -5,7 +5,7 @@
 // Controls, as Hossein chose them at the Phase 3 gate (2026-12-13):
 //   - the court: touch where to aim, hold to power up, let go to serve;
 //   - the ball: flick it up;
-//   - the keyboard: arrows aim, hold Space and let go; Enter serves at middle power.
+//   - the keyboard: the left and right arrows aim, hold Space and let go; Enter serves at middle power.
 import {
   CircleGeometry,
   Color,

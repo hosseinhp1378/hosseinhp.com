@@ -698,11 +698,18 @@ html:not(.world-on) .intro {
   font-weight: 700;
   white-space: nowrap;
 }
+/* 130 px keeps the board clear of most of the banner beside it on wide screens */
 .scoreboard .sb-side {
   display: grid;
   gap: 4px;
   align-content: center;
-  max-width: 150px;
+  max-width: 130px;
+}
+/* wide, a project's name moves to the next line whole; phones let it wrap, to keep the board short */
+@media (min-width: 1000px) {
+  .scoreboard .sb-pr {
+    display: inline-block;
+  }
 }
 .scoreboard .sb-side p {
   color: #d9d2c4;

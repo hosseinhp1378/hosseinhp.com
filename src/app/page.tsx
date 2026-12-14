@@ -44,13 +44,14 @@ export default function Home() {
 
   // A project as a block: what it is, my role, one result, how it's built and
   // where to read more. A case study's layers are folded away, since its page
-  // has them; an entry has no page of its own, so its layers start open.
+  // has them; an entry has no page of its own, so its layers start open. A case
+  // study's outcome already states its number, so only an entry adds its metric.
   const projectItem = (slug: ProjectSlug) => {
     const p = findProject(slug);
     const name = p.kind === "case-study" ? p.study.name : p.entry.name;
     const kicker = p.kind === "case-study" ? p.study.kicker : p.entry.kicker;
     const meta = p.kind === "case-study" ? p.study : p.entry;
-    const metric = p.kind === "case-study" ? p.study.metric : p.entry.metric;
+    const metric = p.kind === "entry" ? p.entry.metric : undefined;
     const exploded = p.kind === "case-study" ? p.study.exploded : p.entry.exploded;
     return (
       <li key={slug} id={p.kind === "entry" ? slug : undefined} className="project block">
@@ -97,6 +98,15 @@ export default function Home() {
       </li>
     );
   };
+
+  // A result on the scoreboard's side panels, with the project it comes from.
+  // The dot stays on the label's line.
+  const sideResult = (r: Stat) => (
+    <p key={r.label}>
+      <b>{r.value}</b>
+      {r.label}&nbsp;· <span className="sb-pr">{findName(r.project)}</span>
+    </p>
+  );
 
   const card = (k: Card) => (
     <section key={k.id} className="part">
@@ -369,12 +379,7 @@ export default function Home() {
               <div className="xlabels" id="xlabels" aria-hidden="true" />
               <div className="ovg" data-stop="2" inert>
                 <div className="scoreboard live" id="scoreboard" role="group" aria-label={play.scoreboard.label}>
-                  <div className="sb-side">
-                    <p>
-                      <b>{c.results[0].value}</b>
-                      {c.results[0].label}
-                    </p>
-                  </div>
+                  <div className="sb-side">{sideResult(c.results[0])}</div>
                   <div className="sb-main">
                     <div className="sb-cell">
                       <span className="sb-n" id="sb-aces">
@@ -389,14 +394,7 @@ export default function Home() {
                       <span className="sb-l">{play.scoreboard.digs}</span>
                     </div>
                   </div>
-                  <div className="sb-side">
-                    {c.results.slice(1).map((r) => (
-                      <p key={r.label}>
-                        <b>{r.value}</b>
-                        {r.label}
-                      </p>
-                    ))}
-                  </div>
+                  <div className="sb-side">{c.results.slice(1).map(sideResult)}</div>
                   <p className="sb-out" id="sb-out" aria-hidden="true" />
                 </div>
                 <button className="court-btn live" id="court" type="button" aria-label={play.serve} aria-describedby="play-touch play-keys" />
@@ -519,7 +517,6 @@ export default function Home() {
 
             <nav id="map" className="day-nav" aria-labelledby="map-heading">
               <h2 id="map-heading">{world.name}</h2>
-              <p>{world.intro}</p>
               <ol>
                 {world.places.map((p, i) => (
                   <li key={p.id}>
@@ -592,7 +589,10 @@ export default function Home() {
                 <ul className="results">
                   {c.results.map((r) => (
                     <li key={r.label} className="block">
-                      <b>{r.value}</b> <span>{r.label}</span>
+                      <b>{r.value}</b>{" "}
+                      <span>
+                        {r.label} · <a href={projectHref(r.project)}>{findName(r.project)}</a>
+                      </span>
                     </li>
                   ))}
                 </ul>
