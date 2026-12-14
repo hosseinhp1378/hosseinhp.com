@@ -1281,3 +1281,19 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - the earlier CV PDF isn't in it;
   - the old `portfolio` repo stays private.
 - From here on its history isn't rewritten and nothing is force-pushed: a mistake gets a new commit.
+
+### 2026-12-15 · Phase 6, step 5: search engines, mail records and HSTS
+
+- **His call:** "lets do the next steps now". He did the steps that need his accounts in their dashboards, and I checked each one from outside.
+- **Google Search Console:** a Domain property, verified by a TXT record in Cloudflare, with the sitemap submitted. A Domain property's sitemap box has no URL prefix, so `sitemap.xml` alone failed with "Invalid sitemap address". The full `https://hosseinhp.com/sitemap.xml` worked.
+- **Bing Webmaster Tools:** the import from Search Console listed nothing, so he added the site by hand. A CNAME record in Cloudflare verifies it. The record is set to DNS only, because a proxied record would hide its target. The sitemap is submitted there too.
+- **LinkedIn:** LinkedIn's crawler gets the home page and its 1200x630 share image, and Hossein ran the Post Inspector on the home page.
+- **Mail:** the site's address, contact@hosseinhp.com, runs on the registrar's mail service. Its DKIM key had never been published, because the DNS is at Cloudflare, where the registrar can't add records. Hossein added it, and a lookup shows a complete 2048-bit key. DMARC is new too, at `p=none` for now, with Cloudflare's DMARC Management collecting the reports. It gets stricter once those show the mail passing.
+- **DNSSEC:** Cloudflare signs the zone now. The DS record at the registrar comes next.
+- **CAA:** skipped. Cloudflare's docs say CAA records are for zones that bring their own certificates. With Universal SSL, Cloudflare adds its four certificate authorities back anyway, so a CAA record would block little.
+- **HSTS:** `Strict-Transport-Security: max-age=604800` (a week) in `public/_headers`. includeSubDomains and preload are left out, because both are hard to undo.
+  - A new check in `tests/security.spec.ts` asserts a max-age of at least a week on every page.
+  - The deploy ran every check first, including the 96 browser tests.
+  - Live, each page, the CV PDF and the 404 carry the header once, and the other live checks still pass.
+  - It goes to a year after a quiet week.
+- **Found:** www's redirect to the apex comes from the old GitHub Pages site, through Cloudflare. Before that site is retired, a redirect rule in Cloudflare has to take over.
