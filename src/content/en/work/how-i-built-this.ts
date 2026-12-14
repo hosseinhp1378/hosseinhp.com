@@ -40,8 +40,8 @@ export const howIBuiltThis: CaseStudy = {
   },
   spike: {
     paragraphs: [
-      "94 browser tests and 15 unit tests pass at the end of every task, under the site's real Content-Security-Policy. INP (how fast the page answers a tap, click or key) is 48 to 56 ms at a 4x CPU slowdown, inside a 100 ms budget. Layout shift, how much the page jumps while it loads, stays within 0.05 in all 18 slow first-visit tests. On mobile, Google's Lighthouse audit gives every page 100 in all four of its categories.",
-      "Scripts that load later use 188.8 KB of their 200 KB budget. On top of the framework, the site's own code loads 10.8 KB up front, where 15 KB is allowed.",
+      "96 browser tests and 15 unit tests pass at the end of every task, under the site's real Content-Security-Policy. INP (how fast the page answers a tap, click or key) is 40 to 56 ms at a 4x CPU slowdown, inside a 100 ms budget. Layout shift, how much the page jumps while it loads, stays within 0.05 in all 18 slow first-visit tests. On mobile, Google's Lighthouse audit gives every page 100 in all four of its categories.",
+      "Scripts that load later use 190.0 KB of their 200 KB budget. On top of the framework, the site's own code loads 11.2 KB up front, where 15 KB is allowed.",
       "The copy button, pressed just after the page loads, took up to 104 ms to answer, waiting behind the world's start-up. A CPU profile showed three.js reading the log of every shader (a small program for the graphics chip) and compiling them twice. Claude Code fixed both and loaded the world in two steps, and the longest start-up task fell from 99 to 54 ms.",
       "Claude Code took the sound out because I asked: “get rid of the sound entirely!” The floor guard flagged its deleted test file and four removed assertions, as it should, and CONSTRAINTS.md records them as exception W2, in my words.",
     ],
@@ -58,7 +58,7 @@ export const howIBuiltThis: CaseStudy = {
   stack: ["Claude Code", "Next.js", "React", "TypeScript", "three.js", "Playwright", "axe-core", "Lighthouse"],
   links: [],
   metric: {
-    value: "48 to 56 ms",
+    value: "40 to 56 ms",
     label: "slowest response to a tap, click or key, at a 4x CPU slowdown",
     project: "how-i-built-this",
   },

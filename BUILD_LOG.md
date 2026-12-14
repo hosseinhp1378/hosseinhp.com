@@ -1158,9 +1158,50 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - the gym framed on his half of the court, as on tall screens, with a scoreboard of just the score and the result line.
   - **What failed first:** with the wide screens' framing, the gym fitted the whole hall into the free frame, and the libero stood 2 to 13 px tall. With the tall framing he's 51 to 66 px from 640x360 to 915x412. At 640 and 667 px the bar's location and availability squeezed into its middle and wrapped it to 128 to 144 px. Under 760 px the availability now takes the role's line, and the location waits for the intro.
   - **Measured** (`.private/phase5/probe-landscape.mjs`): no pin on the words, under the bar or off screen at any place, and nothing scrolls sideways. A serve's result opens at the top of the words, 181 px of it on screen, where none of it was before.
-- **Large text:** past a fifth of the screen the bar scrolls away with the page, and the world counts its space as 0 (`src/lib/bar.ts`). That includes 320x568 at normal text (136 px), where a serve's result now shows 134 px. The CV's button, long links in prose, page titles and the theme switch now wrap. At text sizes of 16, 20, 24 and 32 px on 320x568, 360x640 and 390x844, no page scrolls sideways (`.private/phase5/probe-largetext.mjs`).
+- **Large text:** past a fifth of the screen the bar scrolls away with the page, and the world counts its space as 0 (`src/lib/bar.ts`). That includes 320x568 at normal text (136 px), where a serve's result now shows 134 px. The CV's button, long links in prose, page titles and the theme switch now wrap. My probe (`.private/phase5/probe-largetext.mjs`) read no sideways scroll at text sizes of 16 to 32 px, but it compared with `innerWidth`, which Chrome widens to the content on a phone. The home page did scroll sideways; part 7 has the fix.
 - **The footer** has a `nav` named "Pages" with CV, Now and Colophon. They're the first plain links to `/cv` and `/now`, and every page now has a `nav` landmark.
 - **Structured data:** the Person's `sameAs` lists his LinkedIn and GitHub only. The four Google Play apps are their own `MobileApplication` nodes on the home page, each with him as `contributor`.
 - **The floor guard checks for secrets:** a private key, a cloud or service token, a JWT or a quoted password on an added line, and an added `.env`, `key.properties` or keystore file. It names the kind and the place, never the value. A test with fake values in a throwaway folder: all three caught, nothing printed. A scan of the 167 tracked files found none. CONSTRAINTS.md's floor has a line for it.
 - **Open, for his OK:** the desk's hint names the parts bottom to top, while Tab now goes top to bottom.
 - **Checks:** every step of `npm run check:task` but the guard passes (95 browser tests, 15 unit tests, INP 40 ms; JSON-LD 84 values in 8 blocks; twins 255 lines). Scripts loaded later total 189.8 KB of 200; our initial code is 11.2 KB. The guard flags the two W3 covers, the new exception and the map's assertion, and is clean against the commit that holds them, as with W2.
+
+### 2026-12-14 · Phase 5, part 7: the anti-slop re-check, and Hossein's last calls
+
+- **His answers:** "1 yes, 2 keep Email, 3 no".
+  - The desk's hint follows the screen: "The monitor, the scanner, the MacBook and the Android phones each open a piece of my work. Choose one to see how it's built."
+  - The Email button stays "Email", with no icon (DESIGN.md updated).
+  - No still of a place while the world loads.
+- **The re-check:** a fresh agent re-ran the anti-slop Delivery Gate on the build from part 6 (`.private/audits/phase5/antislop-recheck.md`).
+  - Of the baseline's 17 findings, 12 were fixed and 4 partly fixed (1, 2, 5, 14); 15a and 15b were his call.
+  - Every page still failed, on new findings:
+    - **N1:** with large text the home page scrolled sideways, by 29 px at 24 px text on a 320 px screen and by up to 140 px at 32 px, and the world never came to rest. The intro's grid took the name's longest word as its minimum width.
+    - **N2:** after Page Down from a fresh load, Tab went through the bar to the Lite switch, which scrolled back to the top.
+    - **N3:** the footer's CV and Now links were narrower than 44 px.
+    - **N4:** the bar's name link had no hover or pressed state.
+    - **Finding 2, in the posters:** they started with no place set, so the door's links stayed in Tab.
+- **The fixes:**
+  - **Large text:** the intro's and the project list's columns can shrink, and the document's text may break inside a long word. The document's buttons and the door's links may wrap, a pin wraps once it's wider than the screen, and the scoreboard's side columns can shrink.
+  - **Tab:** while a place rests, the intro with its Lite switch is out of the Tab order, and so is the bar when it's too tall to stick.
+  - **Footer and bar:** the footer's links are at least 44 px wide, and the name underlines on hover and thickens when pressed.
+  - **Posters:** they start with no place, so the first update sets the Tab order. A card now closes only when another place comes to rest, so reading down one with a mouse wheel no longer closes it (finding 1).
+  - **Screenshots:** a lone third phone screenshot sits centred under the pair (finding 17b).
+- **Measured with the re-check's own scripts:**
+  - no page scrolls sideways at 20, 24 or 32 px text on 320, 360 or 390 px screens;
+  - at 32 px text the world rests at home with its pins live;
+  - when the posters load, no place's links are in Tab;
+  - after Page Down, the 7th Tab reaches home's first pin, with the camera still at home;
+  - CV and Now are 44x44 px;
+  - in the posters, the shelf card reads to its end.
+  - My large-text probe now compares with the layout viewport.
+- **New test:** "Page Down, then Tab" from a fresh load.
+- **Still open, all LOW:**
+  - three captions open "Exploded view of", but the posters' desk cards show the layers only as a list (5);
+  - seven long module headers (14);
+  - the 404's wide plan crowds the new room (N6, taste).
+- **Speed and layout shift, run alone on this build:**
+  - Lighthouse, mobile at 360 px, median of 3: all 9 sitemap pages score 100 in all four categories, with LCP 0.76 to 1.06 s, CLS 0 and TBT 3 to 20 ms.
+  - `npm run test:cls`: all 18 throttled first visits pass.
+- **The meta case study's figures (N5)** now match this build: 96 browser tests; INP 40 to 56 ms across Phase 5's full runs (parts 4 to 7); 190.0 KB of scripts loaded later; 11.2 KB of the site's own initial code. Its entries in `facts.ts` and CONSTRAINTS.md's status cells match too.
+- **The Delivery Gate per page:** the re-check named what stood between each page and a pass: N3 and N4 on every page, and also N1, N2 and finding 2's posters on `/`. Each is fixed and measured with its own scripts, so every page passes: `/`, `/cv`, `/now`, `/colophon`, the five case studies and the 404. The LOW findings 5 and 14 and N6 stay open.
+- **Checks:** `npm run check:task` passes (96 browser tests, 15 unit tests, INP 40 ms; JSON-LD 84 values in 8 blocks; twins 255 lines). Scripts loaded later total 190.0 KB of 200, and our initial code is 11.2 KB.
+

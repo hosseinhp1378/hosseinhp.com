@@ -9,7 +9,7 @@ import type { Rect } from "./camera";
 import { makeCards } from "./cards";
 import { drawPins, layoutPins, setStems } from "./pin-layout";
 import data from "./posters.json";
-import { setTabbable } from "./tab-order";
+import { setAboveTabbable, setTabbable } from "./tab-order";
 import { sideBySide, sideFrame } from "./frame";
 import { barSpace } from "@/lib/bar";
 
@@ -91,7 +91,8 @@ export function startPosters(): () => void {
     return { x0: 14, y0: frameTop(i), x1: W - 14, y1: (frameH[i] || H * 0.6) - 12 };
   };
 
-  let at = -1;
+  // not yet any place, so the first update sets the Tab order
+  let at = -2;
   let items: ReturnType<typeof layoutPins> = [];
   const fit = (i: number) => {
     const frame = frameOf(i);
@@ -124,8 +125,9 @@ export function startPosters(): () => void {
     stage.style.backgroundColor = shown.shape.background;
     if (mark && mark.dataset.at !== String(near)) mark.dataset.at = String(near);
     if (now !== at) {
-      if (at === 0) homeCards.close(false);
-      if (at === 1) deskCards.close(false);
+      // another place coming to rest closes a card, as in the world; a scroll through doesn't
+      if (now >= 0 && now !== 0) homeCards.close(false);
+      if (now >= 0 && now !== 1) deskCards.close(false);
       at = now;
       probe.settled = now;
       // as in the world: the resting place is marked, and only it takes part in Tab
@@ -134,6 +136,7 @@ export function startPosters(): () => void {
         const panel = panels[i];
         if (panel) setTabbable(panel, i === now);
       });
+      setAboveTabbable(now < 0);
       for (const [i, g] of groupAt.entries()) {
         if (!g) continue;
         // the gym's play needs the world, so its group stays off
@@ -188,6 +191,7 @@ export function startPosters(): () => void {
       const panel = panels[i];
       if (panel) setTabbable(panel, true);
     });
+    setAboveTabbable(true);
     root.classList.remove("posters");
     delete root.dataset.world;
     delete (window as unknown as { __world?: unknown }).__world;

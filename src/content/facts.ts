@@ -133,13 +133,13 @@ export const facts: Fact[] = [
   { id: "build.cpu", forms: ["4x CPU"], claim: "Lab timings run with the CPU slowed 4x", source: "BUILD_LOG.md:274, BUILD_LOG.md:1057; CONSTRAINTS.md:33, CONSTRAINTS.md:34", status: "log" },
 
   // Results: re-measured whenever they change, form, claim and page together.
-  { id: "build.tests-browser", forms: ["94 browser tests"], claim: "94 browser tests pass, under the site's Content-Security-Policy", source: "BUILD_LOG.md, Phase 5", status: "log" },
+  { id: "build.tests-browser", forms: ["96 browser tests"], claim: "96 browser tests pass, under the site's Content-Security-Policy", source: "BUILD_LOG.md, Phase 5", status: "log" },
   { id: "build.tests-unit", forms: ["15 unit tests"], claim: "15 unit tests pass: 7 for the physics, 8 for the now line", source: "BUILD_LOG.md:1065; BUILD_LOG.md:852 (7 physics), BUILD_LOG.md:993 and BUILD_LOG.md:1028 (the now line); src/world/play/physics.test.ts, src/lib/now-line.test.ts", status: "log" },
-  { id: "build.inp", forms: ["48 to 56 ms"], claim: "INP, the worst interaction, measured 48 to 56 ms at a 4x CPU slowdown in Phase 5's full runs, measured alone", source: "BUILD_LOG.md, Phase 5", status: "log" },
+  { id: "build.inp", forms: ["40 to 56 ms"], claim: "INP, the worst interaction, measured 40 to 56 ms at a 4x CPU slowdown in Phase 5's full runs (parts 4 to 7), measured alone", source: "BUILD_LOG.md, Phase 5", status: "log" },
   { id: "build.cls", forms: ["within 0.05", "18 slow first-visit tests"], claim: "CLS stays within 0.05 on all 18 throttled first visits (every sitemap page at 360 and 412 px, slow 4G and 4x CPU)", source: "BUILD_LOG.md, Phase 5; CONSTRAINTS.md, CLS", status: "log" },
   { id: "build.lighthouse", forms: ["100 in all four"], claim: "Lighthouse mobile at 360 px, median of 3: every sitemap page scores 100 in Performance, Accessibility, Best Practices and SEO (Phase 5)", source: "BUILD_LOG.md, Phase 5; .private/audits/phase5/lighthouse.json", status: "log" },
-  { id: "build.later", forms: ["188.8 KB"], claim: "Scripts loaded later total 188.8 KB gzip of the 200 KB budget", source: "BUILD_LOG.md, Phase 5; CONSTRAINTS.md, World chunks", status: "log" },
-  { id: "build.own-js", forms: ["10.8 KB"], claim: "The site's own initial JS is 10.8 KB gzip on top of the framework floor (check:js, our code)", source: "BUILD_LOG.md, Phase 5", status: "log" },
+  { id: "build.later", forms: ["190.0 KB"], claim: "Scripts loaded later total 190.0 KB gzip of the 200 KB budget", source: "BUILD_LOG.md, Phase 5; CONSTRAINTS.md, World chunks", status: "log" },
+  { id: "build.own-js", forms: ["11.2 KB"], claim: "The site's own initial JS is 11.2 KB gzip on top of the framework floor (check:js, our code)", source: "BUILD_LOG.md, Phase 5", status: "log" },
 
   // The start-up INP fix
   { id: "build.inp-click", forms: ["104 ms"], claim: "The copy button pressed just after the page loads read 104 ms INP on the first full run of Phase 4.5; eight more runs read 40 to 104 ms", source: "BUILD_LOG.md:1056", status: "log" },

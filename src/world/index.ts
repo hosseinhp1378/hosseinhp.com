@@ -13,7 +13,7 @@ import { buildModel } from "./model";
 import { makePins } from "./pins";
 import { autoTier, makeRenderer, TIERS, type TierName } from "./render";
 import type { SceneWords } from "./scenes";
-import { setTabbable } from "./tab-order";
+import { setAboveTabbable, setTabbable } from "./tab-order";
 import { sideBySide, sideFrame } from "./frame";
 import { barSpace } from "@/lib/bar";
 
@@ -387,6 +387,7 @@ export async function startWorld(leaving?: AbortSignal): Promise<World | null> {
       if (g.inert === on) g.inert = !on;
     }
     panels.forEach((el, i) => setTabbable(el, show && i === at));
+    setAboveTabbable(!show);
     lines.classList.toggle("on", show && at !== 2);
     if (show && at !== 2 && (pins.layout.stop !== at || pins.layout.W !== view.W || pins.layout.H !== view.H)) pins.place(at, rig.poses[at + 1], view.W, view.H);
     // the gym has no pins: its court and scoreboard are laid out on their own
@@ -585,6 +586,7 @@ export async function startWorld(leaving?: AbortSignal): Promise<World | null> {
       p.removeAttribute("data-on");
       setTabbable(panels[i], true);
     });
+    setAboveTabbable(true);
     delete root.dataset.world;
     delete (window as unknown as { __world?: Probe }).__world;
   };

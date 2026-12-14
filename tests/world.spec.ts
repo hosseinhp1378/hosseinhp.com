@@ -119,6 +119,20 @@ test("Tab follows the screen: past the world from the top, and through the place
   expect(await inFacts()).toBe(true);
 });
 
+test("Page Down, then Tab: from a fresh load, Tab goes through the bar to the place's pins", async ({ page }) => {
+  await open(page);
+  await page.keyboard.press("PageDown");
+  await page.waitForFunction(() => {
+    const w = (window as unknown as { __world: Probe }).__world;
+    return w.settled === 0 && !w.running;
+  }, null, { timeout: 15_000 });
+  const first = page.getByRole("button", { name: c.world.places[0].props.find((p) => p.opens)?.name ?? "", exact: true });
+  // the skip link and the bar come first; the intro above, off screen, is out of the Tab order
+  for (let i = 0; i < 12 && !(await first.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
+  await expect(first).toBeFocused();
+  expect((await probe(page))?.settled).toBe(0);
+});
+
 test("a dig or an ace opens content from the page", async ({ page }) => {
   await open(page);
   await goTo(page, "gym");

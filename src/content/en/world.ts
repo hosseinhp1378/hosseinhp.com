@@ -75,7 +75,7 @@ export const world: World = {
       time: "Day",
       heading: "My desk",
       paragraphs: ["I've been a Mobile & Frontend Engineer at CodeBeeX in Padova since April 2024."],
-      hint: "The Android phones, the scanner, the monitor and the MacBook each open a piece of my work. Choose one to see how it's built.",
+      hint: "The monitor, the scanner, the MacBook and the Android phones each open a piece of my work. Choose one to see how it's built.",
       // in the order they sit on screen, top to bottom, which is the Tab order
       props: [
         {
