@@ -2002,6 +2002,17 @@ dialog.qm::backdrop {
 .screens-phone ul {
   grid-template-columns: repeat(auto-fit, minmax(min(140px, calc(50% - 6px)), 1fr));
 }
+/* Two to a row (three fit from 444 px), a lone last shot sits centred under the pair. */
+.screens-phone {
+  container-type: inline-size;
+}
+@container (max-width: 443px) {
+  .screens-phone li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 6px);
+  }
+}
 .screens img {
   width: 100%;
   background: var(--paper);
