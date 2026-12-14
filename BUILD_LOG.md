@@ -1231,3 +1231,21 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - the newest commit's files differ from before only in those four log lines;
   - `npm run check` passes.
 - The history from before the rewrite stays on a local branch that is never pushed.
+
+### 2026-12-14 · Phase 6, step 2: a fresh repo for the clean history
+
+- **His answers:** he signed in to GitHub's `gh` tool on his Mac, and keeps the old `portfolio` repo "private and untouched".
+- **The repo:** `hosseinhp1378/hosseinhp.com`, new and private. Renaming `portfolio` and force-pushing over it would have left the old Flutter commits on GitHub, where anyone with their IDs could still open them.
+- **The README** says what the site is, its stack, how to run and check it, and where things are.
+- **The license:** MIT for the code. All rights are reserved for the words, the drawings, the screenshots, the CV and the four-dot mark, each listed by path in the README. The world is drawn in code, so `src/world/model.ts` and the exploded views' files are on that list: more can be opened later, but an MIT grant can't be taken back.
+- **The fonts:** each one's OFL text now sits next to it. The cut-down files keep their copyright lines and the license's address, and the OFL asks for its text with every copy.
+- **The local push guard** now also refuses anything that shares history with `build-1` or with `main` from before the rewrite, or that holds the earlier CV PDF. Tested on each branch and on a lone commit holding that PDF: only `main` passes.
+- **Before the push:** `npm run check:task` passed (15 unit tests, 96 browser tests), and the history scan of all 31 commits found no quote of the line, no network address and no denylisted name.
+- **Pushed:** `main` only, over SSH. Locally the old remote is now called `portfolio`, with pushes turned off.
+- **Checked on GitHub:**
+  - one branch, `main`, with 31 commits at the push, and no tags;
+  - neither the earlier PDF nor any commit from before the rewrite, the first build or the Flutter site;
+  - the first commit's CV is the site copy;
+  - GitHub reads the license as MIT;
+  - the description, the homepage (https://hosseinhp.com) and ten topics are set.
+- It stays private until Hossein says to make it public.
