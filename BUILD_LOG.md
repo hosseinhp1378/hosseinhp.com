@@ -1249,3 +1249,25 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - GitHub reads the license as MIT;
   - the description, the homepage (https://hosseinhp.com) and ten topics are set.
 - It stays private until Hossein says to make it public.
+
+### 2026-12-14 · Phase 6, step 3: live on hosseinhp.com
+
+- **His call:** "I want it to be live now", with the Next.js security release due on 15 December applied once it ships. The site runs no Next.js server in production, and the release's details come on the day. The update will be a version bump and `npm run deploy`.
+- **wrangler** 4.173.1 is an exact devDependency, so a deploy never fetches a tool with npx. `npm run deploy` runs `check:task`, then `wrangler deploy`. Hossein signed in with `wrangler login`.
+- **Found before the switch:** Cloudflare served its own robots.txt on hosseinhp.com. It said `ai-train=no` and disallowed GPTBot, ClaudeBot, Google-Extended, CCBot and about 30 more crawlers, against his choice to let AI crawlers in. He set the AI crawler policies to Allow and turned Email Address Obfuscation off. Checked from outside: the managed robots.txt was gone, and a request with GPTBot's user agent got the page.
+- **The first deploy** ran every check first, including 15 unit tests and 96 browser tests. It went to a test address on `workers.dev`, which a `noindex` rule in `_headers` keeps out of search. The checks from the notes passed there:
+  - every page byte for byte as built;
+  - `/cv/` and `/cv.html` redirect to `/cv`, `/index.html` to `/`, and an unknown path gets a real 404 with the site plan;
+  - one of each security header, with the CSP equal to `_headers`, and one immutable Cache-Control on `/_next/static`;
+  - the Markdown twins' Content-Type and canonical links;
+  - zstd compression on every text type, Markdown included.
+- **Lighthouse on the test address:** 100 for performance, accessibility and best practices on all nine pages. SEO was 66 to 69, failing only is-crawlable, because of the test address's `noindex`.
+- **The switch:** a Workers route, `hosseinhp.com/*`. The domain's DNS records stay as they were, so taking the route out brings the old site back. Once the route existed, wrangler turned the test address off.
+- **On hosseinhp.com, right after:**
+  - the same checks pass, and every page still arrives byte for byte as built, so Cloudflare rewrites nothing;
+  - robots.txt, sitemap.xml and llms.txt equal the built files;
+  - `X-Robots-Tag` is only on the RSC payloads;
+  - www redirects to the apex and keeps the path;
+  - once Hossein turned on Always Use HTTPS, http redirects to https;
+  - all ten of the old site's hash URLs land where `src/lib/hash-redirect.ts` says, with no console errors.
+- **Lighthouse on hosseinhp.com:** 100 in all four categories on all nine pages. LCP is 0.93 to 1.09 s, CLS 0 and TBT 3 to 47 ms (mobile at 360 px, the median of three runs).

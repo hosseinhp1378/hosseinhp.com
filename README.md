@@ -27,6 +27,10 @@ npm run build    # the static site, in out/
 npm run serve    # serves out/ on port 4173, the way the production host will
 ```
 
+## Hosting
+
+Cloudflare Workers serves the static export as static assets, on a route for hosseinhp.com ([wrangler.jsonc](wrangler.jsonc)). `npm run deploy` runs `npm run check:task`, then `wrangler deploy`.
+
 ## Checks
 
 - `npm run check`: types, lint, the floor guard and the copy check.
