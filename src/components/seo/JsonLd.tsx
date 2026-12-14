@@ -1,5 +1,5 @@
 import { getContent } from "@/content";
-import { caseStudyJsonLd, profilePageJsonLd, type JsonObject, websiteJsonLd } from "@/lib/seo";
+import { appsJsonLd, caseStudyJsonLd, profilePageJsonLd, type JsonObject, websiteJsonLd } from "@/lib/seo";
 
 /**
  * Structured data as a JSON-LD script, rendered on the server. Escaping "<"
@@ -11,12 +11,13 @@ export function JsonLd({ data }: { data: JsonObject }) {
   );
 }
 
-/** The home page: a ProfilePage about the owner. */
+/** The home page: a ProfilePage about the owner, and the apps he worked on. */
 export function ProfileJsonLd() {
   return (
     <>
       <JsonLd data={websiteJsonLd()} />
       <JsonLd data={profilePageJsonLd()} />
+      <JsonLd data={appsJsonLd()} />
     </>
   );
 }

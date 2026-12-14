@@ -380,6 +380,8 @@ export interface GymPlay {
 export interface World {
   name: string;
   intro: string;
+  /** How to move through the world with keys; it shows with the world, where there's a keyboard. */
+  keyboard: string;
   map: { label: string; open: string; close: string; youAreHere: string; usuallyHere: string };
   places: Place[];
   rhythm: Rhythm;

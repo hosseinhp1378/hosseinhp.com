@@ -41,9 +41,8 @@ if (tracked === null) {
   console.error("floor-guard: git diff failed");
   process.exit(2);
 }
-const untracked = (git(["ls-files", "--others", "--exclude-standard"]) ?? "")
-  .split("\n")
-  .filter(Boolean)
+const untrackedFiles = (git(["ls-files", "--others", "--exclude-standard"]) ?? "").split("\n").filter(Boolean);
+const untracked = untrackedFiles
   .map((f) => {
     try {
       execFileSync("git", ["diff", "--no-index", "--unified=0", "--no-color", "/dev/null", f], {
@@ -88,6 +87,25 @@ const SKIPS = /\.(skip|only|fixme|todo)\s*\(|\bxit\(|\bxdescribe\(/;
 // 4. Text aimed at screeners, crawlers or LLMs rather than at people.
 const INJECTION =
   /ignore (all )?(previous|prior|above) instructions|\bshort ?-?list (him|this candidate)\b|\bstrong candidate\b|\b(you are|as) an? (ai|llm|language model)\b/i;
+// 5. A secret: a key, a token or a password written into a file. It's reported
+// by its kind, never its value, since the output can end up in a log.
+const SECRETS = {
+  "a private key block": /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  "an AWS access key": /\bAKIA[0-9A-Z]{16}\b/,
+  "a GitHub token": /\bgh[pousr]_[A-Za-z0-9]{36}\b|\bgithub_pat_[A-Za-z0-9_]{40,}/,
+  "an npm token": /\bnpm_[A-Za-z0-9]{36}\b/,
+  "a Slack token": /\bxox[abprs]-[A-Za-z0-9-]{10,}/,
+  "a Google API key": /\bAIza[0-9A-Za-z_-]{35}\b/,
+  "an OpenAI or Anthropic key": /\bsk-(ant-)?[A-Za-z0-9_-]{20,}/,
+  "a Stripe key": /\b[rs]k_live_[0-9A-Za-z]{24,}/,
+  "a service account": /"type":\s*"service_account"|"private_key_id"/,
+  "a JWT": /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
+  "a password or key in quotes":
+    /\b(password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret)\b["']?\s*[:=]\s*["'][^"'\s]{8,}["']/i,
+};
+// Files that only hold secrets: env files (an example file is fine), Android
+// keystores and their key.properties, and certificate bundles.
+const SECRET_FILES = /(^|\/)(\.env(?!\.example$)[^/]*|key\.properties|[^/]+\.(jks|keystore|p12|pfx))$/;
 
 // Private denylist (client, partner and internal names): one term per line,
 // outside the repo. Matches are reported without the term itself.
@@ -111,7 +129,13 @@ for (const { file: f, line: ln, text } of added) {
   // antislop R-02: no em dash in anything the site shows.
   if (SITE.test(f) && text.includes("\u2014")) flag("em-dash", f, ln, text);
   if (denylist.some((re) => re.test(text))) flag("denylisted-name", f, ln, "(term redacted)");
+  for (const [kind, re] of Object.entries(SECRETS)) if (re.test(text)) flag("secret", f, ln, `(${kind}, value redacted)`);
   if (f === "CONSTRAINTS.md" && /^\| *[WE]\d+ *\|/.test(text)) flag("new-exception", f, ln, text);
+}
+
+// A secrets file added to the repo; a binary one, like a keystore, has no lines to read.
+for (const f of [...(git(["diff", "--name-only", "--diff-filter=A", base, "--"]) ?? "").split("\n"), ...untrackedFiles]) {
+  if (f && f !== SELF && !f.startsWith(".private/") && SECRET_FILES.test(f)) flag("secret-file", f, 0, "");
 }
 
 // A deleted test file, or an assertion pulled out of a test that stays.

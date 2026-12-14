@@ -327,6 +327,7 @@ export default function Home() {
           <script dangerouslySetInnerHTML={{ __html: nowLineScript(world.rhythm) }} />
           <NowLineAfterNav data={nowData(world.rhythm)} />
           <p className="tour">{world.intro}</p>
+          <p className="tour keys">{world.keyboard}</p>
           <p className="lite-row">
             <WorldLoader label={ui.liteMode} />
           </p>
@@ -340,7 +341,7 @@ export default function Home() {
             <canvas className="gl" aria-hidden="true" />
             <div className="ov">
               <svg className="lines" id="lines" aria-hidden="true" />
-              <div className="ovg" data-stop="0" inert>
+              <div className="ovg" data-stop="0" role="group" aria-labelledby="world-home-heading" inert>
                 {home.props.map(
                   (prop) =>
                     prop.opens &&
@@ -358,7 +359,7 @@ export default function Home() {
                     ),
                 )}
               </div>
-              <div className="ovg" data-stop="1" inert>
+              <div className="ovg" data-stop="1" role="group" aria-labelledby="world-desk-heading" inert>
                 {desk.props.map(
                   (prop) =>
                     prop.opens && (
@@ -377,7 +378,7 @@ export default function Home() {
                 )}
               </div>
               <div className="xlabels" id="xlabels" aria-hidden="true" />
-              <div className="ovg" data-stop="2" inert>
+              <div className="ovg" data-stop="2" role="group" aria-labelledby="world-gym-heading" inert>
                 <div className="scoreboard live" id="scoreboard" role="group" aria-label={play.scoreboard.label}>
                   <div className="sb-side">{sideResult(c.results[0])}</div>
                   <div className="sb-main">
@@ -407,7 +408,7 @@ export default function Home() {
                   </svg>
                 </div>
               </div>
-              <div className="ovg" data-stop="3" inert>
+              <div className="ovg" data-stop="3" role="group" aria-labelledby="world-door-heading" inert>
                 <a className="pin plate live" data-prop="letterbox" href={`mailto:${site.email}`}>
                   <span className="a11y-only">{ui.emailPrefix}</span>
                   {site.email}

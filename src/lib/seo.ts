@@ -99,7 +99,7 @@ export function websiteJsonLd(): JsonObject {
 
 /** The home page: a ProfilePage about the owner, his image the home page's share image (the character at his desk). */
 export function profilePageJsonLd(): JsonObject {
-  const { site, cv, experience, caseStudies, entries } = getContent();
+  const { site, cv, experience } = getContent();
   const [locality] = site.location.split(", ");
   const current = experience.find((r) => r.period.endsWith("present"));
   // The CV skills the headline names (the owner's own keywords, word for word
@@ -108,9 +108,6 @@ export function profilePageJsonLd(): JsonObject {
   const knowsAbout = cv.skills
     .flatMap((g) => g.items)
     .filter((skill) => names(site.headline, skill) && names(shown, skill));
-  // The Google Play listings the work links to, which the owner approved as sameAs links.
-  const listings = [...caseStudies, ...entries].flatMap((p) => p.links).filter((l) => storeListing([l]));
-
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -129,9 +126,30 @@ export function profilePageJsonLd(): JsonObject {
       alumniOf: cv.education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.school.split(", ")[0] })),
       ...(current ? { worksFor: { "@type": "Organization", name: current.company } } : {}),
       knowsAbout,
-      sameAs: [...new Set([site.linkedin.href, site.github.href, ...listings.map((l) => l.href)])],
+      // His profiles only: an app listing identifies the app (appsJsonLd).
+      sameAs: [site.linkedin.href, site.github.href],
     },
   };
+}
+
+/** The home page: each app the work links to on a store, as one the owner worked on. */
+export function appsJsonLd(): JsonObject {
+  const { caseStudies, entries } = getContent();
+  const apps = [...caseStudies, ...entries].flatMap((p): JsonObject[] => {
+    const listing = storeListing(p.links);
+    if (!listing) return [];
+    return [
+      {
+        "@type": "MobileApplication",
+        name: p.name,
+        description: p.kicker,
+        operatingSystem: listing.os,
+        url: listing.href,
+        contributor: { "@id": PERSON_ID },
+      },
+    ];
+  });
+  return { "@context": "https://schema.org", "@graph": apps };
 }
 
 /** What a case study's project is, where no store listing says it's a phone app; each page says so in words. */

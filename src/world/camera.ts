@@ -20,6 +20,8 @@ type Stop = {
   fovP?: number;
   keys: Vector3[];
   keysP?: Vector3[];
+  /** The tall screens' framing (the P values) on phones held sideways too. */
+  sidewaysP?: boolean;
   shadowR: number;
   padWide?: number;
   blur: number;
@@ -30,8 +32,9 @@ export const STOPS: Stop[] = [
   { target: V3(-25.9, 1.1, 1.0), bearing: 202, elev: 23, fov: 40, keys: [V3(-29.1, 0.16, 0.3), V3(-22.8, 0.16, 0.3), V3(-29.1, 2.4, 0.15), V3(-22.8, 2.4, 0.15), V3(-28.6, 0.16, 1.75), V3(-22.75, 2.5, 2.4), V3(-23.0, 0.16, 2.2)], shadowR: 10, padWide: 1.3, blur: 0.8, elevP: 40 },
   { target: V3(-6.95, 1.05, -0.5), bearing: 168, elev: 30, fov: 40, keys: [V3(-8.35, 0.92, -1.0), V3(-5.85, 0.92, -1.0), V3(-8.35, 0.92, -0.15), V3(-5.85, 0.92, -0.1), V3(-7.05, 1.95, -0.85), V3(-7.1, 1.55, 0.45), V3(-8.2, 0.2, 0.6), V3(-5.9, 0.2, 0.6)], shadowR: 9, padWide: 1.22, blur: 0.7, elevP: 38 },
   // Behind and high above the server, on a long lens: the far court keeps its depth.
-  // On a tall screen it frames his half of the court, lower and on a longer lens.
-  { target: V3(GYM.cx, 0, -6.5), bearing: 180, elev: 43, elevP: 32, fovP: 20, fov: 28, keys: [V3(GYM.cx - 4.7, 0, GYM.fb - 0.4), V3(GYM.cx + 4.7, 0, GYM.fb - 0.4), V3(GYM.cx - 1.6, 5.85, GYM.z0), V3(GYM.cx - 5.6, 2.6, GYM.net), V3(GYM.cx + 5.6, 2.6, GYM.net), V3(GYM.cx + 0.35, 2.4, GYM.nb + 1.3), V3(GYM.cx - 4.6, 0, GYM.nb), V3(GYM.cx + 4.6, 0, GYM.nb)], keysP: [V3(GYM.cx - 4.6, 0, GYM.fb - 0.3), V3(GYM.cx + 4.6, 0, GYM.fb - 0.3), V3(GYM.cx - 3.4, 0, GYM.net), V3(GYM.cx + 3.4, 0, GYM.net), V3(GYM.cx, 1.9, -11.2)], shadowR: 24, blur: 0.2 },
+  // On a tall screen, and on a phone held sideways, it frames his half of the
+  // court, lower and on a longer lens.
+  { target: V3(GYM.cx, 0, -6.5), bearing: 180, elev: 43, elevP: 32, fovP: 20, fov: 28, keys: [V3(GYM.cx - 4.7, 0, GYM.fb - 0.4), V3(GYM.cx + 4.7, 0, GYM.fb - 0.4), V3(GYM.cx - 1.6, 5.85, GYM.z0), V3(GYM.cx - 5.6, 2.6, GYM.net), V3(GYM.cx + 5.6, 2.6, GYM.net), V3(GYM.cx + 0.35, 2.4, GYM.nb + 1.3), V3(GYM.cx - 4.6, 0, GYM.nb), V3(GYM.cx + 4.6, 0, GYM.nb)], keysP: [V3(GYM.cx - 4.6, 0, GYM.fb - 0.3), V3(GYM.cx + 4.6, 0, GYM.fb - 0.3), V3(GYM.cx - 3.4, 0, GYM.net), V3(GYM.cx + 3.4, 0, GYM.net), V3(GYM.cx, 1.9, -11.2)], sidewaysP: true, shadowR: 24, blur: 0.2 },
   { target: V3(DOOR.x + 0.35, 1.4, DOOR.z - 0.2), bearing: 350, elev: 7, fov: 38, keys: [V3(DOOR.x - 0.85, 0.12, DOOR.z - 0.55), V3(DOOR.x + 1.65, 0.12, DOOR.z - 0.55), V3(DOOR.x - 0.85, 3.4, DOOR.z), V3(DOOR.x + 1.65, 3.4, DOOR.z)], shadowR: 8, padWide: 1.2, blur: 0.55 },
 ];
 
@@ -51,7 +54,7 @@ type Live = { pos: Vector3; target: Vector3; f: number; cx: number; cy: number }
 
 /** Backs off from the target until every key point fits the free frame, centred (three passes). */
 export function fitPose(stop: Stop, safe: Rect, W: number, H: number): Pose {
-  const tall = W < H;
+  const tall = W < H || (Boolean(stop.sidewaysP) && W < 1000 && H <= 500);
   const b = stop.bearing * DEG;
   const e = (tall && stop.elevP ? stop.elevP : stop.elev) * DEG;
   const dir = V3(Math.sin(b) * Math.cos(e), Math.sin(e), -Math.cos(b) * Math.cos(e));

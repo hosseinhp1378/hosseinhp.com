@@ -9,6 +9,9 @@ import type { Rect } from "./camera";
 import { makeCards } from "./cards";
 import { drawPins, layoutPins, setStems } from "./pin-layout";
 import data from "./posters.json";
+import { setTabbable } from "./tab-order";
+import { sideBySide, sideFrame } from "./frame";
+import { barSpace } from "@/lib/bar";
 
 type Shape = { src: string; w: number; h: number; background: string; anchors: Record<string, number[]> };
 const PLACES = ["home", "desk", "gym", "door"] as const;
@@ -49,14 +52,15 @@ export function startPosters(): () => void {
   });
 
   // On phones each place's words sit at the bottom of its screen and the still
-  // gets the rest, as in the world; wide screens put the words on the left.
+  // gets the rest, as in the world; wide screens and phones held sideways put
+  // the words on the left.
   // The words are measured with no card open, so opening one never moves the
   // still, and the desk keeps a row for the monitor's tabs under the bar.
   const frameH: number[] = [];
   const frameTop = (i: number) =>
-    bar.getBoundingClientRect().height + 14 + (i === 1 ? (groupAt[1]?.querySelector<HTMLElement>(".pin.tab")?.offsetHeight ?? 0) + 4 : 0);
+    barSpace(bar) + 14 + (i === 1 ? (groupAt[1]?.querySelector<HTMLElement>(".pin.tab")?.offsetHeight ?? 0) + 4 : 0);
   const measure = () => {
-    const wide = stage.clientWidth >= 1000;
+    const wide = sideBySide(stage.clientWidth, stage.clientHeight);
     places.forEach((p, i) => {
       const panel = panels[i];
       if (wide || !panel) {
@@ -78,7 +82,12 @@ export function startPosters(): () => void {
   const frameOf = (i: number): Rect => {
     const W = stage.clientWidth;
     const H = stage.clientHeight;
-    if (W >= 1000) return { x0: 24 + 380 + 32, y0: bar.getBoundingClientRect().height + 28, x1: W - 32, y1: H - 28 };
+    if (sideBySide(W, H)) {
+      const f = sideFrame(W, H, barSpace(bar));
+      // held sideways, the desk keeps its row for the tabs
+      if (W < 1000 && i === 1) f.y0 = frameTop(1) - 4;
+      return f;
+    }
     return { x0: 14, y0: frameTop(i), x1: W - 14, y1: (frameH[i] || H * 0.6) - 12 };
   };
 
@@ -119,6 +128,12 @@ export function startPosters(): () => void {
       if (at === 1) deskCards.close(false);
       at = now;
       probe.settled = now;
+      // as in the world: the resting place is marked, and only it takes part in Tab
+      places.forEach((p, i) => {
+        p.toggleAttribute("data-on", i === now);
+        const panel = panels[i];
+        if (panel) setTabbable(panel, i === now);
+      });
       for (const [i, g] of groupAt.entries()) {
         if (!g) continue;
         // the gym's play needs the world, so its group stays off
@@ -168,6 +183,11 @@ export function startPosters(): () => void {
     ac.abort();
     layer.remove();
     stage.style.removeProperty("background-color");
+    places.forEach((p, i) => {
+      p.removeAttribute("data-on");
+      const panel = panels[i];
+      if (panel) setTabbable(panel, true);
+    });
     root.classList.remove("posters");
     delete root.dataset.world;
     delete (window as unknown as { __world?: unknown }).__world;

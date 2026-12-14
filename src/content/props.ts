@@ -51,7 +51,7 @@ export const props: PropClaim[] = [
     claim: "A Zebra handheld is on his desk; Inventory Genius reads its laser scanner",
     source: `${OWNER}; PF:668`,
   },
-  { id: "iphone", claim: "He tests on an iPhone", source: OWNER },
+  { id: "iphone", claim: "He tests on an iPhone Pro, drawn with its three lenses", source: `${OWNER}; the Pro: owner, 2026-12-14` },
   { id: "desk-lamp", claim: "Nothing", source: "neutral" },
   { id: "chair", claim: "Nothing", source: "neutral" },
   { id: "office-window", claim: "Nothing", source: "neutral" },

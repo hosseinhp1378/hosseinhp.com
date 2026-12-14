@@ -8,6 +8,7 @@ export const world: World = {
   name: "Hossein's day",
   intro:
     "Scroll through one of my weekdays: home in the morning, my desk during the day, volleyball in the evening, and my front door at night.",
+  keyboard: "Keyboard: Page Down moves to the next place.",
   map: {
     label: "Map",
     open: "Open the map",
@@ -75,12 +76,8 @@ export const world: World = {
       heading: "My desk",
       paragraphs: ["I've been a Mobile & Frontend Engineer at CodeBeeX in Padova since April 2024."],
       hint: "The Android phones, the scanner, the monitor and the MacBook each open a piece of my work. Choose one to see how it's built.",
+      // in the order they sit on screen, top to bottom, which is the Tab order
       props: [
-        {
-          id: "macbook",
-          name: "MacBook: how I work",
-          opens: { card: "how-i-work" },
-        },
         {
           id: "tab-parts-creator",
           name: "Monitor tab: Parts Creator",
@@ -97,6 +94,16 @@ export const world: World = {
           opens: { project: "multiplier-analysis" },
         },
         {
+          id: "zebra",
+          name: "Zebra scanner: Inventory Genius",
+          opens: { project: "inventory-genius" },
+        },
+        {
+          id: "macbook",
+          name: "MacBook: how I work",
+          opens: { card: "how-i-work" },
+        },
+        {
           id: "phone-photo-shark",
           name: "Android phone: Photo Shark",
           opens: { project: "photo-shark" },
@@ -105,11 +112,6 @@ export const world: World = {
           id: "phone-yard-manager",
           name: "Android phone: Yard Manager",
           opens: { project: "yard-manager" },
-        },
-        {
-          id: "zebra",
-          name: "Zebra scanner: Inventory Genius",
-          opens: { project: "inventory-genius" },
         },
         { id: "iphone", name: "iPhone" },
         { id: "desk-lamp", name: "Desk lamp" },

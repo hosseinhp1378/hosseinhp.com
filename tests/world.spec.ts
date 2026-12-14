@@ -75,6 +75,50 @@ test("the keyboard plays the gym: Tab reaches the court, arrows aim, Space serve
   await expect(page.locator("#sb-out")).toHaveText((await page.locator("#outcome").textContent()) ?? "");
 });
 
+test("Tab follows the screen: past the world from the top, and through the place that rests", async ({ page }) => {
+  await open(page);
+  const rests = (at: number) =>
+    page.waitForFunction(
+      (i) => {
+        const w = (window as unknown as { __world: Probe }).__world;
+        return w.settled === i && !w.running;
+      },
+      at,
+      { timeout: 15_000 },
+    );
+  const inFacts = () => page.evaluate(() => Boolean(document.activeElement?.closest("#facts")));
+  // the intro says how to move with keys
+  await expect(page.getByText(c.world.keyboard)).toBeVisible();
+  // at the top no place rests, so Tab goes from the Lite switch to the document
+  const lite = page.locator(".lite-toggle");
+  await lite.focus();
+  await page.keyboard.press("Tab");
+  expect(await inFacts()).toBe(true);
+  // Page Down moves to a place, and Tab walks its pins
+  await page.evaluate(() => scrollTo(0, 0));
+  await lite.focus();
+  await page.keyboard.press("PageDown");
+  await rests(0);
+  for (const prop of c.world.places[0].props.filter((p) => p.opens)) {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: prop.name, exact: true })).toBeFocused();
+  }
+  // again: the desk, whose pins Tab walks top to bottom, as they sit on screen
+  await page.keyboard.press("PageDown");
+  await rests(1);
+  const pins: { name: string; y: number }[] = [];
+  for (const prop of c.world.places[1].props.filter((p) => p.opens)) {
+    await page.keyboard.press("Tab");
+    const pin = page.getByRole("button", { name: prop.name, exact: true });
+    await expect(pin).toBeFocused();
+    pins.push({ name: prop.name, y: (await pin.boundingBox())?.y ?? 0 });
+  }
+  expect(pins.map((p) => p.name)).toEqual([...pins].sort((a, b) => a.y - b.y).map((p) => p.name));
+  // after its last pin, Tab skips the places that don't rest, for the document
+  await page.keyboard.press("Tab");
+  expect(await inFacts()).toBe(true);
+});
+
 test("a dig or an ace opens content from the page", async ({ page }) => {
   await open(page);
   await goTo(page, "gym");
@@ -353,7 +397,7 @@ test.describe("door, map and now line", () => {
     await expect(page.locator("html")).toHaveAttribute("data-usually", office.place);
   });
 
-  test("the map: where you are and where he usually is, a jump to a place, and the focus back", async ({ page }) => {
+  test("the map: where you are and where he usually is, a jump to a place, and where the focus goes", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-12-16T14:10:00Z"));
     await open(page);
     await goTo(page, "door");
@@ -378,7 +422,8 @@ test.describe("door, map and now line", () => {
     await dialog.getByRole("link", { name: new RegExp(c.world.places[1].heading) }).click();
     await expect(dialog).toBeHidden();
     await page.waitForFunction(() => (window as unknown as { __world: Probe }).__world.settled === 1, null, { timeout: 15_000 });
-    await expect(mapButton).toBeFocused();
+    // once the camera rests there, the focus is on the place's first pin (CONSTRAINTS.md, W3)
+    await expect(page.getByRole("button", { name: c.world.places[1].props[0].name, exact: true })).toBeFocused();
     expect(await page.evaluate(() => location.hash)).toBe("#desk");
   });
 

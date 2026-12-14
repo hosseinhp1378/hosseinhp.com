@@ -40,6 +40,8 @@ test("Ctrl K opens it, a search finds a place, and Enter goes there", async ({ p
   await expect(menu(page)).toBeHidden();
   await restsAt(page, 1);
   expect(await page.evaluate(() => location.hash)).toBe(`#${desk.id}`);
+  // the focus follows to the place: its first pin
+  await expect(page.getByRole("button", { name: desk.props[0].name, exact: true })).toBeFocused();
 });
 
 test("⌘K opens it too, the arrows move the mark, and Escape gives the focus back", async ({ page }) => {

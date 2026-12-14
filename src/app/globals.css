@@ -215,6 +215,10 @@ a:active {
   border-bottom: 1.5px solid var(--edge);
   box-shadow: 0 3px 0 var(--depth);
 }
+/* Past a fifth of the screen it scrolls away with the page (src/lib/bar.ts). */
+.bar-loose .bar {
+  position: relative;
+}
 .bar-in {
   max-width: 1440px;
   margin: 0 auto;
@@ -383,6 +387,13 @@ html:not(.world-on) .intro {
 }
 .intro .now-line:empty {
   display: none;
+}
+/* Page Down moves through the world, so its line shows with it */
+.intro .keys {
+  display: none;
+}
+.world-on .intro .keys {
+  display: block;
 }
 /* The Lite switch needs JavaScript, so it shows only with it. */
 .lite-row {
@@ -602,9 +613,10 @@ html:not(.world-on) .intro {
     font-size: 2.5rem;
   }
 }
-/* the keyboard line only where there's likely a keyboard */
+/* the keyboard lines only where there's likely a keyboard */
 @media (hover: none) and (pointer: coarse) {
-  #play-keys {
+  #play-keys,
+  .world-on .intro .keys {
     display: none;
   }
 }
@@ -737,6 +749,69 @@ html:not(.world-on) .intro {
   }
   .scoreboard .sb-side b {
     font-size: 0.875rem;
+  }
+}
+
+/* Phones held sideways (DESIGN.md, section 10): the bar in one row, and each
+   place's words in a column beside the model, as on wide screens. The world
+   tests the same screens (src/world/frame.ts). */
+@media (max-width: 999px) and (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --bar-h: 60px;
+  }
+  .bar-in {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "id meta act";
+    align-items: center;
+    padding: 6px 16px 7px;
+    gap: 4px 14px;
+  }
+  .bar .meta {
+    flex-direction: column;
+    gap: 0;
+  }
+  .bar .act {
+    flex-wrap: nowrap;
+  }
+  .place {
+    padding-top: calc(var(--bar-h) + 10px);
+  }
+  .place .frame {
+    display: none;
+  }
+  .panel {
+    box-sizing: border-box;
+    margin: 0 0 10px 12px;
+    width: 300px;
+  }
+  /* the board keeps the score and the outcome; the results are in the document */
+  .scoreboard {
+    width: auto;
+    grid-template-columns: auto;
+  }
+  .scoreboard .sb-side {
+    display: none;
+  }
+}
+/* Narrower, the availability takes the role's line under the name, and the
+   location waits for the intro and About. */
+@media (max-width: 759px) and (orientation: landscape) and (max-height: 500px) {
+  .bar-in {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "id act" "avail act";
+    row-gap: 0;
+  }
+  .bar .role,
+  .bar .meta p:first-child {
+    display: none;
+  }
+  .bar .meta {
+    display: contents;
+  }
+  .bar .avail {
+    grid-area: avail;
+    margin: 0 0 0 39px;
+    font-size: 0.78125rem;
   }
 }
 
@@ -1643,8 +1718,19 @@ dialog.qm::backdrop {
   align-items: center;
   min-height: 44px;
 }
+.foot nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .theme {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 10px;
 }
@@ -1709,6 +1795,7 @@ dialog.qm::backdrop {
   letter-spacing: -0.01em;
   font-variation-settings: "YROT" var(--yr, 0);
   max-width: 16ch;
+  overflow-wrap: break-word;
 }
 .page h2 {
   margin: 0 0 12px;
@@ -1953,6 +2040,18 @@ dialog.qm::backdrop {
 }
 .sheet h1 {
   font-size: clamp(2rem, 7vw, 3.25rem);
+}
+/* With a large text size, a long button label or address wraps instead of
+   widening the page (WCAG 1.4.10). */
+.sheet .btn {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+  padding-block: 8px;
+}
+.page :is(p, li) a,
+.sheet a {
+  overflow-wrap: anywhere;
 }
 .sheet .lede {
   margin-top: 8px;

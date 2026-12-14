@@ -13,6 +13,9 @@ import { buildModel } from "./model";
 import { makePins } from "./pins";
 import { autoTier, makeRenderer, TIERS, type TierName } from "./render";
 import type { SceneWords } from "./scenes";
+import { setTabbable } from "./tab-order";
+import { sideBySide, sideFrame } from "./frame";
+import { barSpace } from "@/lib/bar";
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -207,19 +210,25 @@ export async function startWorld(leaving?: AbortSignal): Promise<World | null> {
   });
 
   // The free part of the screen for a place: right of the words on wide
-  // screens, above them on phones (DESIGN.md, Framing).
-  const barH = () => bar.getBoundingClientRect().height;
+  // screens and phones held sideways, above them on phones (DESIGN.md, Framing).
+  // the bar's space: none once it's too tall to stick
+  const barH = () => barSpace(bar);
   // the desk keeps a row for the monitor's tabs, so they sit under the bar
   const tabRow = () => (groupAt[1]?.querySelector<HTMLElement>(".pin.tab")?.offsetHeight ?? 0) + 4;
   const frameTop = (i: number) => barH() + (i === 2 ? scoreboard.offsetHeight + 18 : i === 1 ? 14 + tabRow() : 14);
   const safeFrame = (stop: number): Rect => {
     const i = clamp(stop - 1, 0, 3);
-    if (view.W >= 1000) return { x0: 24 + 380 + 32, y0: barH() + 28, x1: view.W - 32, y1: view.H - 28 };
+    if (sideBySide(view.W, view.H)) {
+      const f = sideFrame(view.W, view.H, barH());
+      // held sideways, the desk keeps its row for the tabs, and the gym's board sits over the court
+      if (view.W < 1000) f.y0 += i === 1 ? tabRow() : i === 2 ? scoreboard.offsetHeight + 8 : 0;
+      return f;
+    }
     return { x0: 14, y0: frameTop(i), x1: view.W - 14, y1: (frameH[i] || view.H * 0.6) - 12 };
   };
   // On phones each place's words sit at the bottom of its screen, and the model gets the rest.
   const measureFrames = () => {
-    const wide = view.W >= 1000;
+    const wide = sideBySide(view.W, view.H);
     places.forEach((p, i) => {
       if (wide) {
         frameH[i] = view.H;
@@ -340,12 +349,14 @@ export async function startWorld(leaving?: AbortSignal): Promise<World | null> {
     if (!pose) return;
     const safe = pose.safe;
     const wide = view.W >= 1000;
+    // a phone held sideways centres it over the court, right of the words
+    const side = !wide && sideBySide(view.W, view.H);
     const mark = model.marks[wide ? "gym-wall" : "gym-banner"];
     if (mark) {
       const a = project(mark.getWorldPosition(new Vector3()), pose);
-      let x = wide ? a[0] + 4 : (view.W - scoreboard.offsetWidth) / 2;
-      let y = wide ? a[1] - scoreboard.offsetHeight / 2 : safe.y0 - scoreboard.offsetHeight - 10;
-      x = clamp(x, 8, view.W - scoreboard.offsetWidth - 8);
+      let x = wide ? a[0] + 4 : side ? (safe.x0 + safe.x1 - scoreboard.offsetWidth) / 2 : (view.W - scoreboard.offsetWidth) / 2;
+      let y = wide ? a[1] - scoreboard.offsetHeight / 2 : safe.y0 - scoreboard.offsetHeight - (side ? 6 : 10);
+      x = clamp(x, side ? safe.x0 : 8, view.W - scoreboard.offsetWidth - 8);
       y = Math.max(y, barH() + 6);
       scoreboard.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
@@ -365,6 +376,7 @@ export async function startWorld(leaving?: AbortSignal): Promise<World | null> {
   };
   // Every frame: only the resting place's group is on, and its pins follow the
   // model. After leaving, the last place's pins keep following while they fade.
+  // Tab reaches only the resting place: its pins, then its words.
   const positionOverlays = () => {
     const at = loop.settled;
     const live = loop.visible && rig.poses.length > 0;
@@ -374,6 +386,7 @@ export async function startWorld(leaving?: AbortSignal): Promise<World | null> {
       g.classList.toggle("on", on);
       if (g.inert === on) g.inert = !on;
     }
+    panels.forEach((el, i) => setTabbable(el, show && i === at));
     lines.classList.toggle("on", show && at !== 2);
     if (show && at !== 2 && (pins.layout.stop !== at || pins.layout.W !== view.W || pins.layout.H !== view.H)) pins.place(at, rig.poses[at + 1], view.W, view.H);
     // the gym has no pins: its court and scoreboard are laid out on their own
@@ -568,6 +581,10 @@ export async function startWorld(leaving?: AbortSignal): Promise<World | null> {
     seen.disconnect();
     grown.disconnect();
     renderer.dispose();
+    places.forEach((p, i) => {
+      p.removeAttribute("data-on");
+      setTabbable(panels[i], true);
+    });
     delete root.dataset.world;
     delete (window as unknown as { __world?: Probe }).__world;
   };
