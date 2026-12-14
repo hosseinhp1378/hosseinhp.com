@@ -1205,3 +1205,12 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - **The Delivery Gate per page:** the re-check named what stood between each page and a pass: N3 and N4 on every page, and also N1, N2 and finding 2's posters on `/`. Each is fixed and measured with its own scripts, so every page passes: `/`, `/cv`, `/now`, `/colophon`, the five case studies and the 404. The LOW findings 5 and 14 and N6 stay open.
 - **Checks:** `npm run check:task` passes (96 browser tests, 15 unit tests, INP 40 ms; JSON-LD 84 values in 8 blocks; twins 255 lines). Scripts loaded later total 190.0 KB of 200, and our initial code is 11.2 KB.
 
+### 2026-12-14 · Phase 5 approved, and main's history checked before the push
+
+- **His verdict** on the preview: "eveyrthing seems to be OK!". Phase 5 is done. Phase 6, the launch, is next, with each step approved separately.
+- **Still open before launch:** the Next.js security release due 15 December, and the LOW anti-slop findings 5, 14 and N6.
+- **The history check:** nothing has been pushed yet. A one-off script read every line ever added on `main` (28 commits) and every commit message, using the floor guard's secret rules and the private denylist.
+  - No secret, no client or partner name and no private file was ever committed. The only email addresses are the site's contact address and Claude's noreply address, and every commit carries his GitHub noreply identity.
+  - **One problem:** the first three commits still hold the CV PDF from before the site copy (the fourth commit replaced it). Its header has the line the brief keeps off the site, and the public history would let anyone download it.
+  - **Smaller:** this log quoted that line four times, and two old commits hold the Mac's address on the home network.
+  - Hossein decides how the history is fixed before the first push.
