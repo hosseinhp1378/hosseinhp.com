@@ -337,6 +337,8 @@ export interface QuickMenuUi {
   places: string;
   pages: string;
   actions: string;
+  /** Search words for the case studies; not shown. */
+  workWords: string;
   liteOn: string;
   liteOff: string;
   /** Shown when nothing matches the search. */

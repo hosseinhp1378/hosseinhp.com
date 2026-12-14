@@ -6,7 +6,7 @@
 // is src/world/pin-layout.ts, which the posters share.
 import { Vector3, type Object3D, type PerspectiveCamera } from "three";
 import type { Pose } from "./camera";
-import { drawPins, layoutPins, type Placed } from "./pin-layout";
+import { drawPins, layoutPins, setStems, type Placed } from "./pin-layout";
 
 export { touching, type Box } from "./pin-layout";
 
@@ -54,7 +54,7 @@ export function makePins(groups: HTMLElement[], lines: SVGSVGElement, marks: Rec
     for (const it of layout.items) it.el.classList.remove("off");
     layout.stop = -1;
     layout.items = [];
-    if (lines.innerHTML) lines.innerHTML = "";
+    setStems(lines, "");
   };
   /** Shows hidden pins at once, so one can take the focus before the next frame. */
   const show = () => {

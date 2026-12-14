@@ -89,7 +89,7 @@ export const props: PropClaim[] = [
   // Door
   { id: "front-door", claim: "Nothing (his front door, not identifiable)", source: "neutral" },
   { id: "letterbox", claim: "His email address, contact@hosseinhp.com", source: "PF:12" },
-  { id: "envelope", claim: "His CV, the Software Engineer variant", source: "NOTES, Phase 0 decisions (2026-12-08)" },
+  { id: "envelope", claim: "His CV, the Software Engineer variant", source: "NOTES, Phase 0 decisions (2026-12-08); its site copy: NOTES, Phase 1 gate decisions (2026-12-10)" },
   { id: "porch-lamp", claim: "Nothing", source: "neutral" },
   { id: "hall", claim: "Nothing (the hall behind the open door)", source: "neutral" },
 ];

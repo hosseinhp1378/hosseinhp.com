@@ -128,13 +128,22 @@ export function makeScenes(ctx: Ctx) {
       if (it.spec.side === "below") y = a[1] + gap;
       if (it.spec.side === "left") [x, y] = [a[0] - w - gap, a[1] - h / 2];
       if (it.spec.side === "right") [x, y] = [a[0] + gap, a[1] - h / 2];
-      const b: Box = { x: clamp(x, 6, W - w - 6), y: clamp(y, A.y0 - 26, A.y1 + 30 - h), w, h };
-      // overlaps are pushed 4 px clear
+      // labels stay between the bar and the words: 26 px above the area, 30 below it
+      const lo = A.y0 - 26;
+      const hi = A.y1 + 30 - h;
+      const b: Box = { x: clamp(x, 6, W - w - 6), y: clamp(y, lo, hi), w, h };
+      // overlaps are pushed 4 px clear, the other way when there's no room, and
+      // beside the other label when there's none either way
       for (let n = 0; n < 10; n++) {
         const hit = placed.find((p) => touching(p, b));
         if (!hit) break;
-        if (it.spec.side === "left" || it.spec.side === "right") b.y = b.y < hit.y ? hit.y - h - 4 : hit.y + hit.h + 4;
-        else b.y = it.spec.side === "below" ? hit.y + hit.h + 4 : hit.y - h - 4;
+        const up = it.spec.side === "left" || it.spec.side === "right" ? b.y < hit.y : it.spec.side !== "below";
+        const above = hit.y - h - 4;
+        const under = hit.y + hit.h + 4;
+        const [first, second] = up ? [above, under] : [under, above];
+        if (first >= lo && first <= hi) b.y = first;
+        else if (second >= lo && second <= hi) b.y = second;
+        else b.x = clamp(hit.x + hit.w + 4 + w > W - 6 ? hit.x - w - 4 : hit.x + hit.w + 4, 6, W - w - 6);
       }
       placed.push(b);
       it.off = [b.x - a[0], b.y - a[1]];

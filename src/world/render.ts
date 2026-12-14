@@ -35,8 +35,6 @@ export function autoTier(): TierName {
   return matchMedia("(pointer: coarse)").matches ? "mid" : "high";
 }
 
-export type Renderer = ReturnType<typeof makeRenderer>;
-
 export function makeRenderer(canvas: HTMLCanvasElement, tier: TierName) {
   let current = tier;
   // Without WebGL there's no world: the caller shows the words alone.
@@ -51,13 +49,14 @@ export function makeRenderer(canvas: HTMLCanvasElement, tier: TierName) {
   // link (67 ms of it at 4x CPU). Development builds keep the check.
   gl.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
 
-  type Post = { rt: WebGLRenderTarget; mat: ShaderMaterial; scene: Scene; cam: OrthographicCamera };
+  type Post = { rt: WebGLRenderTarget; mat: ShaderMaterial; plane: PlaneGeometry; scene: Scene; cam: OrthographicCamera };
   let post: Post | null = null;
 
   const setupPost = () => {
     if (post) {
       post.rt.dispose();
       post.mat.dispose();
+      post.plane.dispose();
       post = null;
     }
     if (!TIERS[current].tilt) return;
@@ -91,9 +90,10 @@ export function makeRenderer(canvas: HTMLCanvasElement, tier: TierName) {
       depthTest: false,
       depthWrite: false,
     });
+    const plane = new PlaneGeometry(2, 2);
     const scene = new Scene();
-    scene.add(new Mesh(new PlaneGeometry(2, 2), mat));
-    post = { rt, mat, scene, cam: new OrthographicCamera(-1, 1, 1, -1, 0, 1) };
+    scene.add(new Mesh(plane, mat));
+    post = { rt, mat, plane, scene, cam: new OrthographicCamera(-1, 1, 1, -1, 0, 1) };
   };
 
   const setup = (scene: Scene, sun: DirectionalLight) => {
@@ -165,6 +165,7 @@ export function makeRenderer(canvas: HTMLCanvasElement, tier: TierName) {
     dispose() {
       post?.rt.dispose();
       post?.mat.dispose();
+      post?.plane.dispose();
       gl.dispose();
       gl.forceContextLoss();
     },

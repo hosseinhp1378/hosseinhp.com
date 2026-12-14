@@ -1,14 +1,17 @@
 # Cloudflare Workers static assets read this file from the assets directory.
 # When several rules match a path their headers combine, and a header set
-# twice is joined with a comma, so Cache-Control is set by one rule per path.
+# twice is joined with a comma, so each header is set by one rule per path.
+# script-src keeps 'unsafe-inline' here: every page also carries a <meta> CSP
+# with its own inline scripts' sha256 hashes (scripts/finish-html.mjs writes it
+# after the build), and a browser enforces both policies.
 # HSTS is left to the owner's decision at launch (it's hard to undo).
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Permissions-Policy: accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), fullscreen=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), serial=(), usb=(), xr-spatial-tracking=()
   Cross-Origin-Opener-Policy: same-origin
 
 # Content-hashed build output: chunks, CSS, fonts.

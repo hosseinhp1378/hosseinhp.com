@@ -46,6 +46,7 @@ type JsonValue = string | JsonObject | JsonValue[];
 export type JsonObject = { [key: string]: JsonValue };
 
 const PERSON_ID = `${SITE_URL}/#person`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
 
 /** App store hosts and the platform their listings are for. */
 const STORES: Record<string, string> = { "play.google.com": "Android" };
@@ -70,15 +71,22 @@ function homeText(): string {
   return [
     ...about.paragraphs,
     ...caseStudies.flatMap((c) => [c.name, c.kicker]),
-    ...entries.flatMap((e) => [e.kicker, e.summary, ...e.highlights, ...e.stack]),
+    ...entries.flatMap((e) => [e.kicker, e.summary]),
     ...experience.flatMap((r) => [r.summary, ...r.highlights]),
     ...certifications.map((c) => c.name),
   ].join(" ");
 }
 
-/** The site itself, for Google's site-name feature: named as the home page's h1. */
+/** The site itself, for Google's site-name feature: named as the home page's h1, published by its owner. */
 export function websiteJsonLd(): JsonObject {
-  return { "@context": "https://schema.org", "@type": "WebSite", name: getContent().site.name, url: SITE_URL };
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": WEBSITE_ID,
+    name: getContent().site.name,
+    url: SITE_URL,
+    publisher: { "@id": PERSON_ID },
+  };
 }
 
 /** The home page: a ProfilePage about the owner. Person.image waits for the character. */
@@ -117,6 +125,12 @@ export function profilePageJsonLd(): JsonObject {
   };
 }
 
+/** What a case study's project is, where no store listing says it's a phone app; each page says so in words. */
+const KIND: Partial<Record<CaseStudy["slug"], string>> = {
+  "parts-creator": "WebApplication",
+  "flutter-cortex": "SoftwareSourceCode",
+};
+
 /** A case study: an Article about the project, described as an app where it links to a store. */
 export function caseStudyJsonLd(study: CaseStudy): JsonObject {
   const { site } = getContent();
@@ -139,6 +153,6 @@ export function caseStudyJsonLd(study: CaseStudy): JsonObject {
           operatingSystem: listing.os,
           url: listing.href,
         }
-      : { "@type": "Thing", name: study.name, description: study.kicker },
+      : { "@type": KIND[study.slug] ?? "Thing", name: study.name, description: study.kicker },
   };
 }

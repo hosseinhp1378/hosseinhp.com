@@ -1063,3 +1063,38 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - INP after the fixes: 32 to 64 ms in six full runs.
 - **A flaky test, fixed:** two Quick menu tests on /cv pressed Ctrl K before the page's script ran, and one run failed. They now wait for the menu's button to be enabled.
 - **Checks:** six full browser runs pass (80 tests each, INP 32 to 64 ms); 15 unit tests pass; `npm run test:cls` passes on all 16 runs; JSON-LD and copy are clean. Until this commit the guard flags exception W2 and the five removals it covers, as designed. Scripts loaded later total 187.7 KB of 200; our initial code is 10.7 KB (W1 allows 15).
+
+### 2026-12-14 · Phase 5 (QA), part 1: six audits, and the first round of fixes
+
+- **The audits** ran as six read-only agents in parallel, each with its own report in `.private/audits/phase5/`: anti-slop in after mode, accessibility (WCAG 2.2 AA), SEO and structured data, mobile layout, a fact trace of every number and prop, and security with a code review. A seventh drafted the meta case study from this log.
+  - Findings (high, medium, low): facts 0, 2, 10; SEO 3, 3, 10; mobile 4, 7, 8; security 1, 5, 10; anti-slop 10, 0, 7, with the Delivery Gate failed on all 9 pages, mostly through two site-wide items; accessibility 3, 4, 9.
+  - What held: nothing on the site is false; nothing private is in `out/`, the source maps or the history of either branch; axe found 0 violations in 160 states; Lighthouse's SEO category scored 100 on all 8 routes, and its accessibility category 100 on `/` and `/cv`.
+- **The CV PDF** (`pdftotext`): one page, the header "Padova, Italy | Remote preferred", no work-authorization line, no em dash. Its text layer equals the rendered page.
+- **Fixed: the world on phones.**
+  - Pins are clamped after every move, with the nearest free spot as the fallback, and a monitor-tab row wider than the frame wraps. The accessibility auditor's script now finds every pin inside the stage and below the bar at nine screen sizes, with and without the text-spacing overrides.
+  - The desk's frame keeps a row for the monitor's tabs, and the exploded views' labels stay between the bar and the words.
+  - On phones the gym's result takes the words' place. At 360x640, 140 px of it opens on screen, where none did.
+  - The intro is a snap area from the page's top, so a tall intro can rest on screen: the Lite switch is reachable in landscape and with large text.
+  - The posters measure the words with no card open, and keep a place resting while you read down its card.
+- **Fixed: focus and keys.**
+  - The bar's real height is `--bar-h` on every page. Pages without the world get a scroll padding, and the document under the world gets scroll margins. Walking `/cv` backwards, no focus stop is hidden under the bar at 360 or 1440 px (3 were).
+  - The stage's controls get a two-colour focus ring, ink inside a cream halo, so one band contrasts by day and by night (WCAG technique C40).
+  - Escape in a dialog no longer closes the world card behind it; the court's up and down arrows no longer scroll the page; with reduced motion a repeated outcome is announced again.
+  - The Quick menu's field has a visible label, says it's expanded only when something matches, and doesn't raise the keyboard on a touch screen. Selected and pressed states survive forced colours, and nested sections no longer count as landmarks.
+- **Fixed: robustness.**
+  - A chunk that doesn't arrive falls back to the posters, then to the document, and the Quick menu unlocks again.
+  - Leaving the home page cancels the world's start-up at its next step; a lost WebGL context hands over to the posters after 2 s; a fall-back can't be restarted after a stop, and the gym's listeners go with the world's signal.
+  - The world's copy is escaped like the JSON-LD; the pins' stems aren't parsed again on every frame; the local server answers a malformed address with 400 instead of crashing.
+- **Fixed: search and security.**
+  - `cv.md` now follows `/cv` line for line, and a new `check:twins` (in `check:task`) fails when a twin says more than its page.
+  - The WebSite JSON-LD has an `@id` and a publisher; Parts Creator is a `WebApplication` and Flutter Cortex `SoftwareSourceCode`; the home page's skills are matched only against what it prints.
+  - Every page now carries a `<meta>` CSP listing its inline scripts' hashes, written after the build by `scripts/finish-html.mjs`, which also gives the 404 page the font preloads the export leaves off. The header gains `font-src`, `connect-src`, `manifest-src`, `worker-src` and `frame-src` and a longer Permissions-Policy, without `clipboard-read`: the site never reads the clipboard, but the Quick menu's test does.
+  - `scripts/serve-out.mjs` applies `_headers`, so the whole browser suite runs under the policy, and `tests/security.spec.ts` checks every page: no violations, and an injected script doesn't run.
+- **Found on the way:** under the real cache headers, the old hash URLs lost to the router. It read the address before the redirect's `DOMContentLoaded` handler ran, and wrote the old hash back. The redirect now changes the address at once.
+- **Words and data, nothing new:**
+  - Each case study's status line now shows under its meta line on the home page, so Crypto Alerts' "Android and iOS" comes with its App Store line.
+  - Two registry source notes are corrected; the copy check's em-dash literal is an escape; the LAN addresses are gone from this log; "Copied" shows for 2.2 s, as DESIGN.md says.
+  - The Quick menu finds the case studies by "case study", "work" and "project": search words that aren't shown.
+- **What didn't work:** preloading the fonts on the 404 page through a shared fonts module. Next's font manifest lists them for that route, but the export leaves them off, so the HTML step adds them.
+- **Waiting on Hossein:** the keyboard order, a layout for phones held sideways, the bar with large text, share images, footer links to `/cv` and `/now`, the Play listings in `sameAs`, his GitHub profile, VasetKala's spelling, the iPhone's lenses, "offline-first", and a secrets check in the floor guard. Then the word fixes and the case study.
+- **Checks:** the browser suite passes under the policy (89 tests, 9 of them new; INP 56 ms); 15 unit tests pass; types, lint, the floor guard and the copy check are clean; `check:twins` is clean (220 lines) and `check:jsonld` too (60 values). Scripts loaded later total 188.8 KB of 200; our initial code is 10.8 KB.

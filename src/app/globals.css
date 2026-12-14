@@ -78,6 +78,11 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+/* Jumps and focus land clear of the sticky bar (WCAG 2.4.11). The world's
+   snapping page does it per element instead (the document under the world). */
+html:not(.world-on) {
+  scroll-padding-top: calc(var(--bar-h) + 12px);
+}
 body {
   margin: 0;
   background: var(--ground);
@@ -133,6 +138,12 @@ button:disabled {
   border: 1.5px solid var(--edge);
   border-radius: var(--r-s);
   font-weight: 700;
+}
+
+/* Controls that need JavaScript: hidden until it runs (they keep their space,
+   so nothing moves), and not there at all without it. */
+html:not(.js) .needs-js {
+  display: none;
 }
 
 /* A visible focus ring on every focusable element (WCAG 2.4.7). */
@@ -391,6 +402,13 @@ button {
 .world-on {
   scroll-snap-type: y mandatory;
 }
+/* The intro is a snap area from the page's top (its margin reaches past it,
+   whatever the bar's height), so where it's taller than the screen (a phone
+   held sideways, large text) the page can rest anywhere inside it. */
+.world-on .intro {
+  scroll-snap-align: start;
+  scroll-margin-top: 100vh;
+}
 .snap-top {
   position: absolute;
   top: 0;
@@ -440,7 +458,8 @@ button {
 /* the gym's play needs the world */
 .posters #play-hint,
 .posters #play-touch,
-.posters #play-keys {
+.posters #play-keys,
+.posters #outcome {
   display: none;
 }
 .fade {
@@ -534,6 +553,11 @@ button {
   color: var(--ink-2);
   font-size: 0.9375rem;
 }
+/* The hints name things to choose, so they wait for the model or its stills
+   to be drawn; they keep their space, so nothing moves when they show. */
+.world-on:not([data-world="ready"]) .panel .hint {
+  visibility: hidden;
+}
 .panel .links {
   display: flex;
   flex-wrap: wrap;
@@ -554,6 +578,7 @@ button {
     display: none;
   }
   .panel {
+    box-sizing: border-box;
     margin: 0 0 24px 24px;
     width: 380px;
   }
@@ -598,6 +623,11 @@ button {
   .place[data-stop="2"] .panel h3 {
     font-size: 1.625rem;
   }
+  /* A result takes the words' place, as a card does at home, so it opens where
+     the eyes are. The next serve brings the words back. */
+  .panel.told .words > p:not(.outcome) {
+    display: none;
+  }
 }
 
 /* The gym's scoreboard sits on the model's wall, in HTML; its colours are fixed. */
@@ -606,6 +636,7 @@ button {
   left: 0;
   top: 0;
   z-index: 4;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: auto auto auto;
   align-items: stretch;
@@ -819,6 +850,21 @@ a.pin {
   background: #1b2333;
   color: #fbfaf6;
 }
+/* On the stage the model's light changes from day to night, so a control's
+   focus ring has fixed colours that read on both: ink inside a cream halo,
+   with the control's own thickness kept under it. */
+.ov .pin:focus-visible,
+.ov .chip .btn:focus-visible {
+  outline: 3px solid #1b2333;
+  outline-offset: 2px;
+  box-shadow: 0 2px 0 #1b2333, 0 0 0 7px #f5ebd6;
+}
+.ov .chip .btn:focus-visible {
+  box-shadow: 0 3px 0 #1b2333, 0 0 0 7px #f5ebd6;
+}
+.ov .pin.tab:focus-visible {
+  box-shadow: 0 0 0 7px #f5ebd6;
+}
 
 /* The monitor's tabs read as browser tabs: squarer, no thickness, no bottom edge. */
 .pin.tab {
@@ -1024,11 +1070,18 @@ dialog.map::backdrop {
 .map-plan {
   width: 100%;
   height: auto;
+  max-height: 30vh;
   margin: 12px 0 4px;
   background: #dcd5c6;
   border: 1.5px solid var(--edge);
   border-radius: var(--r-s);
   font-family: var(--f-text);
+}
+/* On a short screen (a phone held sideways) the list alone: it names the same places. */
+@media (max-height: 500px) {
+  .map-plan {
+    display: none;
+  }
 }
 /* The now line's sentence: the time the "I'm usually here now" chip goes by. */
 .map-now {
@@ -1146,21 +1199,24 @@ dialog.qm::backdrop {
 }
 /* 16 px text, so phones don't zoom in on the field. Its padding and edge
    count inside its width, or it would overflow the dialog. */
+.qm-label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
 .qm-search {
   box-sizing: border-box;
   width: 100%;
   min-height: 48px;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0 14px;
   font: 400 1rem/1 var(--f-text);
   color: var(--ink);
   background: var(--paper);
   border: 1.5px solid var(--edge);
   border-radius: var(--r-s);
-}
-.qm-search::placeholder {
-  color: var(--ink-2);
-  opacity: 1;
 }
 .qm-list {
   max-height: min(52vh, 440px);
@@ -1206,7 +1262,7 @@ dialog.qm::backdrop {
 .world-on .after {
   padding-top: var(--bar-h);
 }
-#facts {
+.world-on #facts {
   scroll-margin-top: var(--bar-h);
 }
 .doc {
@@ -1214,7 +1270,10 @@ dialog.qm::backdrop {
   margin: 0 auto;
   padding: 48px 16px 40px;
 }
-.doc [id] {
+/* With the world on, a padding on the page would move every snap point, so
+   the targets and the focusable things carry the bar's height themselves. */
+.world-on .doc [id],
+.world-on .doc :is(a, button, summary) {
   scroll-margin-top: calc(var(--bar-h) + 12px);
 }
 .doc h2 {
@@ -1584,13 +1643,11 @@ dialog.qm::backdrop {
   margin: 0 auto;
   padding: 8px 16px 64px;
 }
-.page [id] {
-  scroll-margin-top: calc(var(--bar-h) + 12px);
-}
 .page > .back {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 44px;
   font-size: 0.9375rem;
   font-weight: 700;
 }
@@ -1807,7 +1864,7 @@ dialog.qm::backdrop {
   padding: 0;
 }
 .screens-phone ul {
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, calc(50% - 6px)), 1fr));
 }
 .screens img {
   width: 100%;
@@ -2103,5 +2160,18 @@ dialog.qm::backdrop {
   .fade,
   .btn {
     transition: none;
+  }
+}
+
+/* Windows High Contrast replaces the colours, and with them the states that
+   only a fill shows: the marked option, a pressed switch, an open pin. */
+@media (forced-colors: active) {
+  .qm-o[aria-selected="true"],
+  .seg button[aria-pressed="true"],
+  .btn[aria-pressed="true"],
+  .pin[aria-expanded="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
 }

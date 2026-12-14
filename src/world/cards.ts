@@ -60,7 +60,8 @@ export function makeCards(ctx: CardsCtx) {
   document.addEventListener(
     "keydown",
     (e) => {
-      if (e.key === "Escape" && open.card) close();
+      // a dialog over the page (the Map, the Quick menu) takes Escape for itself
+      if (e.key === "Escape" && open.card && !document.querySelector("dialog[open]")) close();
     },
     { signal },
   );

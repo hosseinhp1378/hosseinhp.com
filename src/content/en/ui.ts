@@ -31,6 +31,7 @@ export const quickMenu: QuickMenuUi = {
   places: "Places",
   pages: "Pages",
   actions: "Actions",
+  workWords: "case study work project",
   liteOn: "Turn Lite mode on",
   liteOff: "Turn Lite mode off",
   empty: "Nothing matches",

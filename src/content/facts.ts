@@ -29,7 +29,7 @@ export const facts: Fact[] = [
   { id: "cert.mcp", forms: ["5 Dec 2026", "December 2026"], claim: "Introduction to Model Context Protocol, issued 5 Dec 2026", source: "PF:36", status: "cv" },
   { id: "python.learning", forms: ["December 2026"], claim: "Python Tutorial and Exercism Python track finished early Dec 2026", source: "PF:40", status: "facts" },
   { id: "now.updated", forms: ["8 Dec 2026"], claim: "Date the /now page was written", source: "BUILD_LOG.md, Phase 1 (2026-12-08)", status: "owner" },
-  { id: "cv.pages", forms: ["1 page"], claim: "The served CV PDF is one page", source: "the served PDF, rebuilt 2026-12-09; pdfinfo: 1 page (BUILD_LOG, 2026-12-10)", status: "owner" },
+  { id: "cv.pages", forms: ["1 page"], claim: "The served CV PDF is one page", source: "the served site copy of the CV, built 2026-12-10; pdfinfo: 1 page (BUILD_LOG, 2026-12-10)", status: "owner" },
 
   // CodeBeeX
   { id: "codebeex.start", forms: ["Apr 2024", "April 2024"], claim: "Joined CodeBeeX in Apr 2024", source: "PF:49", status: "cv" },

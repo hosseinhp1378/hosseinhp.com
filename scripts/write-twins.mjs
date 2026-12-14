@@ -28,7 +28,7 @@ if (unlisted.length) {
 }
 
 const load = (path) => import(new URL(`../src/${path}`, import.meta.url));
-const [{ site, skimBar }, profile, { entries }, { cv }, { now }, { caseStudyUi: ui }, { seo }, { SITE_URL }, ...work] =
+const [{ site, skimBar }, profile, { entries }, { cv }, { now }, { caseStudyUi: ui }, { seo }, { cvPage }, { SITE_URL }, ...work] =
   await Promise.all([
     load("content/en/site.ts"),
     load("content/en/profile.ts"),
@@ -37,6 +37,7 @@ const [{ site, skimBar }, profile, { entries }, { cv }, { now }, { caseStudyUi: 
     load("content/en/now.ts"),
     load("content/en/ui.ts"),
     load("content/en/seo.ts"),
+    load("content/en/pages.ts"),
     load("lib/site-url.ts"),
     ...SLUGS.map((slug) => load(`content/en/work/${slug}.ts`)),
   ]);
@@ -122,77 +123,51 @@ const caseStudyMd = (c) => {
   ];
 };
 
-// The CV: cv.ts plus the experience, entries and case studies it renders from.
+// The CV as /cv shows it (src/app/cv/page.tsx), in its order and with its
+// words: a twin says nothing its page doesn't (scripts/check-twins.mjs).
 const cvMd = [
   `# ${site.name}`,
   "",
-  [site.role, site.location, site.workMode].join(" · "),
+  site.role,
   "",
-  [email, link(site.linkedin.label, site.linkedin.href), link(site.github.label, site.github.href)].join(" · "),
-  "",
-  link(cv.pdf.label, url(cv.pdf.href)),
+  ...list([`${site.location} · ${site.workMode}`, email, link(site.linkedin.label, site.linkedin.href), link(site.github.label, site.github.href)]),
+  skimBar.availability,
   "",
   cv.summary,
   "",
-  `## ${seo.headings.experience}`,
+  link(cv.pdf.label, url(cv.pdf.href)),
   "",
-  ...profile.experience.flatMap((r) => [
-    `### ${r.title}, ${r.company}`,
-    "",
-    `${r.period} · ${r.place}`,
-    "",
-    r.summary,
-    "",
-    ...list(r.highlights),
-  ]),
-  `## ${seo.headings.projects}`,
+  `## ${cvPage.experience}`,
   "",
-  ...caseStudies.flatMap((c) => [
-    `### ${c.name}`,
-    "",
-    c.kicker,
-    "",
-    [c.context, c.period, c.role].join(" · "),
-    "",
-    c.tldr.outcome,
-    "",
-    `${ui.stack}: ${c.stack.join(", ")}`,
-    "",
-    link(ui.readCaseStudy, url(`/work/${c.slug}`)),
-    "",
-  ]),
-  ...entries.flatMap((e) => [
-    `### ${e.name}`,
-    "",
-    e.kicker,
-    "",
-    [e.context, e.period, e.role].join(" · "),
-    "",
-    e.summary,
-    "",
-    ...list(e.highlights),
-    `${ui.stack}: ${e.stack.join(", ")}`,
-    "",
-    ...(e.links.length ? list(e.links.map((l) => link(l.label, l.href))) : []),
-  ]),
-  `## ${seo.headings.skills}`,
+  ...profile.experience.flatMap((r) => [`### ${r.title}`, "", `${r.company} · ${r.period} · ${r.place}`, "", r.summary, "", ...list(r.highlights)]),
+  `## ${cvPage.projects}`,
+  "",
+  `### ${cvPage.caseStudies}`,
+  "",
+  ...list(caseStudies.map((c) => `${link(c.name, url(`/work/${c.slug}`))}: ${c.kicker} · ${c.period}`)),
+  `### ${cvPage.moreProjects}`,
+  "",
+  ...list(entries.map((e) => `${link(e.name, url(`/#${e.slug}`))}: ${e.kicker} · ${e.period}`)),
+  `## ${cvPage.skills}`,
   "",
   ...list(cv.skills.map((g) => `**${g.name}:** ${g.items.join(", ")}`)),
   cv.alsoUsed,
   "",
-  `## ${seo.headings.languages}`,
+  `## ${cvPage.languages}`,
   "",
   ...list(cv.languages.map((l) => `${l.name}: ${l.level}`)),
-  `## ${seo.headings.education}`,
+  `## ${cvPage.education}`,
   "",
-  ...list(cv.education.map((e) => `**${e.degree}**, ${e.school}, ${e.period}${e.note ? `. ${e.note}` : ""}`)),
-  `## ${seo.headings.courses}`,
+  ...cv.education.flatMap((e) => [`### ${e.degree}`, "", `${e.school} · ${e.period}`, "", ...(e.note ? [e.note, ""] : [])]),
+  `## ${cvPage.courses}`,
   "",
-  ...list(
-    profile.certifications.map(
-      (c) => `${c.name}, ${c.issuer}${c.issued ? `, ${c.issued}` : ""}${c.verify ? ` (${link(c.verify.label, c.verify.href)})` : ""}`,
-    ),
-  ),
+  ...profile.certifications.flatMap((c) => [
+    `### ${c.name}`,
+    "",
+    `${c.issuer}${c.issued ? ` · ${c.issued}` : ""}`,
+    "",
+    ...(c.verify ? [link(c.verify.label, c.verify.href), ""] : []),
+  ]),
   ...footer("/cv"),
 ];
 

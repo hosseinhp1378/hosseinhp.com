@@ -7,7 +7,7 @@
 // three.js here: this is the light path.
 import type { Rect } from "./camera";
 import { makeCards } from "./cards";
-import { drawPins, layoutPins } from "./pin-layout";
+import { drawPins, layoutPins, setStems } from "./pin-layout";
 import data from "./posters.json";
 
 type Shape = { src: string; w: number; h: number; background: string; anchors: Record<string, number[]> };
@@ -21,6 +21,8 @@ export function startPosters(): () => void {
   const lines = document.getElementById("lines") as SVGSVGElement | null;
   if (!stage || !bar || !lines) return () => {};
   root.classList.add("no-gl", "posters");
+  // the stills are drawn at once: the hints can show (globals.css)
+  root.dataset.world = "ready";
   const ac = new AbortController();
   const { signal } = ac;
   const places = [...document.querySelectorAll<HTMLElement>(".place")];
@@ -48,15 +50,36 @@ export function startPosters(): () => void {
 
   // On phones each place's words sit at the bottom of its screen and the still
   // gets the rest, as in the world; wide screens put the words on the left.
+  // The words are measured with no card open, so opening one never moves the
+  // still, and the desk keeps a row for the monitor's tabs under the bar.
+  const frameH: number[] = [];
+  const frameTop = (i: number) =>
+    bar.getBoundingClientRect().height + 14 + (i === 1 ? (groupAt[1]?.querySelector<HTMLElement>(".pin.tab")?.offsetHeight ?? 0) + 4 : 0);
+  const measure = () => {
+    const wide = stage.clientWidth >= 1000;
+    places.forEach((p, i) => {
+      const panel = panels[i];
+      if (wide || !panel) {
+        p.style.removeProperty("--frame-h");
+        return;
+      }
+      const open = [...panel.querySelectorAll<HTMLElement>(".card:not([hidden])")];
+      const words = panel.querySelector<HTMLElement>(".words");
+      const wordsHidden = !!words?.hidden;
+      for (const el of open) el.hidden = true;
+      if (words) words.hidden = false;
+      const ph = panel.offsetHeight;
+      for (const el of open) el.hidden = false;
+      if (words) words.hidden = wordsHidden;
+      frameH[i] = Math.round(Math.max(frameTop(i) + 200 + 12, stage.clientHeight - ph - 12));
+      p.style.setProperty("--frame-h", `${frameH[i]}px`);
+    });
+  };
   const frameOf = (i: number): Rect => {
     const W = stage.clientWidth;
     const H = stage.clientHeight;
-    const barH = bar.getBoundingClientRect().height;
-    if (W >= 1000) return { x0: 24 + 380 + 32, y0: barH + 28, x1: W - 32, y1: H - 28 };
-    const ph = panels[i]?.offsetHeight ?? 0;
-    const frameH = Math.round(Math.max(barH + 14 + 200 + 12, H - ph - 12));
-    places[i].style.setProperty("--frame-h", `${frameH}px`);
-    return { x0: 14, y0: barH + 14, x1: W - 14, y1: frameH - 12 };
+    if (W >= 1000) return { x0: 24 + 380 + 32, y0: bar.getBoundingClientRect().height + 28, x1: W - 32, y1: H - 28 };
+    return { x0: 14, y0: frameTop(i), x1: W - 14, y1: (frameH[i] || H * 0.6) - 12 };
   };
 
   let at = -1;
@@ -76,13 +99,16 @@ export function startPosters(): () => void {
     return { frame, shape, at: (id: string): [number, number] => [x + (shape.anchors[id]?.[0] ?? 0) * s, y + (shape.anchors[id]?.[1] ?? 0) * s] };
   };
 
-  // The place on screen: the nearest article; it rests there when its top is
-  // within a pixel of the top of the screen.
+  // The place on screen: one that rests (its top within a pixel of the top of
+  // the screen, or above it with the article still reaching the bottom, as when
+  // you read down an open card), or else the nearest.
   const update = () => {
     const tops = places.map((p) => p.getBoundingClientRect().top);
+    const rests = tops.findIndex((t, i) => Math.abs(t) < 1 || (t < 0 && t + places[i].offsetHeight > innerHeight - 1));
     let near = 0;
     for (let i = 1; i < tops.length; i++) if (Math.abs(tops[i]) < Math.abs(tops[near])) near = i;
-    const resting = Math.abs(tops[near]) < 1 || (tops[near] < 0 && tops[near] + places[near].offsetHeight > innerHeight - 1);
+    if (rests >= 0) near = rests;
+    const resting = rests >= 0;
     const now = resting ? near : -1;
     imgs.forEach((img, i) => img.classList.toggle("on", i === near));
     const shown = fit(near);
@@ -104,7 +130,7 @@ export function startPosters(): () => void {
       items = now >= 0 && now !== 2 && groupAt[now] ? layoutPins(groupAt[now], shown.at, shown.frame, stage.clientWidth >= 1000) : [];
     }
     if (items.length) drawPins(items, shown.at, lines);
-    else if (lines.innerHTML) lines.innerHTML = "";
+    else setStems(lines, "");
   };
 
   const homeCards = makeCards({ group: groupAt[0] ?? stage, panel: panels[0] ?? stage, atPlace: () => at === 0, signal });
@@ -132,8 +158,10 @@ export function startPosters(): () => void {
   addEventListener("scroll", soon, { passive: true, signal });
   addEventListener("resize", () => {
     at = -2;
+    measure();
     soon();
   }, { signal });
+  measure();
   update();
 
   return () => {
@@ -141,6 +169,7 @@ export function startPosters(): () => void {
     layer.remove();
     stage.style.removeProperty("background-color");
     root.classList.remove("posters");
+    delete root.dataset.world;
     delete (window as unknown as { __world?: unknown }).__world;
   };
 }

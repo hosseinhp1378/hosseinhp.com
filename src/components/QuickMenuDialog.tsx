@@ -15,7 +15,8 @@ import { isLite, LITE_TOGGLE } from "@/lib/lite";
 export type QuickMenuData = {
   labels: QuickMenuUi & { close: string; copy: string; copied: string; copyFailed: string };
   places: { id: PlaceId; label: string; words: string }[];
-  pages: { href: string; label: string }[];
+  /** `words`: more to search by (a case study's kind and its line). */
+  pages: { href: string; label: string; words?: string }[];
   email: string;
 };
 
@@ -24,6 +25,7 @@ type Item = { group: 0 | 1 | 2; label: string; words: string; run: () => void };
 export function QuickMenuDialog({ labels, places, pages, email, home, onClose }: QuickMenuData & { home: boolean; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState("");
@@ -36,7 +38,10 @@ export function QuickMenuDialog({ labels, places, pages, email, home, onClose }:
     const d = dialog.current;
     const back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     d?.showModal();
-    field.current?.focus();
+    // On a touch screen the field would bring the keyboard up over the list,
+    // so the heading takes the focus; a tap on the field brings it up.
+    if (matchMedia("(hover: none)").matches) heading.current?.focus();
+    else field.current?.focus();
     return () => {
       if (d?.open) d.close();
       back?.focus({ preventScroll: true });
@@ -55,7 +60,7 @@ export function QuickMenuDialog({ labels, places, pages, email, home, onClose }:
   // "Copied" stays for a moment, then the item reads as before
   useEffect(() => {
     if (!copied) return;
-    const t = window.setTimeout(() => setCopied(""), 2400);
+    const t = window.setTimeout(() => setCopied(""), 2200);
     return () => window.clearTimeout(t);
   }, [copied]);
 
@@ -74,7 +79,7 @@ export function QuickMenuDialog({ labels, places, pages, email, home, onClose }:
     ...pages.map((p): Item => ({
       group: 1,
       label: p.label,
-      words: "",
+      words: p.words ?? "",
       run: () => {
         close();
         router.push(p.href);
@@ -133,22 +138,26 @@ export function QuickMenuDialog({ labels, places, pages, email, home, onClose }:
     >
       <div className="qm-in">
         <div className="qm-top">
-          <h2 id={`${id}-h`}>{labels.label}</h2>
+          <h2 id={`${id}-h`} ref={heading} tabIndex={-1}>
+            {labels.label}
+          </h2>
           <button className="btn btn-quiet" type="button" onClick={close}>
             {labels.close}
           </button>
         </div>
+        <label className="qm-label" htmlFor={`${id}-q`}>
+          {labels.search}
+        </label>
         <input
           ref={field}
+          id={`${id}-q`}
           className="qm-search"
           type="text"
           role="combobox"
-          aria-expanded="true"
+          aria-expanded={shown.length > 0}
           aria-controls={`${id}-list`}
           aria-autocomplete="list"
           aria-activedescendant={shown.length ? optionId(shown[at]) : undefined}
-          aria-label={labels.search}
-          placeholder={labels.search}
           autoComplete="off"
           spellCheck={false}
           value={query}
@@ -164,7 +173,8 @@ export function QuickMenuDialog({ labels, places, pages, email, home, onClose }:
             if (!group.length) return null;
             return (
               <div role="group" aria-labelledby={`${id}-g${g}`} key={name}>
-                <div role="presentation" id={`${id}-g${g}`} className="qm-g">
+                {/* the group takes its name from this; hidden, so it isn't read twice */}
+                <div role="presentation" aria-hidden="true" id={`${id}-g${g}`} className="qm-g">
                   {name}
                 </div>
                 {group.map((it) => (

@@ -42,7 +42,8 @@ export function MapControl({ labels, places }: Props) {
 
   // Once open, the first place takes the focus.
   useEffect(() => {
-    if (open) dialog.current?.querySelector<HTMLAnchorElement>("nav a")?.focus();
+    // without scrolling, so the heading and Close stay in view on a short screen
+    if (open) dialog.current?.querySelector<HTMLAnchorElement>("nav a")?.focus({ preventScroll: true });
   }, [open]);
 
   const show = () => {

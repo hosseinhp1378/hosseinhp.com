@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BarHeight } from "@/components/BarHeight";
 import { CopyEmail } from "@/components/CopyEmail";
 import { Mark } from "@/components/Mark";
 import { MapControl } from "@/components/world/MapControl";
@@ -75,6 +76,7 @@ export function SkimBar({ home = false, at = 0 }: Props) {
           )}
         </div>
       </div>
+      <BarHeight />
     </header>
   );
 }

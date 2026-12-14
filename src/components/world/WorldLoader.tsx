@@ -1,18 +1,15 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { LITE_KEY } from "@/lib/flags";
 import { isLite, LITE_TOGGLE } from "@/lib/lite";
 import type { World } from "@/world";
 
 // Loads the world after the page's content (CONSTRAINTS.md: the world loads
 // after LCP and never delays the content), and holds the Lite mode switch.
-// WORLD_FLAGS (below) sets <html>'s classes before the first paint, so the
+// WORLD_FLAGS (src/lib/flags.ts) sets <html>'s classes before the first paint, so the
 // world's space is reserved from the start and never shifts the page.
 
-const LITE_KEY = "lite";
-
-/** Runs before the first paint: `js` always, then `world-on`, or `lite` when chosen. */
-export const WORLD_FLAGS = `(function(){var d=document.documentElement;d.classList.add("js");var l=false;try{l=localStorage.getItem("${LITE_KEY}")==="1"}catch(e){l=false}d.classList.add(l?"lite":"world-on")})();`;
 
 /** The same as WORLD_FLAGS, for a home page the client router rendered, where the inline script never ran. */
 function setFlags() {
@@ -38,22 +35,38 @@ function webglWorks() {
   }
 }
 
-/** The world, or its posters where the world can't run (src/world/posters.ts). */
-function load(): Promise<World | null> {
-  if (!webglWorks()) return import("@/world/posters").then((m) => ({ resume: () => {}, stop: m.startPosters() }));
+/**
+ * The world, or its posters where the world can't run (src/world/posters.ts).
+ * A script that doesn't arrive (a weak network, or a new deploy under an open
+ * page) gets the posters too; if those can't load either, the document is the
+ * page, as in Lite mode. Leaving the page ends it all at its next step.
+ */
+function load(leaving: AbortSignal): Promise<World | null> {
+  const posters = (): Promise<World | null> =>
+    leaving.aborted ? Promise.resolve(null) : import("@/world/posters").then((m) => ({ resume: () => {}, stop: m.startPosters() }));
   // In two steps: three.js's core with the model, then the renderer and the
   // rest. In one, its scripts held the page for 80 ms at 4x CPU, and a tap
   // waited behind them.
-  return import("@/world/model")
-    .then(() => new Promise((done) => setTimeout(done, 0)))
-    .then(() => import("@/world"))
-    .then(async (m) => {
-      const w = await m.startWorld();
-      if (w) return w;
-      // the renderer failed after all: the posters instead
-      const p = await import("@/world/posters");
-      return { resume: () => {}, stop: p.startPosters() };
-    });
+  const world = webglWorks()
+    ? import("@/world/model")
+        .then(() => new Promise((done) => setTimeout(done, 0)))
+        .then(() => import("@/world"))
+        // null: the renderer failed after all (the posters instead), or the page left
+        .then(async (m) => (await m.startWorld(leaving)) ?? posters())
+    : posters();
+  return world.catch(posters).catch(() => {
+    document.documentElement.classList.remove("world-on");
+    return null;
+  });
+}
+
+/** Starts the world once; a start that came to nothing can be tried again. */
+function begin(world: { current: Promise<World | null> | null }, leaving: AbortSignal) {
+  world.current ??= load(leaving).then((w) => {
+    if (!w) world.current = null;
+    return w;
+  });
+  return world.current;
 }
 
 function whenIdle(run: () => void) {
@@ -72,6 +85,7 @@ const subscribe = (onChange: () => void) => {
 export function WorldLoader({ label }: { label: string }) {
   const lite = useSyncExternalStore(subscribe, isLite, () => false);
   const world = useRef<Promise<World | null> | null>(null);
+  const leaving = useRef<AbortController | null>(null);
 
   // Before the first paint: the classes, if the inline script didn't set them.
   useLayoutEffect(() => {
@@ -81,16 +95,17 @@ export function WorldLoader({ label }: { label: string }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    let alive = true;
+    const ac = new AbortController();
+    leaving.current = ac;
     if (root.classList.contains("world-on")) {
       whenIdle(() => {
-        if (alive) world.current ??= load();
+        if (!ac.signal.aborted) void begin(world, ac.signal);
       });
     }
-    // Leaving the page through the client router: the world stops, and its
-    // classes go, since they belong to the home page.
+    // Leaving the page through the client router: the world stops (or its
+    // start-up does), and its classes go, since they belong to the home page.
     return () => {
-      alive = false;
+      ac.abort();
       const started = world.current;
       world.current = null;
       void started?.then((w) => w?.stop());
@@ -108,10 +123,8 @@ export function WorldLoader({ label }: { label: string }) {
     }
     root.classList.toggle("lite", next);
     root.classList.toggle("world-on", !next);
-    if (!next) {
-      world.current ??= load();
-      void world.current.then((w) => w?.resume());
-    }
+    const signal = leaving.current?.signal;
+    if (!next && signal) void begin(world, signal).then((w) => w?.resume());
   };
 
   // The Quick menu's switch asks for the same toggle.

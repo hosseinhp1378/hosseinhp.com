@@ -45,7 +45,7 @@ type Probe = {
   poster?: (place: number, w: number, h: number) => { image: string; anchors: Record<string, [number, number]>; background: string };
 };
 
-export async function startWorld(): Promise<World | null> {
+export async function startWorld(leaving?: AbortSignal): Promise<World | null> {
   const root = document.documentElement;
   const world = $("#world");
   const stage = $("#stage");
@@ -68,6 +68,16 @@ export async function startWorld(): Promise<World | null> {
 
   const probe: Probe = { frames: 0, u: 0, settled: -1, running: false, tier: autoTier(), calls: 0, tris: 0, triangles: 0, liberoPx: 0, ready: false };
   (window as unknown as { __world?: Probe }).__world = probe;
+  // Leaving the page while the world gets ready (the client router) ends the
+  // start-up at its next step, and frees what it made by then.
+  let undo = () => {
+    delete (window as unknown as { __world?: Probe }).__world;
+  };
+  const left = () => {
+    if (!leaving?.aborted) return false;
+    undo();
+    return true;
+  };
   // Every listener the world adds goes with it when it stops.
   const ac = new AbortController();
   const { signal } = ac;
@@ -83,6 +93,7 @@ export async function startWorld(): Promise<World | null> {
 
   const model = await buildModel(pause);
   await pause();
+  if (left()) return null;
   const renderer = makeRenderer(canvas, probe.tier);
   if (!renderer) {
     // No WebGL: the words show on their own, over the stage's plain ground.
@@ -90,6 +101,11 @@ export async function startWorld(): Promise<World | null> {
     probe.ready = true;
     return null;
   }
+  undo = () => {
+    ac.abort();
+    renderer.dispose();
+    delete (window as unknown as { __world?: Probe }).__world;
+  };
   const lights = makeLights(model.scene, model.mat, renderer.gl);
   renderer.setup(model.scene, lights.sun);
   probe.triangles = Math.round(model.triangles);
@@ -117,7 +133,9 @@ export async function startWorld(): Promise<World | null> {
   };
 
   await pause();
+  if (left()) return null;
   const gym = makeGym({
+    signal,
     scene: model.scene,
     solid: model.mat.solid,
     libero: model.hero.kit,
@@ -191,7 +209,9 @@ export async function startWorld(): Promise<World | null> {
   // The free part of the screen for a place: right of the words on wide
   // screens, above them on phones (DESIGN.md, Framing).
   const barH = () => bar.getBoundingClientRect().height;
-  const frameTop = (i: number) => barH() + (i === 2 ? scoreboard.offsetHeight + 18 : 14);
+  // the desk keeps a row for the monitor's tabs, so they sit under the bar
+  const tabRow = () => (groupAt[1]?.querySelector<HTMLElement>(".pin.tab")?.offsetHeight ?? 0) + 4;
+  const frameTop = (i: number) => barH() + (i === 2 ? scoreboard.offsetHeight + 18 : i === 1 ? 14 + tabRow() : 14);
   const safeFrame = (stop: number): Rect => {
     const i = clamp(stop - 1, 0, 3);
     if (view.W >= 1000) return { x0: 24 + 380 + 32, y0: barH() + 28, x1: view.W - 32, y1: view.H - 28 };
@@ -210,11 +230,14 @@ export async function startWorld(): Promise<World | null> {
       const shown = [...panels[i].querySelectorAll<HTMLElement>(".card:not([hidden]), #result:not([hidden])")];
       const words = panels[i].querySelector<HTMLElement>(".words");
       const wordsHidden = !!words?.hidden;
+      const told = panels[i].classList.contains("told");
       for (const el of shown) el.hidden = true;
       if (words) words.hidden = false;
+      panels[i].classList.remove("told");
       const ph = panels[i].offsetHeight;
       for (const el of shown) el.hidden = false;
       if (words) words.hidden = wordsHidden;
+      panels[i].classList.toggle("told", told);
       frameH[i] = Math.round(Math.max(frameTop(i) + MIN_MODEL[i] + 12, view.H - ph - 12));
       p.style.setProperty("--frame-h", `${frameH[i]}px`);
     });
@@ -299,7 +322,6 @@ export async function startWorld(): Promise<World | null> {
       if (at === 1) void desk.load();
       loop.settled = at;
       places.forEach((p, i) => p.toggleAttribute("data-on", i === at));
-      root.dataset.place = at >= 0 ? (["home", "desk", "gym", "door"] as const)[at] : "";
     }
     probe.settled = at;
   };
@@ -547,22 +569,38 @@ export async function startWorld(): Promise<World | null> {
     grown.disconnect();
     renderer.dispose();
     delete root.dataset.world;
-    delete root.dataset.place;
     delete (window as unknown as { __world?: Probe }).__world;
   };
+  let stopped = false;
   const toPosters = () => {
     halt();
     void import("./posters").then((m) => {
-      posters = m.startPosters();
+      // not if the page left while they loaded
+      if (!stopped) posters = m.startPosters();
     });
   };
   const stop = () => {
+    stopped = true;
     halt();
     posters?.();
     posters = null;
   };
+  undo = halt;
+
+  // A phone can drop the GPU's context (low memory, a long time in the
+  // background). three.js rebuilds when it comes back; if it hasn't within
+  // 2 s, the stills take over.
+  let lost = 0;
+  canvas.addEventListener("webglcontextlost", () => {
+    lost = window.setTimeout(toPosters, 2000);
+  }, { signal });
+  canvas.addEventListener("webglcontextrestored", () => {
+    window.clearTimeout(lost);
+    resize(true);
+  }, { signal });
 
   await pause();
+  if (left()) return null;
   try {
     await document.fonts.ready;
   } catch {
@@ -576,13 +614,20 @@ export async function startWorld(): Promise<World | null> {
   } catch {
     // the banner falls back to the system face
   }
+  if (left()) return null;
   model.makeBanner(copy.banner, family);
-  // With the world running, the places' links lead to the world's places.
-  const hash = location.hash.slice(1);
-  if (["home", "desk", "gym", "door"].includes(hash)) document.getElementById(`world-${hash}`)?.scrollIntoView({ block: "start" });
   resize(true);
+  // With the world running, the places' links lead to the world's places. Any
+  // other target lands again too, now that the bar and the places have their sizes.
+  const hash = location.hash.slice(1);
+  const target = hash ? document.getElementById(["home", "desk", "gym", "door"].includes(hash) ? `world-${hash}` : hash) : null;
+  if (target) {
+    target.scrollIntoView({ block: "start" });
+    resize();
+  }
   rig.cut(rig.state.uTarget);
   await pause();
+  if (left()) return null;
   // Compile the shaders before the first frame (src/world/render.ts).
   lights.at(lightU(rig.state.u), TIERS[renderer.tier].lights);
   rig.poseAt(rig.state.u);
@@ -593,9 +638,16 @@ export async function startWorld(): Promise<World | null> {
     // compiling ahead is an optimisation; the first frame compiles anyway
   }
   await pause();
+  if (left()) return null;
   loop.live = true;
   draw();
   probe.ready = true;
   root.dataset.world = "ready";
-  return { resume: () => resize(true), stop };
+  return {
+    resume: () => {
+      // after a fall back to the stills, the halted world stays as it is
+      if (!halted) resize(true);
+    },
+    stop,
+  };
 }

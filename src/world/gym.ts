@@ -37,6 +37,8 @@ const MAX_YAW = 0.4;
 export type GymCopy = Record<OutcomeKind, string>;
 
 export type GymContext = {
+  /** Aborted when the world stops. */
+  signal: AbortSignal;
   scene: Scene;
   solid: MeshLambertMaterial;
   libero: Figure;
@@ -162,6 +164,9 @@ export function makeGym(ctx: GymContext) {
     restLibero();
   };
 
+  /** On phones a result takes the words' place in the panel (the `told` rule in globals.css). */
+  const tell = (shown: boolean) => ctx.result.closest(".panel")?.classList.toggle("told", shown);
+
   const say = (kind: OutcomeKind, by: number) => {
     const line = ctx.copy[kind].replace("{distance}", by.toFixed(1));
     ctx.outcome.textContent = line;
@@ -180,6 +185,7 @@ export function makeGym(ctx: GymContext) {
       if (kind === "dig") play.digs++;
       else play.aces++;
     }
+    tell(!ctx.result.hidden);
     ctx.aces.textContent = String(play.aces);
     ctx.digs.textContent = String(play.digs);
   };
@@ -233,6 +239,9 @@ export function makeGym(ctx: GymContext) {
     play.shown = false;
     ctx.outcome.textContent = "";
     ctx.scoreLine.textContent = "";
+    ctx.result.hidden = true;
+    ctx.result.replaceChildren();
+    tell(false);
     showAim(false);
     if (ctx.reduced()) {
       // No flight: the ball shows where it lands, or where he meets it.
@@ -240,7 +249,8 @@ export function makeGym(ctx: GymContext) {
       placeShadow();
       liberoAt(rally, rally.run.end + 1);
       play.shown = true;
-      say(rally.outcome, rally.by);
+      // a moment after the line was cleared, so a repeated outcome is read out again
+      window.setTimeout(() => say(rally.outcome, rally.by), 100);
       play.rally = null;
       ctx.animate(() => false);
       return;
@@ -296,6 +306,8 @@ export function makeGym(ctx: GymContext) {
   // The court: touch to aim, hold to power up, let go. A touch never moves the
   // focus (only Tab does), and a drag that becomes a page scroll lets go.
   const court = ctx.court;
+  // the world's signal: stopping it drops these with every other listener
+  const on = { signal: ctx.signal };
   court.addEventListener("pointerdown", (e) => {
     if (!ctx.atGym()) return;
     if (e.pointerType === "mouse") {
@@ -305,22 +317,22 @@ export function makeGym(ctx: GymContext) {
     const y = yawAt(e.clientX, e.clientY);
     if (y !== null) play.yaw = y;
     startCharge();
-  });
-  court.addEventListener("mousedown", (e) => e.preventDefault());
+  }, on);
+  court.addEventListener("mousedown", (e) => e.preventDefault(), on);
   court.addEventListener("pointermove", (e) => {
     if (!play.charging) return;
     const y = yawAt(e.clientX, e.clientY);
     if (y !== null) play.yaw = y;
-  });
+  }, on);
   court.addEventListener("pointerup", () => {
     if (play.charging) serve();
-  });
-  court.addEventListener("pointercancel", stopCharge);
+  }, on);
+  court.addEventListener("pointercancel", stopCharge, on);
   // Enter serves at middle power; Space's own click is skipped (its keyup served).
   court.addEventListener("click", (e) => {
     if (e.detail !== 0 || performance.now() - play.lastServeAt < 300) return;
     serve(0.5, play.yaw);
-  });
+  }, on);
   court.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
@@ -336,13 +348,15 @@ export function makeGym(ctx: GymContext) {
       e.preventDefault();
       if (!e.repeat) startCharge();
     }
-  });
+    // only left and right aim; up and down mustn't scroll the court away
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault();
+  }, on);
   court.addEventListener("keyup", (e) => {
     if (e.key === " ") {
       e.preventDefault();
       if (play.charging) serve();
     }
-  });
+  }, on);
 
   // The ball: flick it up. The speed sets the power, the direction aims, and a
   // curve adds side spin.
@@ -354,10 +368,10 @@ export function makeGym(ctx: GymContext) {
     handle.setPointerCapture(e.pointerId);
     if (play.rally) rest();
     drag = { x0: e.clientX, y0: e.clientY, pts: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
-  });
+  }, on);
   handle.addEventListener("pointermove", (e) => {
     if (drag) drag.pts.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
-  });
+  }, on);
   const release = (e: PointerEvent) => {
     const d = drag;
     drag = null;
@@ -386,10 +400,10 @@ export function makeGym(ctx: GymContext) {
     serve(power, yaw, side);
     e.preventDefault();
   };
-  handle.addEventListener("pointerup", release);
+  handle.addEventListener("pointerup", release, on);
   handle.addEventListener("pointercancel", () => {
     drag = null;
-  });
+  }, on);
 
   rest();
 
@@ -405,6 +419,5 @@ export function makeGym(ctx: GymContext) {
     leave() {
       if (play.charging) stopCharge();
     },
-    busy: () => play.charging || !!play.rally,
   };
 }

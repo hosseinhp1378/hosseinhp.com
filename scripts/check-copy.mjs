@@ -84,7 +84,7 @@ const check = (file, line, text) => {
       findings.push(`${file}:${line}: [uncovered-number] "${m[0]}" in "…${text.slice(from, m.index + 30)}…"`);
     }
   }
-  if (text.includes("—")) findings.push(`${file}:${line}: [em-dash] "${text.slice(0, 80)}"`);
+  if (text.includes("\u2014")) findings.push(`${file}:${line}: [em-dash] "${text.slice(0, 80)}"`);
   if (INJECTION.test(text)) findings.push(`${file}:${line}: [text-aimed-at-screeners] "${text.slice(0, 80)}"`);
   if (denylist.some((re) => re.test(text))) findings.push(`${file}:${line}: [denylisted-name] (term redacted)`);
   for (const ch of new Set(text)) {

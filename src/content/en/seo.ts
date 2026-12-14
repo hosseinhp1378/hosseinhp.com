@@ -8,17 +8,11 @@ export interface Seo {
   countryCode: string;
   /** Page names, as llms.txt lists them. */
   pages: { home: string; cv: string; now: string; colophon: string };
-  /** Section headings in llms.txt and the Markdown twins. */
+  /** Section headings in llms.txt and the /now twin. */
   headings: {
     pages: string;
     caseStudies: string;
     contact: string;
-    experience: string;
-    projects: string;
-    skills: string;
-    languages: string;
-    education: string;
-    courses: string;
     openTo: string;
   };
   /** Link text for a page's Markdown twin. */
@@ -34,12 +28,6 @@ export const seo: Seo = {
     pages: "Pages",
     caseStudies: "Case studies",
     contact: "Contact",
-    experience: "Experience",
-    projects: "Projects",
-    skills: "Skills",
-    languages: "Languages",
-    education: "Education",
-    courses: "Courses completed",
     openTo: "Open to",
   },
   markdown: "Markdown",

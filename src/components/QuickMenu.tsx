@@ -35,17 +35,25 @@ export function QuickMenu(data: QuickMenuData) {
     // one dialog at a time: not over the Map
     if (document.querySelector("dialog[open]")) return;
     isOpen.current = true;
-    void load().then((d) => {
-      setDialog(() => d);
-      setOpen(true);
-    });
+    load().then(
+      (d) => {
+        setDialog(() => d);
+        setOpen(true);
+      },
+      // its script didn't arrive: the next press tries again
+      () => {
+        isOpen.current = false;
+      },
+    );
   }, []);
 
   useEffect(() => {
     // The menu's code, fetched once the browser is idle. The footer stays for
-    // the whole visit, so this never needs cancelling.
-    if (typeof requestIdleCallback === "function") requestIdleCallback(() => void load(), { timeout: 4000 });
-    else setTimeout(() => void load(), 2000);
+    // the whole visit, so this never needs cancelling; if it fails, a press
+    // fetches it again.
+    const prefetch = () => load().catch(() => null);
+    if (typeof requestIdleCallback === "function") requestIdleCallback(prefetch, { timeout: 4000 });
+    else setTimeout(prefetch, 2000);
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
       e.preventDefault();
@@ -59,7 +67,7 @@ export function QuickMenu(data: QuickMenuData) {
     <>
       <button
         type="button"
-        className="btn btn-quiet qm-open"
+        className="btn btn-quiet qm-open needs-js"
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
         onClick={toggle}

@@ -4,10 +4,11 @@ import { DayDots } from "@/components/DayDots";
 import { NowLineAfterNav } from "@/components/NowLineAfterNav";
 import { SkimBar } from "@/components/SkimBar";
 import { ProfileJsonLd } from "@/components/seo/JsonLd";
-import { WORLD_FLAGS, WorldLoader } from "@/components/world/WorldLoader";
+import { WorldLoader } from "@/components/world/WorldLoader";
 import { ExplodedList } from "@/components/work/ExplodedList";
 import { getContent } from "@/content";
 import type { Card, Place, PlaceId, ProjectSlug, Prop, Stat } from "@/content/types";
+import { WORLD_FLAGS } from "@/lib/flags";
 import { hashRedirect } from "@/lib/hash-redirect";
 import { nowData, nowLineScript } from "@/lib/now-line";
 import { HEADING_TURN, PLACES } from "@/lib/places";
@@ -58,6 +59,8 @@ export default function Home() {
         <p className="meta">
           {meta.context} · {meta.period} · {meta.role}
         </p>
+        {/* as on its page: a platform named above may not be live */}
+        {p.kind === "case-study" && <p className="meta">{p.study.status}</p>}
         <p>{p.kind === "case-study" ? p.study.tldr.outcome : p.entry.summary}</p>
         {metric && (
           <p className="metric">
@@ -96,7 +99,7 @@ export default function Home() {
   };
 
   const card = (k: Card) => (
-    <section key={k.id} className="part" aria-labelledby={`${k.id}-heading`}>
+    <section key={k.id} className="part">
       <h3 id={`${k.id}-heading`}>{k.heading}</h3>
       {k.paragraphs.map((p) => (
         <p key={p}>{p}</p>
@@ -290,7 +293,8 @@ export default function Home() {
       return view ? [[prop.id, { focus: view.focus, names: Object.fromEntries(view.layers.map((l) => [l.id, l.name])), words: view.words }]] : [];
     }),
   );
-  const worldCopy = JSON.stringify({ banner: play.banner, outcomes: play.outcomes, scenes });
+  // escaped like the JSON-LD, so no string in it can end its script element
+  const worldCopy = JSON.stringify({ banner: play.banner, outcomes: play.outcomes, scenes }).replace(/</g, "\\u003c");
 
   return (
     <>
@@ -538,7 +542,7 @@ export default function Home() {
 
             <section id="desk" className="doc-place" aria-labelledby="desk-heading">
               {placeIntro(desk)}
-              <section id="experience" className="part" aria-labelledby="job-heading">
+              <section id="experience" className="part">
                 <h3 id="job-heading">{ui.job}</h3>
                 <div id="codebeex" className="role">
                   <h4>
@@ -555,13 +559,13 @@ export default function Home() {
                   </ul>
                 </div>
               </section>
-              <section className="part" aria-labelledby="work-heading">
+              <section className="part">
                 <h3 id="work-heading">{ui.work}</h3>
                 <p>{ui.workIntro}</p>
                 <ul className="projects">{DESK_WORK.map(projectItem)}</ul>
               </section>
               {desk.cards.map(card)}
-              <section className="part" aria-labelledby="earlier-heading">
+              <section className="part">
                 <h3 id="earlier-heading">{ui.earlier}</h3>
                 <div id="vasetkala-role" className="role">
                   <h4>
@@ -583,7 +587,7 @@ export default function Home() {
 
             <section id="gym" className="doc-place" aria-labelledby="gym-heading">
               {placeIntro(gym)}
-              <section className="part" aria-labelledby="results-heading">
+              <section className="part">
                 <h3 id="results-heading">{world.play.results}</h3>
                 <ul className="results">
                   {c.results.map((r) => (
@@ -593,7 +597,7 @@ export default function Home() {
                   ))}
                 </ul>
               </section>
-              <section className="part" aria-labelledby="hard-heading">
+              <section className="part">
                 <h3 id="hard-heading">{world.play.hardProblems.heading}</h3>
                 <p>{world.play.hardProblems.intro}</p>
                 <ul className="rows problems">
@@ -604,7 +608,7 @@ export default function Home() {
                   ))}
                 </ul>
               </section>
-              <section className="part" aria-labelledby="lessons-heading">
+              <section className="part">
                 <h3 id="lessons-heading">{world.play.lessons.heading}</h3>
                 <p>{world.play.lessons.intro}</p>
                 <ul className="rows problems">

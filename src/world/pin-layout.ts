@@ -36,19 +36,37 @@ export const touching = (a: Box, b: Box) => !(a.x + a.w + 4 <= b.x || b.x + b.w 
 export function layoutPins(group: HTMLElement, at: AnchorAt, safe: Rect, wide: boolean): Placed[] {
   const items: Placed[] = [];
   const placed: Box[] = [];
-  // the monitor's tabs sit in a row on its top edge, 4 px apart, with no stem
+  // the monitor's tabs sit in a row on its top edge, 4 px apart, with no stem.
+  // The frame keeps a row for them above the model; they never go above it.
+  // A row wider than the frame (a narrow screen with wide text) wraps, and the
+  // next row sits under it, over the monitor's top.
   const tabs = [...group.querySelectorAll<HTMLElement>(".pin.tab")];
   if (tabs.length) {
     const a = at("monitor-top");
-    const total = tabs.reduce((sum, t) => sum + t.offsetWidth, 0) + 4 * (tabs.length - 1);
-    let x = clamp(a[0] - total / 2, safe.x0, safe.x1 - total);
-    const y = a[1] - tabs[0].offsetHeight + 1;
+    const rows: HTMLElement[][] = [[]];
+    let width = 0;
     for (const t of tabs) {
-      const w = t.offsetWidth;
-      const h = t.offsetHeight;
-      placed.push({ x, y, w, h });
-      items.push({ el: t, anchor: "monitor-top", off: [x - a[0], y - a[1]], w, h, stem: null });
-      x += w + 4;
+      const row = rows[rows.length - 1];
+      if (row.length && width + 4 + t.offsetWidth > safe.x1 - safe.x0) {
+        rows.push([t]);
+        width = t.offsetWidth;
+      } else {
+        width += (row.length ? 4 : 0) + t.offsetWidth;
+        row.push(t);
+      }
+    }
+    let y = Math.max(a[1] - tabs[0].offsetHeight + 1, safe.y0 - tabs[0].offsetHeight - 4);
+    for (const row of rows) {
+      const total = row.reduce((sum, t) => sum + t.offsetWidth, 0) + 4 * (row.length - 1);
+      let x = clamp(a[0] - total / 2, safe.x0, safe.x1 - total);
+      for (const t of row) {
+        const w = t.offsetWidth;
+        const h = t.offsetHeight;
+        placed.push({ x, y, w, h });
+        items.push({ el: t, anchor: "monitor-top", off: [x - a[0], y - a[1]], w, h, stem: null });
+        x += w + 4;
+      }
+      y += row[0].offsetHeight + 4;
     }
   }
   for (const pin of group.querySelectorAll<HTMLElement>(".pin:not(.tab)")) {
@@ -61,18 +79,37 @@ export function layoutPins(group: HTMLElement, at: AnchorAt, safe: Rect, wide: b
     const off = spec.off[wide ? 1 : 0];
     const box: Box = { x: a[0] + off[0] - w / 2, y: a[1] + off[1] - h / 2, w, h };
     if (spec.flush) box.y = a[1] - h - 4;
-    box.x = clamp(box.x, safe.x0, safe.x1 - w);
-    box.y = clamp(box.y, safe.y0, safe.y1 - h);
+    const inFrame = (b: Box) => {
+      b.x = clamp(b.x, safe.x0, safe.x1 - w);
+      b.y = clamp(b.y, safe.y0, safe.y1 - h);
+      return b;
+    };
+    const free = (b: Box) => !placed.some((p) => touching(p, b));
+    inFrame(box);
+    const wanted = { x: box.x, y: box.y };
     // a pin that would overlap another moves above or below it, 8 px clear
-    for (let tries = 0; tries < 12; tries++) {
-      const hit = placed.find((p) => touching(p, box));
-      if (!hit) break;
+    for (let tries = 0; tries < 12 && !free(box); tries++) {
+      const hit = placed.find((p) => touching(p, box)) as Box;
       const down = box.y + h / 2 > hit.y + hit.h / 2;
       box.y = down ? hit.y + hit.h + 8 : hit.y - h - 8;
-      if (box.y < safe.y0 || box.y > safe.y1 - h) {
-        box.y = clamp(box.y, safe.y0, safe.y1 - h);
-        box.x = hit.x + hit.w + 8 > safe.x1 - w ? hit.x - w - 8 : hit.x + hit.w + 8;
+      if (box.y < safe.y0 || box.y > safe.y1 - h) box.x = hit.x + hit.w + 8 > safe.x1 - w ? hit.x - w - 8 : hit.x + hit.w + 8;
+      inFrame(box);
+    }
+    // Still crowded (a small screen, or large text): the free spot in the frame
+    // nearest to where the pin wanted to be, on a 12 px grid.
+    if (!free(box)) {
+      let best: Box | null = null;
+      let bestD = Infinity;
+      for (let y = safe.y0; y <= safe.y1 - h; y += 12) {
+        for (let x = safe.x0; x <= safe.x1 - w; x += 12) {
+          const d = Math.hypot(x - wanted.x, y - wanted.y);
+          if (d < bestD && free({ x, y, w, h })) {
+            best = { x, y, w, h };
+            bestD = d;
+          }
+        }
       }
+      if (best) Object.assign(box, best);
     }
     placed.push(box);
     items.push({ el: pin, anchor: id, off: [box.x - a[0], box.y - a[1]], w, h, stem: pin.classList.contains("plate") ? "plate" : "pin" });
@@ -108,5 +145,16 @@ export function drawPins(items: Placed[], at: AnchorAt, lines: SVGSVGElement, of
     const plate = it.stem === "plate";
     svg += `<line${plate ? ' class="plate"' : ""} x1="${bx}" y1="${by}" x2="${a[0].toFixed(1)}" y2="${a[1].toFixed(1)}"/><circle${plate ? ' class="plate"' : ""} data-anchor="${it.anchor}" cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${plate ? 4 : 4.5}"/>`;
   }
-  if (lines.innerHTML !== svg) lines.innerHTML = svg;
+  setStems(lines, svg);
+}
+
+// What each stems layer last got: innerHTML reads `<line/>` back as
+// `<line></line>`, so comparing with it would rewrite the SVG every frame.
+const stems = new WeakMap<SVGSVGElement, string>();
+
+/** Writes a stems layer's markup only when it changed; "" clears it. */
+export function setStems(lines: SVGSVGElement, svg: string) {
+  if ((stems.get(lines) ?? lines.innerHTML) === svg) return;
+  lines.innerHTML = svg;
+  stems.set(lines, svg);
 }

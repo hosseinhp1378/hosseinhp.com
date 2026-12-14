@@ -46,7 +46,8 @@ type SectionProps = {
 
 export function PageSection({ id, heading, children }: SectionProps) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`}>
+    // a plain section: its heading marks it, and the page keeps few landmarks
+    <section id={id}>
       <h2 id={`${id}-heading`}>{heading}</h2>
       {children}
     </section>

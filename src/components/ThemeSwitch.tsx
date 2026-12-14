@@ -1,17 +1,14 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { THEME_KEY } from "@/lib/flags";
 
 // The theme (DESIGN.md, section 2): Auto follows the device, Light and Dark
 // stay as chosen, remembered on this device. It sits on `data-theme` on <html>,
-// which THEME_FLAG (below) sets before the first paint, so a remembered choice
+// which THEME_FLAG (src/lib/flags.ts) sets before the first paint, so a remembered choice
 // never flashes the other scheme. The world's light never follows it: it
 // follows the time of day.
 
-const THEME_KEY = "theme";
-
-/** Runs before the first paint on every page: the remembered theme, if there is one. */
-export const THEME_FLAG = `(function(){var t=null;try{t=localStorage.getItem("${THEME_KEY}")}catch(e){t=null}if(t==="light"||t==="dark")document.documentElement.dataset.theme=t})();`;
 
 type Theme = "auto" | "light" | "dark";
 const THEMES: readonly Theme[] = ["auto", "light", "dark"];
@@ -48,7 +45,7 @@ export function ThemeSwitch({ labels }: Props) {
   };
 
   return (
-    <div className="theme" style={ready ? undefined : { visibility: "hidden" }}>
+    <div className="theme needs-js" style={ready ? undefined : { visibility: "hidden" }}>
       <span id="theme-label">{labels.group}</span>
       <div className="seg" role="group" aria-labelledby="theme-label">
         {THEMES.map((t) => (

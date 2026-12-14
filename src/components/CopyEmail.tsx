@@ -30,7 +30,7 @@ export function CopyEmail({ email, className, labels }: Props) {
       setState("failed");
     }
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setState("idle"), 2400);
+    timer.current = window.setTimeout(() => setState("idle"), 2200);
   };
 
   const status = state === "copied" ? labels.copied : state === "failed" ? labels.failed : "";
@@ -39,7 +39,7 @@ export function CopyEmail({ email, className, labels }: Props) {
     <>
       <button
         type="button"
-        className={className}
+        className={className ? `${className} needs-js` : "needs-js"}
         onClick={copy}
         disabled={!ready}
         style={ready ? undefined : { visibility: "hidden" }}
