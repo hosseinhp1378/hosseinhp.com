@@ -1214,3 +1214,20 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - **One problem:** the first three commits still hold the CV PDF from before the site copy (the fourth commit replaced it). Its header has the line the brief keeps off the site, and the public history would let anyone download it.
   - **Smaller:** this log quoted that line four times, and two old commits hold the Mac's address on the home network.
   - Hossein decides how the history is fixed before the first push.
+
+### 2026-12-14 · Phase 6, step 1: the history fixed before the first push
+
+- **His answers:** "fix the history please! also keep a clean history in the remote"; "could you do the github stuff yourself?" and "you do it", so I run the GitHub steps with `gh`; and the default license: MIT for the code, with the words, drawings and screenshots all rights reserved.
+- **The rewrite** (`git filter-branch`, on his Mac only):
+  - the first three commits now carry the site's copy of the CV;
+  - the log's four quotes of the line, an older line in WORLD.md and one commit message now call it the work-authorization line;
+  - two older log lines no longer give the Mac's address on the home network.
+- **Checked:**
+  - a trial run on a throwaway clone first, then the same rewrite in the repo, which gave the same commits;
+  - all 29 commits keep their authors, dates and titles;
+  - only the CV PDF, this log and WORLD.md changed;
+  - the earlier PDF can't be reached from `main`;
+  - the history scan finds no quote of the line and no network address;
+  - the newest commit's files differ from before only in those four log lines;
+  - `npm run check` passes.
+- The history from before the rewrite stays on a local branch that is never pushed.
