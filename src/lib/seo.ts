@@ -163,6 +163,8 @@ export function caseStudyJsonLd(study: CaseStudy): JsonObject {
           operatingSystem: listing.os,
           url: listing.href,
         }
-      : { "@type": KIND[study.slug] ?? "Thing", name: study.name, description: study.kicker },
+      : study.slug === "how-i-built-this"
+        ? { "@id": WEBSITE_ID }
+        : { "@type": KIND[study.slug] ?? "Thing", name: study.name, description: study.kicker },
   };
 }

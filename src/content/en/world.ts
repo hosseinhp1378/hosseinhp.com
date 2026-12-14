@@ -122,6 +122,7 @@ export const world: World = {
           id: "how-i-work",
           heading: "How I work",
           paragraphs: ["I work AI-assisted with Claude Code."],
+          projects: ["how-i-built-this"],
           exploded: {
             layers: [
               { id: "template", name: "Project template", detail: "New Flutter apps at CodeBeeX start from the layered template I wrote." },

@@ -17,7 +17,7 @@ if (!existsSync(OUT)) {
 // The case studies in the site's order (src/content/en/index.ts). That index
 // uses extensionless imports, which Node can't resolve, so the leaf modules
 // load one by one.
-const SLUGS = ["photo-shark", "parts-creator", "crypto-alerts", "flutter-cortex"];
+const SLUGS = ["photo-shark", "parts-creator", "crypto-alerts", "flutter-cortex", "how-i-built-this"];
 const unlisted = readdirSync("src/content/en/work")
   .filter((f) => f.endsWith(".ts"))
   .map((f) => f.slice(0, -3))

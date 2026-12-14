@@ -17,7 +17,7 @@ const [{ site }, { notFound, colophon }, { now }, { world }, { SITE_URL }, ...wo
   load("content/en/now.ts"),
   load("content/en/world.ts"),
   load("lib/site-url.ts"),
-  ...["photo-shark", "parts-creator", "crypto-alerts", "flutter-cortex"].map((slug) => load(`content/en/work/${slug}.ts`)),
+  ...["photo-shark", "parts-creator", "crypto-alerts", "flutter-cortex", "how-i-built-this"].map((slug) => load(`content/en/work/${slug}.ts`)),
 ]);
 const studies = work.map((m) => Object.values(m)[0]);
 const host = new URL(SITE_URL).host;

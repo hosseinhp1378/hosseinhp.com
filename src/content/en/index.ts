@@ -7,12 +7,11 @@ import { results, site, skimBar } from "./site";
 import { caseStudyUi, homeUi, quickMenu } from "./ui";
 import { cryptoAlerts } from "./work/crypto-alerts";
 import { flutterCortex } from "./work/flutter-cortex";
+import { howIBuiltThis } from "./work/how-i-built-this";
 import { partsCreator } from "./work/parts-creator";
 import { photoShark } from "./work/photo-shark";
 import { world } from "./world";
 
-// The meta case study, "How I built this site", is written from BUILD_LOG.md
-// in Phase 5 and joins the list then.
 export const en = {
   site,
   world,
@@ -20,7 +19,7 @@ export const en = {
   results,
   hardProblems,
   lessons,
-  caseStudies: [photoShark, partsCreator, cryptoAlerts, flutterCortex],
+  caseStudies: [photoShark, partsCreator, cryptoAlerts, flutterCortex, howIBuiltThis],
   entries,
   experience,
   journey,

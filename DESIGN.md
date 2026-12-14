@@ -580,13 +580,15 @@ The desk at rest is 17,256 triangles and 47 draw calls, the same at 390x844 and 
 ### Place panel (the words)
 - One `article` per place, labelled by its heading. On phones a frame spacer above the panel (`--frame-h`, measured) keeps the model's room. Wide screens hide the spacer and pad the place by the bar plus 24 px.
 - **The panel:** `--paper`, a 1.5 px edge, a 12 px radius, `0 4px 0` thickness, padding 14px 16px 16px. On phones it sits 12 px from the sides and the bottom. On wide screens it's 380 px wide, 24 px from the left.
-- The heading (Tilt Warp, YROT per place) and the time label share a baseline. Then the paragraphs, then the hint, which shows only in the world.
+- The heading (Tilt Warp, YROT per place) and the time label share a baseline. Then the paragraphs, then the hint, which shows only in the world, and only once the model or its stills are drawn (it keeps its space until then, so nothing moves).
+- **The gym on phones (Phase 5):** a dig's hard problem or an ace's lesson takes the words' place, as a card does at home, so it opens where the eyes are; the heading and the outcome line stay, and the next serve brings the words back.
 - Each place also has a visually hidden description of its scene for screen readers (`world.ts`).
 - The door's LinkedIn and GitHub links are 44 px rows.
 
 ### Pins and stems
 - A pin is the button (or the link): a label flag stuck into the model. Its stem and dot mark the part (section 7).
-- **Pin:** at least 32 px tall (44 px with its hit area), padding 0 11px, 700 13 px, `--paper`, a 1.5 px edge, a pill radius and `0 2px 0` thickness. Hover fills `--paper-2`. An open pin (`aria-expanded="true"`) is inverted.
+- **Pin:** at least 32 px tall (44 px with its hit area), padding 0 11px, 700 13 px, `--paper`, a 1.5 px edge, a pill radius and `0 2px 0` thickness. Hover fills `--paper-2`, and a press sinks it 2 px. An open pin (`aria-expanded="true"`) is inverted.
+- **Focus on the stage (Phase 5):** pins, tabs, the plate and the copy chip take a fixed two-colour ring, ink inside a cream halo, since the model's light changes from day to night while the theme doesn't (WCAG technique C40). The court keeps its dashed cream ring.
 - **Tab pin** (the monitor's three tabs): 34 px, padding 0 9px, 12 px text, radius 8px 8px 0 0, no bottom border and no thickness, so it reads as a browser tab.
 - **Plate** (the letterbox's email): a `mailto:` link with a `--plate` fill, `--plate-ink` text, a `#6B5420` border and `0 3px 0` thickness in the same brown, a 4 px radius, 40 px tall, 700 15 px. Its accessible name is "Email: contact@hosseinhp.com".
 - The envelope is a link to the CV. The desk pins name the device and the app in their accessible names ("Android phone: Photo Shark").
@@ -666,6 +668,7 @@ The desk at rest is 17,256 triangles and 47 draw calls, the same at 390x844 and 
 
 ### Footer
 - `--ground`, with a 1.5 px edge on top. One centred row, 18 px apart: "Built with Claude Code" and the Colophon link, at 15 px with a 44 px line height. It snaps at its end.
+- "Built with Claude Code" links to the case study "How I built this site with Claude Code" on every page (Hossein, 2026-12-14). The desk's "How I work" card lists it too.
 
 ### Pages and the document (Phase 4.1)
 The board drew neither the inner pages nor the document past About's start. They're built from its parts:
@@ -689,6 +692,10 @@ The board drew neither the inner pages nor the document past About's start. They
 - **Keys:** the focus stays in the field (the APG's combobox with a listbox): typing filters (every word must match the name or its other words), the arrows move the mark and wrap round, Enter runs it, Escape closes it and gives the focus back where it was. A click runs an item too.
 - **What the items do:** a place jumps there like the Map (on another page, it opens the home page at that place); a page opens it through the client router; Copy keeps the menu open and reads "Copied"; the Lite switch closes the menu and flips the same state as the switch on the page.
 - Its words, OK'd by Hossein on 2026-12-13: "Quick menu", "⌘K", "Ctrl K", "Find a place, a page or an action", "Places", "Pages", "Actions", "Turn Lite mode on", "Turn Lite mode off", "Nothing matches".
+- **Phase 5:** the search field's words show as a visible label above it (no placeholder); on a touch screen the heading takes the focus, so the keyboard doesn't cover the list until you tap the field; the case studies are also found by "case study", "work" and "project" (search words, not shown).
+
+### Share images (Phase 5)
+- One 1200x630 card per page (`scripts/render-og.mjs`, into `public/og/`): the page's place from the world's stills, at its own size with its middle right of the card, under a paper card like the world's panels (2 px edge, 16 px radius, `0 6px 0` thickness). On the card: the mark with the orange dot on the page's place, the page's title (Tilt Warp 66 px, YROT -8), its line (700 26 px, `--ink-2`), and the address. The home page's card shows the desk. Every word comes from the content layer, and the text alternative is the title and the place's scene description.
 
 ### 404 page (Phase 4.5)
 - "You walked off the map" (WORLD.md's words), the lede "Error 404: there's no page at this address. Every page on the site is on the map below.", then the site from above as a tactical map (`src/components/page/TacticalMap.tsx`), with a real 404 status as before.

@@ -1117,3 +1117,11 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
 - **Wired in:** each page's `og:image`, with a text alternative made of its title and the place's own scene description, and the large Twitter card. The Person's `image` is the home card (the character at his desk), and each case study's Article has its card. `check-jsonld` is clean with them (65 values).
 - **Waiting on Hossein:** the design. The images are on the Wi-Fi preview under `/og/`.
 - **Checks:** the browser suite passes (89 tests, INP 48 ms); types, lint, the guard and the copy check are clean.
+
+### 2026-12-14 · Phase 5, part 4: the meta case study, and the speed audit
+
+- **The meta case study**, "How I built this site with Claude Code" (`/work/how-i-built-this`). An agent drafted it from this log, with a trace of every sentence to its line and a fact entry for every number; I checked it, set its figures to this phase's measurements, and changed its caption's "circled" to "marked" like the others. Hossein agreed on 2026-12-14 that it may tell the first build's story; its words wait for his OK.
+  - Reached as he chose: the footer's "Built with Claude Code" links to it on every page, and the desk's "How I work" card lists it. The Quick menu, the 404 map, the sitemap, `llms.txt`, its Markdown twin and its share image pick it up from the case study list. Its Article's `about` points at the site's WebSite node.
+- **The speed audit**, run alone (`.private/phase5/lighthouse.mjs`): Lighthouse mobile at 360 px, median of 3, gives all 9 sitemap pages 100 in all four categories. LCP is 0.76 to 1.06 s (budget 1.8 s), CLS 0, TBT 7 to 22 ms, with no failing audit. `npm run test:cls` passes on all 18 throttled first visits.
+- **DESIGN.md** records the gym's result on phones, the hints that wait for the drawing, the stage's two-colour focus ring, the footer's link, the Quick menu's label and touch focus, and the share images.
+- **Checks:** `npm run check:task` passes (94 browser tests, 15 unit tests, INP 56 ms; JSON-LD 72 values in 7 blocks; twins 257 lines). Scripts loaded later total 188.8 KB of 200; our initial code is 10.8 KB.

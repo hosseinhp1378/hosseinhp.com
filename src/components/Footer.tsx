@@ -12,7 +12,9 @@ export function Footer() {
   const words = Object.fromEntries(caseStudies.map((c) => [`/work/${c.slug}`, `${quickMenu.workWords} ${c.kicker}`]));
   return (
     <footer className="foot">
-      <p>{ui.footerBuilt}</p>
+      <p>
+        <Link href="/work/how-i-built-this">{ui.footerBuilt}</Link>
+      </p>
       <p>
         <Link href="/colophon">{ui.footerColophon}</Link>
       </p>

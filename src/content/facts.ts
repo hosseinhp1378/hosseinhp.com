@@ -117,4 +117,36 @@ export const facts: Fact[] = [
   { id: "site.three", forms: ["three.js 0.187.0"], claim: "The world is drawn with three.js 0.187.0", source: "package.json", status: "log" },
   { id: "site.ofl", forms: ["Open Font License 1.1"], claim: "Both fonts are under the SIL Open Font License 1.1", source: "scripts/subset-fonts.py (the Google Fonts sources, OFL 1.1); the fonts' copyright records", status: "log" },
   { id: "site.404", forms: ["404"], claim: "The HTTP status code for an address with no page", source: "RFC 9110, section 15.5.5", status: "owner" },
+
+  // How this site was built (the meta case study): measured, and logged in BUILD_LOG.md
+  // The two builds
+  { id: "build.period", forms: ["Dec 2026"], claim: "The site was built in December 2026: the first build on 8 and 9 Dec, the second from 10 Dec", source: "BUILD_LOG.md:5, BUILD_LOG.md:363, BUILD_LOG.md:428", status: "log" },
+  { id: "build.first", forms: ["8 and 9 December"], claim: "The first build, a full site with a different concept, ran on 8 and 9 December 2026; the owner reviewed it and turned the concept down on 9 December", source: "BUILD_LOG.md:5, BUILD_LOG.md:363; WEBSITE_REBUILD_PROMPT.md:7, WEBSITE_REBUILD_PROMPT.md:562", status: "log" },
+  { id: "build.restart", forms: ["10 December"], claim: "The second build started on 10 December 2026, on a new main with no history", source: "BUILD_LOG.md:428, BUILD_LOG.md:431; NOTES.md, 2026-12-10 Phase 0 (v2) decisions", status: "log" },
+  { id: "build.research", forms: ["13 portfolio sites"], claim: "A research agent loaded 13 explorable-world portfolios, in a desktop profile, a phone profile, with JavaScript off and with no GPU", source: "BUILD_LOG.md:675, BUILD_LOG.md:690", status: "log" },
+
+  // Budgets, from CONSTRAINTS.md and its exceptions
+  { id: "build.world-budget", forms: ["200 KB"], claim: "Scripts loaded after the page (the world's chunks, plus the posters' and the Quick menu's) have a 200 KB gzip budget, set from the Phase 3 gym spike's 162.0 KB", source: "BUILD_LOG.md:848, BUILD_LOG.md:850; CONSTRAINTS.md:36", status: "log" },
+  { id: "build.inp-budget", forms: ["100 ms budget"], claim: "The INP budget is 100 ms", source: "CONSTRAINTS.md:34; WEBSITE_REBUILD_PROMPT.md:391; BUILD_LOG.md:996", status: "log" },
+  { id: "build.w1", forms: ["15 KB"], claim: "Exception W1 allows the framework floor plus at most 15 KB gzip of the site's own initial JS, until Next.js 17 ships and no later than 2027-03-08; approved by Hossein on 2026-12-08", source: "BUILD_LOG.md:113; NOTES.md, Phase 2 and 3 decisions; CONSTRAINTS.md:69", status: "log" },
+  { id: "build.w2", forms: ["W2"], claim: "Exception W2 records the sound's deleted test file and four removed assertions, in the owner's words, closed on 2026-12-13", source: "BUILD_LOG.md:1055; NOTES.md, 2026-12-13 Phase 4.5 review; CONSTRAINTS.md:70", status: "log" },
+  { id: "build.cpu", forms: ["4x CPU"], claim: "Lab timings run with the CPU slowed 4x", source: "BUILD_LOG.md:274, BUILD_LOG.md:1057; CONSTRAINTS.md:33, CONSTRAINTS.md:34", status: "log" },
+
+  // Results: re-measured whenever they change, form, claim and page together.
+  { id: "build.tests-browser", forms: ["94 browser tests"], claim: "94 browser tests pass, under the site's Content-Security-Policy", source: "BUILD_LOG.md, Phase 5", status: "log" },
+  { id: "build.tests-unit", forms: ["15 unit tests"], claim: "15 unit tests pass: 7 for the physics, 8 for the now line", source: "BUILD_LOG.md:1065; BUILD_LOG.md:852 (7 physics), BUILD_LOG.md:993 and BUILD_LOG.md:1028 (the now line); src/world/play/physics.test.ts, src/lib/now-line.test.ts", status: "log" },
+  { id: "build.inp", forms: ["48 to 56 ms"], claim: "INP, the worst interaction, measured 48 to 56 ms at a 4x CPU slowdown in Phase 5's full runs, measured alone", source: "BUILD_LOG.md, Phase 5", status: "log" },
+  { id: "build.cls", forms: ["within 0.05", "18 slow first-visit tests"], claim: "CLS stays within 0.05 on all 18 throttled first visits (every sitemap page at 360 and 412 px, slow 4G and 4x CPU)", source: "BUILD_LOG.md, Phase 5; CONSTRAINTS.md, CLS", status: "log" },
+  { id: "build.lighthouse", forms: ["100 in all four"], claim: "Lighthouse mobile at 360 px, median of 3: every sitemap page scores 100 in Performance, Accessibility, Best Practices and SEO (Phase 5)", source: "BUILD_LOG.md, Phase 5; .private/audits/phase5/lighthouse.json", status: "log" },
+  { id: "build.later", forms: ["188.8 KB"], claim: "Scripts loaded later total 188.8 KB gzip of the 200 KB budget", source: "BUILD_LOG.md, Phase 5; CONSTRAINTS.md, World chunks", status: "log" },
+  { id: "build.own-js", forms: ["10.8 KB"], claim: "The site's own initial JS is 10.8 KB gzip on top of the framework floor (check:js, our code)", source: "BUILD_LOG.md, Phase 5", status: "log" },
+
+  // The start-up INP fix
+  { id: "build.inp-click", forms: ["104 ms"], claim: "The copy button pressed just after the page loads read 104 ms INP on the first full run of Phase 4.5; eight more runs read 40 to 104 ms", source: "BUILD_LOG.md:1056", status: "log" },
+  { id: "build.startup", forms: ["99 to 54 ms"], claim: "The longest start-up task fell from 99 to 54 ms at 4x CPU after the shader fixes and the two-step load", source: "BUILD_LOG.md:1059", status: "log" },
+
+  // The first build, in the approved hindsight paragraphs (NOTES.md:127)
+  { id: "build1.cls", forms: ["0.070"], claim: "In the first build, a throttled first visit at 360 px measured CLS 0.070 on the home page, before the fonts were subset", source: "BUILD_LOG.md:310, BUILD_LOG.md:311", status: "log" },
+  { id: "build1.inp-parallel", forms: ["464 ms"], claim: "In the first build, INP read 464 ms while other browser tests ran in parallel at 4x CPU", source: "BUILD_LOG.md:274", status: "log" },
+  { id: "build1.inp-alone", forms: ["56 to 72 ms"], claim: "In the first build, INP measured alone read 56 to 72 ms at 4x CPU", source: "BUILD_LOG.md:274", status: "log" },
 ];

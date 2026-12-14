@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 // own scripts all run, the world included, and a script that isn't one of
 // them doesn't.
 
-const PAGES = ["/", "/cv", "/now", "/colophon", "/work/photo-shark", "/work/parts-creator", "/work/crypto-alerts", "/work/flutter-cortex", "/walked-off"];
+const PAGES = ["/", "/cv", "/now", "/colophon", "/work/photo-shark", "/work/parts-creator", "/work/crypto-alerts", "/work/flutter-cortex", "/work/how-i-built-this", "/walked-off"];
 type Blocked = { blocked: string[]; injected?: boolean };
 
 test.beforeEach(async ({ page }) => {
