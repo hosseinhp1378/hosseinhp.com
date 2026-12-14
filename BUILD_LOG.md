@@ -1271,3 +1271,13 @@ How hosseinhp.com was rebuilt with Claude Code, phase by phase: decisions, skill
   - once Hossein turned on Always Use HTTPS, http redirects to https;
   - all ten of the old site's hash URLs land where `src/lib/hash-redirect.ts` says, with no console errors.
 - **Lighthouse on hosseinhp.com:** 100 in all four categories on all nine pages. LCP is 0.93 to 1.09 s, CLS 0 and TBT 3 to 47 ms (mobile at 360 px, the median of three runs).
+
+### 2026-12-14 · Phase 6, step 4: the repo is public
+
+- **His OK:** "yes push and make it public", once the site was live and the README's links worked.
+- **Before:** the history scan of all 35 commits found no quote of the line, no network address and no denylisted name, and the four commits since the first push had no hits.
+- **Checked without signing in:**
+  - the repo is public, with the MIT license and one branch, `main`;
+  - the earlier CV PDF isn't in it;
+  - the old `portfolio` repo stays private.
+- From here on its history isn't rewritten and nothing is force-pushed: a mistake gets a new commit.
