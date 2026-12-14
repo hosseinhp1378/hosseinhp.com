@@ -4,9 +4,11 @@
 # script-src keeps 'unsafe-inline' here: every page also carries a <meta> CSP
 # with its own inline scripts' sha256 hashes (scripts/finish-html.mjs writes it
 # after the build), and a browser enforces both policies.
-# HSTS is left to the owner's decision at launch (it's hard to undo).
+# HSTS starts at a week (2026-12-14) and goes to a year once that week has
+# passed without trouble. No includeSubDomains or preload: both are hard to undo.
 
 /*
+  Strict-Transport-Security: max-age=604800
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

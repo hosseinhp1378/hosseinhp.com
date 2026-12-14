@@ -22,6 +22,8 @@ for (const path of PAGES) {
   test(`${path} runs under the policy, with its own scripts only`, async ({ page }) => {
     const res = await page.goto(path);
     expect(res?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+    // HSTS goes up in stages from a week (public/_headers), never down
+    expect(Number(/^max-age=(\d+)/.exec(res?.headers()["strict-transport-security"] ?? "")?.[1])).toBeGreaterThanOrEqual(604_800);
     expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content")).toMatch(/'sha256-/);
     if (path === "/") {
       await page.waitForFunction(() => (window as unknown as { __world?: { ready: boolean } }).__world?.ready === true, null, { timeout: 30_000 });
